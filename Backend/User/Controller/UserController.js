@@ -266,7 +266,10 @@ export const register = async (req, res) => {
       });
     }
 
-    if (typeof email !== "string" || !email.trim()) {
+    if (
+      typeof email !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
       return res.status(400).json({
         success: false,
         message: "Enter a valid email",
@@ -308,6 +311,7 @@ export const register = async (req, res) => {
     }
 
     const otp = generateOTP();
+
     const hashedPassword = await bcrypt.hash(password, 12);
 
     if (user) {
@@ -332,13 +336,14 @@ export const register = async (req, res) => {
 
     await user.save();
 
-    // Send OTP and wait for email result
     try {
-      await sendEmail({
+      const emailResult = await sendEmail({
         to: normalizedEmail,
         subject: "FixNear - Email Verification OTP",
         html: otpEmailTemplate(otp, "verification"),
       });
+
+      console.log("Registration OTP sent successfully:", emailResult.id);
 
       return res.status(201).json({
         success: true,
@@ -346,7 +351,7 @@ export const register = async (req, res) => {
         email: normalizedEmail,
       });
     } catch (emailError) {
-      console.error("Registration OTP email failed:", emailError);
+      console.error("Registration OTP email failed:", emailError.message);
 
       user.otp = null;
       user.otpExpires = null;
@@ -478,18 +483,20 @@ export const resendOTP = async (req, res) => {
     await user.save();
 
     try {
-      await sendEmail({
+      const emailResult = await sendEmail({
         to: normalizedEmail,
         subject: "FixNear - New Email Verification OTP",
         html: otpEmailTemplate(otp, "verification"),
       });
+
+      console.log("Resend OTP email sent:", emailResult.id);
 
       return res.status(200).json({
         success: true,
         message: "New OTP sent successfully. Please check your email.",
       });
     } catch (emailError) {
-      console.error("Resend OTP email failed:", emailError);
+      console.error("Resend OTP email failed:", emailError.message);
 
       user.otp = null;
       user.otpExpires = null;
@@ -634,7 +641,6 @@ export const forgotPassword = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Verified aur unverified dono accounts allowed
     const user = await UserModel.findOne({
       email: normalizedEmail,
     });
@@ -654,18 +660,20 @@ export const forgotPassword = async (req, res) => {
     await user.save();
 
     try {
-      await sendEmail({
+      const emailResult = await sendEmail({
         to: normalizedEmail,
         subject: "FixNear - Password Reset OTP",
         html: otpEmailTemplate(otp, "reset"),
       });
+
+      console.log("Password reset OTP sent:", emailResult.id);
 
       return res.status(200).json({
         success: true,
         message: "Password reset OTP sent successfully.",
       });
     } catch (emailError) {
-      console.error("Forgot password email failed:", emailError);
+      console.error("Forgot password email failed:", emailError.message);
 
       user.otp = null;
       user.otpExpires = null;
@@ -713,7 +721,6 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    // isVerified filter intentionally removed
     const user = await UserModel.findOne({
       email: email.trim().toLowerCase(),
     });
@@ -745,7 +752,7 @@ export const resetPassword = async (req, res) => {
 
     user.password = await bcrypt.hash(newPassword, 12);
 
-    // OTP verification ke baad email verified ho jayega
+    // Successful OTP verification also verifies email
     user.isVerified = true;
 
     user.otp = null;
