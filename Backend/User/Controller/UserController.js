@@ -6,17 +6,19 @@ import { randomInt } from "crypto";
 import cloudinary from "../../configs/cloudinary.js";
 import { Readable } from "stream";
 
+// ========================================
 // OTP CONFIGURATION
+// ========================================
 
-// Generate 6-digit OTP
 const generateOTP = () => {
   return randomInt(100000, 1000000).toString();
 };
 
-// OTP expiry: 5 minutes
 const OTP_EXPIRY = 5 * 60 * 1000;
 
-// PROFESSIONAL FIXNEAR EMAIL TEMPLATE
+// ========================================
+// EMAIL TEMPLATE
+// ========================================
 
 const otpEmailTemplate = (otp, purpose = "verification") => {
   const isReset = purpose === "reset";
@@ -44,10 +46,7 @@ const otpEmailTemplate = (otp, purpose = "verification") => {
   ">
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-      style="
-        background-color:#f4f1fa;
-        padding:35px 12px;
-      ">
+      style="background-color:#f4f1fa;padding:35px 12px;">
 
       <tr>
         <td align="center">
@@ -60,7 +59,6 @@ const otpEmailTemplate = (otp, purpose = "verification") => {
               overflow:hidden;
             ">
 
-            <!-- HEADER -->
             <tr>
               <td align="center"
                 style="
@@ -91,7 +89,6 @@ const otpEmailTemplate = (otp, purpose = "verification") => {
               </td>
             </tr>
 
-            <!-- MAIN CONTENT -->
             <tr>
               <td style="padding:35px 25px;">
 
@@ -125,7 +122,6 @@ const otpEmailTemplate = (otp, purpose = "verification") => {
                   YOUR VERIFICATION CODE
                 </p>
 
-                <!-- OTP BOX -->
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
                   style="
                     background-color:#f5f0ff;
@@ -167,7 +163,6 @@ const otpEmailTemplate = (otp, purpose = "verification") => {
                   Please do not share this code with anyone.
                 </p>
 
-                <!-- SECURITY NOTICE -->
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
                   style="
                     margin-top:22px;
@@ -219,7 +214,6 @@ const otpEmailTemplate = (otp, purpose = "verification") => {
               </td>
             </tr>
 
-            <!-- FOOTER -->
             <tr>
               <td align="center"
                 style="
@@ -250,13 +244,14 @@ const otpEmailTemplate = (otp, purpose = "verification") => {
   `;
 };
 
+// ========================================
 // REGISTER
+// ========================================
 
 export const register = async (req, res) => {
   try {
     const { name, email, password, phone } = req.body;
 
-    // 1. Validate fields
     if (!name || !email || !password || !phone) {
       return res.status(400).json({
         success: false,
@@ -271,7 +266,7 @@ export const register = async (req, res) => {
       });
     }
 
-    if (typeof email !== "string") {
+    if (typeof email !== "string" || !email.trim()) {
       return res.status(400).json({
         success: false,
         message: "Enter a valid email",
@@ -294,7 +289,6 @@ export const register = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // 2. Find existing account
     let user = await UserModel.findOne({
       email: normalizedEmail,
     });
@@ -313,22 +307,21 @@ export const register = async (req, res) => {
       });
     }
 
-    // 3. Generate OTP and hash password
     const otp = generateOTP();
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // 4. Create or update unverified user
     if (user) {
       user.name = name.trim();
-      user.phone = phone;
+      user.phone = String(phone);
       user.password = hashedPassword;
+      user.isVerified = false;
       user.otp = otp;
       user.otpExpires = new Date(Date.now() + OTP_EXPIRY);
     } else {
       user = new UserModel({
         name: name.trim(),
         email: normalizedEmail,
-        phone,
+        phone: String(phone),
         password: hashedPassword,
         role: "user",
         isVerified: false,
@@ -337,47 +330,54 @@ export const register = async (req, res) => {
       });
     }
 
-    // 5. Save user first
     await user.save();
 
-    // 6. Respond without waiting for SMTP
-    res.status(201).json({
-      success: true,
-      message: "Account created successfully. OTP is being sent to your email.",
-      email: normalizedEmail,
-    });
-
-    // 7. Send OTP email in background
-    sendEmail({
-      to: normalizedEmail,
-      subject: "FixNear - Email Verification OTP",
-      html: otpEmailTemplate(otp, "verification"),
-    })
-      .then(() => {
-        console.log("Registration OTP email sent:", normalizedEmail);
-      })
-      .catch((emailError) => {
-        console.error("Registration OTP email failed:", emailError.message);
+    // Send OTP and wait for email result
+    try {
+      await sendEmail({
+        to: normalizedEmail,
+        subject: "FixNear - Email Verification OTP",
+        html: otpEmailTemplate(otp, "verification"),
       });
+
+      return res.status(201).json({
+        success: true,
+        message: "Account created successfully. OTP sent to your email.",
+        email: normalizedEmail,
+      });
+    } catch (emailError) {
+      console.error("Registration OTP email failed:", emailError);
+
+      user.otp = null;
+      user.otpExpires = null;
+
+      await user.save();
+
+      return res.status(502).json({
+        success: false,
+        message:
+          "Account created, but OTP could not be sent. Please try Resend OTP.",
+      });
+    }
   } catch (error) {
     console.error("Register Error:", error);
 
-    if (!res.headersSent) {
-      return res.status(500).json({
-        success: false,
-        message: "Registration failed. Please try again.",
-      });
-    }
+    return res.status(500).json({
+      success: false,
+      message: "Registration failed. Please try again.",
+    });
   }
 };
 
+// ========================================
 // VERIFY REGISTRATION OTP
+// ========================================
 
 export const verifyOTP = async (req, res) => {
   try {
     const { email, otp } = req.body;
 
-    if (!email || !otp) {
+    if (!email || !otp || typeof email !== "string") {
       return res.status(400).json({
         success: false,
         message: "Email and OTP are required",
@@ -402,11 +402,10 @@ export const verifyOTP = async (req, res) => {
       });
     }
 
-    // Check whether OTP exists and has expired
     if (
       !user.otp ||
       !user.otpExpires ||
-      user.otpExpires.getTime() <= Date.now()
+      new Date(user.otpExpires).getTime() <= Date.now()
     ) {
       return res.status(400).json({
         success: false,
@@ -414,8 +413,7 @@ export const verifyOTP = async (req, res) => {
       });
     }
 
-    // Direct OTP comparison; no bcrypt comparison
-    if (String(otp) !== String(user.otp)) {
+    if (String(otp).trim() !== String(user.otp).trim()) {
       return res.status(400).json({
         success: false,
         message: "Incorrect OTP",
@@ -433,7 +431,7 @@ export const verifyOTP = async (req, res) => {
       message: "Email verified successfully. You can now log in.",
     });
   } catch (error) {
-    console.error("OTP verification error:", error.message);
+    console.error("OTP verification error:", error);
 
     return res.status(500).json({
       success: false,
@@ -442,13 +440,15 @@ export const verifyOTP = async (req, res) => {
   }
 };
 
+// ========================================
 // RESEND REGISTRATION OTP
+// ========================================
 
 export const resendOTP = async (req, res) => {
   try {
     const { email } = req.body;
 
-    if (!email || typeof email !== "string") {
+    if (!email || typeof email !== "string" || !email.trim()) {
       return res.status(400).json({
         success: false,
         message: "Valid email is required",
@@ -470,52 +470,55 @@ export const resendOTP = async (req, res) => {
       });
     }
 
-    // Generate new OTP
     const otp = generateOTP();
 
     user.otp = otp;
     user.otpExpires = new Date(Date.now() + OTP_EXPIRY);
 
-    // Save OTP in database
     await user.save();
 
-    // Send response immediately
-    res.status(200).json({
-      success: true,
-      message: "OTP request received. Please check your email.",
-    });
-
-    // Send email in background
-    sendEmail({
-      to: normalizedEmail,
-      subject: "FixNear - New Email Verification OTP",
-      html: otpEmailTemplate(otp, "verification"),
-    })
-      .then(() => {
-        console.log("Resend OTP email sent:", normalizedEmail);
-      })
-      .catch((emailError) => {
-        console.error("Resend OTP email failed:", emailError.message);
+    try {
+      await sendEmail({
+        to: normalizedEmail,
+        subject: "FixNear - New Email Verification OTP",
+        html: otpEmailTemplate(otp, "verification"),
       });
+
+      return res.status(200).json({
+        success: true,
+        message: "New OTP sent successfully. Please check your email.",
+      });
+    } catch (emailError) {
+      console.error("Resend OTP email failed:", emailError);
+
+      user.otp = null;
+      user.otpExpires = null;
+
+      await user.save();
+
+      return res.status(502).json({
+        success: false,
+        message: "Unable to send OTP. Please try again.",
+      });
+    }
   } catch (error) {
     console.error("Resend OTP Error:", error);
 
-    if (!res.headersSent) {
-      return res.status(500).json({
-        success: false,
-        message: "Unable to resend OTP. Please try again.",
-      });
-    }
+    return res.status(500).json({
+      success: false,
+      message: "Unable to resend OTP. Please try again.",
+    });
   }
 };
 
+// ========================================
 // LOGIN
+// ========================================
 
 export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // 1. Validate input
     if (
       typeof email !== "string" ||
       typeof password !== "string" ||
@@ -528,7 +531,6 @@ export const login = async (req, res) => {
       });
     }
 
-    // 2. Find user
     const user = await UserModel.findOne({
       email: email.trim().toLowerCase(),
     });
@@ -540,7 +542,6 @@ export const login = async (req, res) => {
       });
     }
 
-    // 3. Compare password
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
@@ -550,7 +551,6 @@ export const login = async (req, res) => {
       });
     }
 
-    // 4. Check verification
     if (!user.isVerified) {
       return res.status(403).json({
         success: false,
@@ -558,7 +558,6 @@ export const login = async (req, res) => {
       });
     }
 
-    // 5. Check account status
     if (!user.isActive) {
       return res.status(403).json({
         success: false,
@@ -566,7 +565,6 @@ export const login = async (req, res) => {
       });
     }
 
-    // 6. Check JWT secret
     if (!process.env.JWT_SECRET) {
       console.error("JWT_SECRET is missing");
 
@@ -576,7 +574,6 @@ export const login = async (req, res) => {
       });
     }
 
-    // 7. Generate JWT
     const token = jwt.sign(
       {
         userId: user._id.toString(),
@@ -588,7 +585,6 @@ export const login = async (req, res) => {
       },
     );
 
-    // 8. Production cookie configuration
     const isProduction = process.env.NODE_ENV === "production";
 
     res.cookie("token", token, {
@@ -599,7 +595,6 @@ export const login = async (req, res) => {
       path: "/",
     });
 
-    // 9. Send response
     return res.status(200).json({
       success: true,
       message: "Login successful",
@@ -622,7 +617,9 @@ export const login = async (req, res) => {
   }
 };
 
+// ========================================
 // FORGOT PASSWORD - SEND OTP
+// ========================================
 
 export const forgotPassword = async (req, res) => {
   try {
@@ -637,59 +634,62 @@ export const forgotPassword = async (req, res) => {
 
     const normalizedEmail = email.trim().toLowerCase();
 
+    // Verified aur unverified dono accounts allowed
     const user = await UserModel.findOne({
       email: normalizedEmail,
-      isVerified: true,
     });
 
-    // Do not reveal whether account exists
     if (!user) {
-      return res.status(200).json({
-        success: true,
-        message: "If the verified account exists, an OTP will be sent.",
+      return res.status(404).json({
+        success: false,
+        message: "This email is not registered.",
       });
     }
 
-    // Generate OTP
     const otp = generateOTP();
 
     user.otp = otp;
     user.otpExpires = new Date(Date.now() + OTP_EXPIRY);
 
-    // Save OTP first
     await user.save();
 
-    // Respond immediately
-    res.status(200).json({
-      success: true,
-      message: "If the verified account exists, an OTP will be sent.",
-    });
-
-    // Send email in background
-    sendEmail({
-      to: normalizedEmail,
-      subject: "FixNear - Password Reset OTP",
-      html: otpEmailTemplate(otp, "reset"),
-    })
-      .then(() => {
-        console.log("Password reset OTP email sent:", normalizedEmail);
-      })
-      .catch((emailError) => {
-        console.error("Password reset OTP email failed:", emailError.message);
+    try {
+      await sendEmail({
+        to: normalizedEmail,
+        subject: "FixNear - Password Reset OTP",
+        html: otpEmailTemplate(otp, "reset"),
       });
+
+      return res.status(200).json({
+        success: true,
+        message: "Password reset OTP sent successfully.",
+      });
+    } catch (emailError) {
+      console.error("Forgot password email failed:", emailError);
+
+      user.otp = null;
+      user.otpExpires = null;
+
+      await user.save();
+
+      return res.status(502).json({
+        success: false,
+        message: "Unable to send OTP. Please try again.",
+      });
+    }
   } catch (error) {
     console.error("Forgot Password Error:", error);
 
-    if (!res.headersSent) {
-      return res.status(500).json({
-        success: false,
-        message: "Could not process password reset request",
-      });
-    }
+    return res.status(500).json({
+      success: false,
+      message: "Could not process password reset request.",
+    });
   }
 };
 
+// ========================================
 // RESET PASSWORD
+// ========================================
 
 export const resetPassword = async (req, res) => {
   try {
@@ -702,24 +702,33 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    if (typeof newPassword !== "string" || newPassword.length < 8) {
+    if (
+      typeof email !== "string" ||
+      typeof newPassword !== "string" ||
+      newPassword.length < 8
+    ) {
       return res.status(400).json({
         success: false,
-        message: "New password must be at least 8 characters",
+        message: "Enter a valid email and password of at least 8 characters.",
       });
     }
 
+    // isVerified filter intentionally removed
     const user = await UserModel.findOne({
       email: email.trim().toLowerCase(),
-      isVerified: true,
     });
 
-    // Check whether OTP exists and has expired
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Email is not registered.",
+      });
+    }
+
     if (
-      !user ||
       !user.otp ||
       !user.otpExpires ||
-      user.otpExpires.getTime() <= Date.now()
+      new Date(user.otpExpires).getTime() <= Date.now()
     ) {
       return res.status(400).json({
         success: false,
@@ -727,18 +736,18 @@ export const resetPassword = async (req, res) => {
       });
     }
 
-    // Direct OTP comparison; no bcrypt comparison
-    if (String(otp) !== String(user.otp)) {
+    if (String(otp).trim() !== String(user.otp).trim()) {
       return res.status(400).json({
         success: false,
         message: "Incorrect OTP",
       });
     }
 
-    // Password must still be hashed
     user.password = await bcrypt.hash(newPassword, 12);
 
-    // Clear OTP after successful password reset
+    // OTP verification ke baad email verified ho jayega
+    user.isVerified = true;
+
     user.otp = null;
     user.otpExpires = null;
 
@@ -746,10 +755,10 @@ export const resetPassword = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Password reset successfully. Please log in.",
+      message: "Password reset successfully. Email verified. Please log in.",
     });
   } catch (error) {
-    console.error("Reset password error:", error.message);
+    console.error("Reset password error:", error);
 
     return res.status(500).json({
       success: false,
@@ -758,13 +767,17 @@ export const resetPassword = async (req, res) => {
   }
 };
 
+// ========================================
 // LOGOUT
+// ========================================
 
 export const logout = (req, res) => {
+  const isProduction = process.env.NODE_ENV === "production";
+
   res.clearCookie("token", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
     path: "/",
   });
 
@@ -774,13 +787,14 @@ export const logout = (req, res) => {
   });
 };
 
+// ========================================
 // UPLOAD OR UPDATE PROFILE PHOTO
+// ========================================
 
 export const updateProfilePhoto = async (req, res) => {
   let newPublicId = null;
 
   try {
-    // 1. Check whether a file was received
     if (!req.file) {
       return res.status(400).json({
         success: false,
@@ -788,7 +802,6 @@ export const updateProfilePhoto = async (req, res) => {
       });
     }
 
-    // 2. Find logged-in user
     const user = await UserModel.findById(req.id);
 
     if (!user) {
@@ -798,7 +811,6 @@ export const updateProfilePhoto = async (req, res) => {
       });
     }
 
-    // 3. Upload image to Cloudinary
     const result = await new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
@@ -827,17 +839,13 @@ export const updateProfilePhoto = async (req, res) => {
 
     newPublicId = result.public_id;
 
-    // 4. Store the old image ID
     const oldPublicId = user.profilePhotoPublicId;
 
-    // 5. Update profile photo details
     user.profilePhoto = result.secure_url;
     user.profilePhotoPublicId = result.public_id;
 
-    // 6. Save changes in MongoDB
     await user.save();
 
-    // 7. Delete the old image after successful database update
     if (oldPublicId && oldPublicId !== newPublicId) {
       try {
         await cloudinary.uploader.destroy(oldPublicId);
@@ -849,14 +857,12 @@ export const updateProfilePhoto = async (req, res) => {
       }
     }
 
-    // 8. Send success response
     return res.status(200).json({
       success: true,
       message: "Profile photo updated successfully",
       profilePhoto: user.profilePhoto,
     });
   } catch (error) {
-    // 9. Log detailed error information
     console.error("Profile photo upload error details:", {
       message: error.message,
       http_code: error.http_code,
@@ -865,7 +871,6 @@ export const updateProfilePhoto = async (req, res) => {
       stack: error.stack,
     });
 
-    // 10. Clean up the newly uploaded image if database update failed
     if (newPublicId) {
       try {
         await cloudinary.uploader.destroy(newPublicId);
@@ -884,7 +889,9 @@ export const updateProfilePhoto = async (req, res) => {
   }
 };
 
+// ========================================
 // DELETE PROFILE PHOTO
+// ========================================
 
 export const deleteProfilePhoto = async (req, res) => {
   try {
@@ -897,7 +904,6 @@ export const deleteProfilePhoto = async (req, res) => {
       });
     }
 
-    // Check whether a profile photo exists
     if (!user.profilePhoto && !user.profilePhotoPublicId) {
       return res.status(400).json({
         success: false,
@@ -905,11 +911,12 @@ export const deleteProfilePhoto = async (req, res) => {
       });
     }
 
-    // Delete image from Cloudinary
     if (user.profilePhotoPublicId) {
       const result = await cloudinary.uploader.destroy(
         user.profilePhotoPublicId,
-        { resource_type: "image" },
+        {
+          resource_type: "image",
+        },
       );
 
       if (result.result !== "ok" && result.result !== "not found") {
@@ -920,7 +927,6 @@ export const deleteProfilePhoto = async (req, res) => {
       }
     }
 
-    // Clear photo details from MongoDB
     user.profilePhoto = "";
     user.profilePhotoPublicId = "";
 
@@ -941,15 +947,14 @@ export const deleteProfilePhoto = async (req, res) => {
   }
 };
 
-/* =========================================
-   UPDATE PROFILE DETAILS
-========================================= */
+// ========================================
+// UPDATE PROFILE DETAILS
+// ========================================
 
 export const updateProfile = async (req, res) => {
   try {
     const { name, phone, currentPassword, newPassword } = req.body;
 
-    // 1. Find logged-in user
     const user = await UserModel.findById(req.id);
 
     if (!user) {
@@ -959,7 +964,7 @@ export const updateProfile = async (req, res) => {
       });
     }
 
-    // 2. Update Name
+    // Update Name
     if (name !== undefined) {
       if (typeof name !== "string" || !name.trim()) {
         return res.status(400).json({
@@ -971,7 +976,7 @@ export const updateProfile = async (req, res) => {
       user.name = name.trim();
     }
 
-    // 3. Update Phone
+    // Update Phone
     if (phone !== undefined) {
       if (typeof phone !== "string" || !phone.trim()) {
         return res.status(400).json({
@@ -983,9 +988,8 @@ export const updateProfile = async (req, res) => {
       user.phone = phone.trim();
     }
 
-    // 4. Update Password
+    // Update Password
     if (currentPassword || newPassword) {
-      // Both passwords are required
       if (!currentPassword || !newPassword) {
         return res.status(400).json({
           success: false,
@@ -993,7 +997,6 @@ export const updateProfile = async (req, res) => {
         });
       }
 
-      // New password validation
       if (typeof newPassword !== "string" || newPassword.length < 8) {
         return res.status(400).json({
           success: false,
@@ -1001,7 +1004,6 @@ export const updateProfile = async (req, res) => {
         });
       }
 
-      // Verify current password
       const isPasswordValid = await bcrypt.compare(
         currentPassword,
         user.password,
@@ -1014,14 +1016,11 @@ export const updateProfile = async (req, res) => {
         });
       }
 
-      // Hash new password
       user.password = await bcrypt.hash(newPassword, 12);
     }
 
-    // 5. Save Updated Profile
     await user.save();
 
-    // 6. Send Updated User Data
     return res.status(200).json({
       success: true,
       message: "Profile updated successfully",
