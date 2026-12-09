@@ -1,38 +1,49 @@
-import nodemailer from "nodemailer";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-  connectionTimeout: 15000,
-  greetingTimeout: 15000,
-  socketTimeout: 20000,
-});
+const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
 
 const sendEmail = async ({ to, subject, html }) => {
-  try {
-    await transporter.verify();
+  if (!process.env.BREVO_API_KEY || !process.env.EMAIL_FROM) {
+    throw new Error("BREVO_API_KEY or EMAIL_FROM is missing");
+  }
 
-    const info = await transporter.sendMail({
-      from: `FixNear <${process.env.EMAIL_USER}>`,
-      to,
-      subject,
-      html,
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+
+  try {
+    const response = await fetch(BREVO_URL, {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/json",
+        "api-key": process.env.BREVO_API_KEY,
+      },
+      body: JSON.stringify({
+        sender: { name: "FixNear", email: process.env.EMAIL_FROM },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+      }),
+      signal: controller.signal,
     });
 
-    console.log("Email sent:", info.messageId);
+    const data = await response.json().catch(() => ({}));
 
-    return info;
+    if (!response.ok) {
+      throw new Error(
+        data.message || `Brevo API error (status ${response.status})`,
+      );
+    }
+
+    console.log("Email sent:", data.messageId);
+    return { id: data.messageId, messageId: data.messageId };
   } catch (error) {
     console.error("Send Email Error:", error.message);
     throw error;
+  } finally {
+    clearTimeout(timeout);
   }
 };
 
