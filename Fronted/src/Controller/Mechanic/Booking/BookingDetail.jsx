@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -6,6 +7,7 @@ import toast from "react-hot-toast";
 import {
   getBookingDetailsThunk,
   acceptBookingThunk,
+  acceptUserOfferThunk,
   updateBookingStatusThunk,
 } from "../../../Store/Booking/MechanicBooking/MechanicBookingApi";
 
@@ -40,17 +42,18 @@ export const BookingDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { booking, loading, actionLoading, isRejectBookingPopupOpen } =
-    useSelector((state) => state.mechanicBookingReducer);
+  const {
+    booking,
+    loading,
+    actionLoading,
+    isRejectBookingPopupOpen,
+  } = useSelector((state) => state.mechanicBookingReducer);
 
   const [price, setPrice] = useState("");
   const [messageLoading, setMessageLoading] = useState(false);
-// console.log(booking);
+  const [offerLoading, setOfferLoading] = useState(false);
 
-  // ======================================
   // FETCH BOOKING DETAILS
-  // ======================================
-
   useEffect(() => {
     if (BookingId) {
       dispatch(getBookingDetailsThunk(BookingId));
@@ -63,24 +66,56 @@ export const BookingDetail = () => {
     }
   }, [booking?.mechanicPrice]);
 
-  // ======================================
   // BOOKING STATUS
-  // ======================================
-
   const isPending = booking?.status === "pending";
   const isAccepted = booking?.status === "accepted";
   const isInProgress = booking?.status === "in-progress";
   const isCompleted = booking?.status === "completed";
 
   const isPriceAccepted =
-    booking?.finalPrice !== null && booking?.finalPrice !== undefined;
+    booking?.finalPrice !== null &&
+    booking?.finalPrice !== undefined;
 
   // ======================================
-  // ACCEPT BOOKING
+  // DIRECTLY ACCEPT CUSTOMER'S OFFER
+  // ======================================
+
+  const handleAcceptUserOffer = async () => {
+    try {
+      setOfferLoading(true);
+
+      const response = await dispatch(
+        acceptUserOfferThunk(BookingId)
+      ).unwrap();
+
+      toast.success(
+        response?.message ||
+          "Customer's offer accepted successfully!"
+      );
+
+      await dispatch(getBookingDetailsThunk(BookingId));
+    } catch (error) {
+      toast.error(
+        error?.message ||
+          (typeof error === "string"
+            ? error
+            : "Unable to accept customer's offer")
+      );
+    } finally {
+      setOfferLoading(false);
+    }
+  };
+
+  // ======================================
+  // SEND MECHANIC'S COUNTER OFFER
   // ======================================
 
   const handleAccept = async () => {
-    if (!price || !Number.isFinite(Number(price)) || Number(price) <= 0) {
+    if (
+      !price ||
+      !Number.isFinite(Number(price)) ||
+      Number(price) <= 0
+    ) {
       toast.error("Please enter a valid service price");
       return;
     }
@@ -90,16 +125,20 @@ export const BookingDetail = () => {
         acceptBookingThunk({
           bookingId: BookingId,
           price: Number(price),
-        }),
+        })
       ).unwrap();
 
-      toast.success(response?.message || "Booking accepted successfully!");
+      toast.success(
+        response?.message || "Counter offer sent successfully!"
+      );
 
       await dispatch(getBookingDetailsThunk(BookingId));
     } catch (error) {
       toast.error(
         error?.message ||
-          (typeof error === "string" ? error : "Unable to accept booking"),
+          (typeof error === "string"
+            ? error
+            : "Unable to send counter offer")
       );
     }
   };
@@ -114,21 +153,21 @@ export const BookingDetail = () => {
         updateBookingStatusThunk({
           bookingId: BookingId,
           status,
-        }),
+        })
       ).unwrap();
 
       toast.success(
-        response?.message || "Booking status updated successfully!",
+        response?.message ||
+          "Booking status updated successfully!"
       );
 
-      // Fetch latest booking details
       await dispatch(getBookingDetailsThunk(BookingId));
     } catch (error) {
       toast.error(
         error?.message ||
           (typeof error === "string"
             ? error
-            : "Unable to update booking status"),
+            : "Unable to update booking status")
       );
     }
   };
@@ -141,7 +180,9 @@ export const BookingDetail = () => {
     try {
       setMessageLoading(true);
 
-      const result = await dispatch(getChatByBookingThunk(BookingId)).unwrap();
+      const result = await dispatch(
+        getChatByBookingThunk(BookingId)
+      ).unwrap();
 
       const chatId = result?.chat?._id;
 
@@ -154,17 +195,16 @@ export const BookingDetail = () => {
     } catch (error) {
       toast.error(
         error?.message ||
-          (typeof error === "string" ? error : "Unable to open chat"),
+          (typeof error === "string"
+            ? error
+            : "Unable to open chat")
       );
     } finally {
       setMessageLoading(false);
     }
   };
 
-  // ======================================
   // DATE FORMAT
-  // ======================================
-
   const formatDate = (date) => {
     if (!date) return "Not available";
 
@@ -184,10 +224,7 @@ export const BookingDetail = () => {
     });
   };
 
-  // ======================================
   // STATUS CLASS
-  // ======================================
-
   const statusClass = (status) => {
     const value = status?.toLowerCase();
 
@@ -200,10 +237,7 @@ export const BookingDetail = () => {
     return "pending";
   };
 
-  // ======================================
   // ADDRESS CARD
-  // ======================================
-
   const AddressCard = ({ title, address }) => (
     <div className="bd-address-card">
       <div className="bd-address-heading">
@@ -221,7 +255,9 @@ export const BookingDetail = () => {
           </p>
 
           {address.landmark && (
-            <p className="bd-muted">Landmark: {address.landmark}</p>
+            <p className="bd-muted">
+              Landmark: {address.landmark}
+            </p>
           )}
 
           <p className="bd-muted">
@@ -236,10 +272,7 @@ export const BookingDetail = () => {
     </div>
   );
 
-  // ======================================
   // LOADING
-  // ======================================
-
   if (loading && !booking) {
     return (
       <div className="bd-center">
@@ -249,17 +282,17 @@ export const BookingDetail = () => {
     );
   }
 
-  // ======================================
   // BOOKING NOT FOUND
-  // ======================================
-
   if (!booking) {
     return (
       <div className="bd-center">
         <ClipboardList size={45} />
         <h2>Booking not found</h2>
 
-        <button onClick={() => navigate(-1)} className="bd-back-btn">
+        <button
+          onClick={() => navigate(-1)}
+          className="bd-back-btn"
+        >
           Go Back
         </button>
       </div>
@@ -564,6 +597,15 @@ export const BookingDetail = () => {
           background: #5038a5;
         }
 
+        .bd-direct-accept {
+          background: #dcfce7;
+          color: #15803d;
+        }
+
+        .bd-direct-accept:hover:not(:disabled) {
+          background: #bbf7d0;
+        }
+
         .bd-reject {
           background: #fff0f1;
           color: #d14355;
@@ -644,12 +686,17 @@ export const BookingDetail = () => {
         {/* TOP BAR */}
 
         <div className="bd-topbar">
-          <button className="bd-back-btn" onClick={() => navigate(-1)}>
+          <button
+            className="bd-back-btn"
+            onClick={() => navigate(-1)}
+          >
             <ArrowLeft size={17} />
             Back
           </button>
 
-          <span className="bd-id">Booking ID: #{booking._id}</span>
+          <span className="bd-id">
+            Booking ID: #{booking._id}
+          </span>
         </div>
 
         {/* HERO */}
@@ -660,7 +707,9 @@ export const BookingDetail = () => {
 
             <h1>Booking Overview</h1>
 
-            <p>View customer information and manage this service request.</p>
+            <p>
+              View customer information and manage this service request.
+            </p>
           </div>
 
           <span className={`bd-status ${statusClass(booking.status)}`}>
@@ -705,7 +754,9 @@ export const BookingDetail = () => {
                     <Mail size={13} /> Email
                   </span>
 
-                  <strong>{booking.user?.email || "N/A"}</strong>
+                  <strong>
+                    {booking.user?.email || "N/A"}
+                  </strong>
                 </div>
 
                 <div className="bd-info-item">
@@ -713,7 +764,9 @@ export const BookingDetail = () => {
                     <Phone size={13} /> Phone
                   </span>
 
-                  <strong>{booking.user?.phone || "N/A"}</strong>
+                  <strong>
+                    {booking.user?.phone || "N/A"}
+                  </strong>
                 </div>
               </div>
             </div>
@@ -809,59 +862,153 @@ export const BookingDetail = () => {
                 <strong>₹{booking.userOffer ?? 0}</strong>
               </div>
 
-              <div className="bd-info-item">
-                <span>Your Service Price (₹)</span>
-              </div>
-
-              <input
-                type="number"
-                min="1"
-                placeholder="Enter your price"
-                className="bd-price-input"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                disabled={!isPending || actionLoading}
-              />
+              {/* PENDING BOOKING */}
 
               {isPending && (
-                <div className="bd-actions">
-                  <button
-                    className="bd-action-btn bd-accept"
-                    onClick={handleAccept}
-                    disabled={actionLoading}
+                <>
+                  <div
+                    style={{
+                      background: "#ecfdf5",
+                      border: "1px solid #bbf7d0",
+                      borderRadius: 11,
+                      padding: 14,
+                      marginBottom: 18,
+                    }}
                   >
-                    {actionLoading ? (
-                      <LoaderCircle className="bd-spinner" size={18} />
+                    <p
+                      style={{
+                        color: "#166534",
+                        fontSize: 13,
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      If you agree with the customer's offered price,
+                      accept it directly. No further price approval
+                      will be required from the customer.
+                    </p>
+                  </div>
+
+                  {/* DIRECT ACCEPT CUSTOMER OFFER */}
+
+                  <button
+                    className="bd-action-btn bd-direct-accept"
+                    onClick={handleAcceptUserOffer}
+                    disabled={actionLoading || offerLoading}
+                  >
+                    {offerLoading ? (
+                      <LoaderCircle
+                        className="bd-spinner"
+                        size={18}
+                      />
                     ) : (
                       <CheckCircle2 size={18} />
                     )}
-                    Accept Booking
+
+                    {offerLoading
+                      ? "Accepting Offer..."
+                      : `Accept Customer Offer ₹${booking.userOffer ?? 0}`}
                   </button>
 
-                  <button
-                    className="bd-action-btn bd-reject"
-                    onClick={() => dispatch(openRejectBookingPopup(BookingId))}
-                    disabled={actionLoading}
+                  {/* COUNTER OFFER OPTION */}
+
+                  <div
+                    style={{
+                      textAlign: "center",
+                      margin: "20px 0",
+                      color: "#9290a2",
+                      fontSize: 12,
+                    }}
                   >
-                    <XCircle size={18} />
-                    Reject Booking
-                  </button>
-                </div>
+                    OR SEND YOUR OWN PRICE
+                  </div>
+
+                  <div className="bd-info-item">
+                    <span>Your Counter Offer (₹)</span>
+                  </div>
+
+                  <input
+                    type="number"
+                    min="1"
+                    placeholder="Enter your service price"
+                    className="bd-price-input"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    disabled={actionLoading || offerLoading}
+                  />
+
+                  <div className="bd-actions">
+                    <button
+                      className="bd-action-btn bd-accept"
+                      onClick={handleAccept}
+                      disabled={actionLoading || offerLoading}
+                    >
+                      {actionLoading ? (
+                        <LoaderCircle
+                          className="bd-spinner"
+                          size={18}
+                        />
+                      ) : (
+                        <IndianRupee size={18} />
+                      )}
+
+                      Send Counter Offer
+                    </button>
+
+                    <button
+                      className="bd-action-btn bd-reject"
+                      onClick={() =>
+                        dispatch(openRejectBookingPopup(BookingId))
+                      }
+                      disabled={actionLoading || offerLoading}
+                    >
+                      <XCircle size={18} />
+                      Reject Booking
+                    </button>
+                  </div>
+                </>
               )}
+
+              {/* ACCEPTED BOOKING */}
 
               {isAccepted && (
                 <div className="bd-info-item">
-                  <span>Confirmed Mechanic Price</span>
+                  <span>Confirmed Service Price</span>
 
-                  <strong>₹{booking.mechanicPrice ?? price ?? "N/A"}</strong>
-                </div>
-              )}
+                  <strong>
+                    ₹{booking.finalPrice ?? booking.mechanicPrice ?? 0}
+                  </strong>
 
-              {isPriceAccepted && (
-                <div className="bd-info-item" style={{ marginTop: 15 }}>
-                  <span>Customer Accepted Final Price</span>
+                  {isPriceAccepted && (
+                    <p
+                      style={{
+                        color: "#15803d",
+                        fontSize: 12,
+                        marginTop: 8,
+                      }}
+                    >
+                      <CheckCircle2
+                        size={14}
+                        style={{
+                          display: "inline",
+                          verticalAlign: "middle",
+                          marginRight: 5,
+                        }}
+                      />
+                      Final price confirmed
+                    </p>
+                  )}
 
-                  <strong>₹{booking.finalPrice}</strong>
+                  {!isPriceAccepted && (
+                    <p
+                      style={{
+                        color: "#b45309",
+                        fontSize: 12,
+                        marginTop: 8,
+                      }}
+                    >
+                      Waiting for customer to accept your counter offer.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -874,7 +1021,10 @@ export const BookingDetail = () => {
                 Customer Communication
               </div>
 
-              <p className="bd-muted" style={{ marginBottom: 15 }}>
+              <p
+                className="bd-muted"
+                style={{ marginBottom: 15 }}
+              >
                 Discuss the service issue and share updates with your customer.
               </p>
 
@@ -884,12 +1034,17 @@ export const BookingDetail = () => {
                 disabled={messageLoading}
               >
                 {messageLoading ? (
-                  <LoaderCircle className="bd-spinner" size={18} />
+                  <LoaderCircle
+                    className="bd-spinner"
+                    size={18}
+                  />
                 ) : (
                   <MessageCircle size={18} />
                 )}
 
-                {messageLoading ? "Opening Chat..." : "Message Customer"}
+                {messageLoading
+                  ? "Opening Chat..."
+                  : "Message Customer"}
               </button>
             </div>
 
@@ -902,7 +1057,10 @@ export const BookingDetail = () => {
                   Update Booking Status
                 </div>
 
-                <p className="bd-muted" style={{ marginBottom: 15 }}>
+                <p
+                  className="bd-muted"
+                  style={{ marginBottom: 15 }}
+                >
                   Update the progress of this service request.
                 </p>
 
@@ -928,22 +1086,28 @@ export const BookingDetail = () => {
                               lineHeight: 1.6,
                             }}
                           >
-                            Customer must accept your price before you can start
-                            the service.
+                            Customer must accept your counter offer
+                            before you can start the service.
                           </p>
                         </div>
                       )}
 
                       <button
                         className="bd-action-btn bd-status-btn"
-                        onClick={() => handleStatusUpdate("in-progress")}
+                        onClick={() =>
+                          handleStatusUpdate("in-progress")
+                        }
                         disabled={actionLoading || !isPriceAccepted}
                       >
                         {actionLoading ? (
-                          <LoaderCircle className="bd-spinner" size={18} />
+                          <LoaderCircle
+                            className="bd-spinner"
+                            size={18}
+                          />
                         ) : (
                           <Wrench size={17} />
                         )}
+
                         Mark In Progress
                       </button>
                     </>
@@ -954,14 +1118,20 @@ export const BookingDetail = () => {
                   {isInProgress && (
                     <button
                       className="bd-action-btn bd-accept"
-                      onClick={() => handleStatusUpdate("completed")}
+                      onClick={() =>
+                        handleStatusUpdate("completed")
+                      }
                       disabled={actionLoading}
                     >
                       {actionLoading ? (
-                        <LoaderCircle className="bd-spinner" size={18} />
+                        <LoaderCircle
+                          className="bd-spinner"
+                          size={18}
+                        />
                       ) : (
                         <CheckCircle2 size={17} />
                       )}
+
                       Mark Completed
                     </button>
                   )}

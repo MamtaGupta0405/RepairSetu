@@ -59,6 +59,13 @@ export const ChatPage = () => {
     return possibleUser?._id || possibleUser?.id || null;
   });
 
+  // Latest user id ko ref mein rakha hai taaki socket effect dobara na chale
+  const currentUserIdRef = useRef(currentUserId);
+
+  useEffect(() => {
+    currentUserIdRef.current = currentUserId;
+  }, [currentUserId]);
+
   const [message, setMessage] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -88,7 +95,6 @@ export const ChatPage = () => {
 
     let isActive = true;
 
-    // Fetch messages first, then mark received messages as read
     const fetchAndMarkRead = async () => {
       try {
         await dispatch(getMessagesThunk(chatId)).unwrap();
@@ -114,9 +120,7 @@ export const ChatPage = () => {
           ? newMessage.sender?._id
           : newMessage.sender;
 
-      // If another participant sends a message
-      // while this chat is open, mark it as read.
-      if (String(senderId) !== String(currentUserId)) {
+      if (String(senderId) !== String(currentUserIdRef.current)) {
         dispatch(markMessagesAsReadThunk(chatId));
       }
     };
@@ -130,20 +134,20 @@ export const ChatPage = () => {
           ...data,
           isCurrentUser:
             data.scope === "me" &&
-            String(data.userId) === String(currentUserId),
+            String(data.userId) === String(currentUserIdRef.current),
         }),
       );
     };
 
-    // MESSAGES SEEN BY OTHER PARTICIPANT
+    // MESSAGES SEEN
     const handleMessagesSeen = (data) => {
       if (!data) return;
 
       dispatch(applyMessagesSeen(data));
     };
 
-    // SOCKET CONNECT
-    const handleConnect = () => {
+    // JOIN CHAT ROOM (connect + reconnect dono par chalega)
+    const joinChat = () => {
       socket.emit("join-chat", chatId, (response) => {
         if (!response?.success) {
           toast.error(response?.message || "Unable to join chat");
@@ -158,11 +162,11 @@ export const ChatPage = () => {
     socket.on("receive-message", handleReceiveMessage);
     socket.on("message-deleted", handleMessageDeleted);
     socket.on("messages-seen", handleMessagesSeen);
-    socket.on("connect", handleConnect);
+    socket.on("connect", joinChat);
     socket.on("connect_error", handleConnectError);
 
     if (socket.connected) {
-      handleConnect();
+      joinChat();
     } else {
       socket.connect();
     }
@@ -172,19 +176,17 @@ export const ChatPage = () => {
 
       clearTimeout(longPressTimer.current);
 
-      if (socket.connected) {
-        socket.emit("leave-chat", chatId);
-      }
+      socket.emit("leave-chat", chatId);
 
       socket.off("receive-message", handleReceiveMessage);
       socket.off("message-deleted", handleMessageDeleted);
       socket.off("messages-seen", handleMessagesSeen);
-      socket.off("connect", handleConnect);
+      socket.off("connect", joinChat);
       socket.off("connect_error", handleConnectError);
 
-      socket.disconnect();
+      // IMPORTANT: socket.disconnect() yahan nahi karna
     };
-  }, [dispatch, chatId, currentUserId]);
+  }, [dispatch, chatId]);
 
   // ======================================
   // AUTO SCROLL
@@ -433,7 +435,6 @@ export const ChatPage = () => {
 
       setDeleteDialog(null);
 
-      // Clear reply preview if the selected message was deleted
       if (replyingTo?._id === msg._id) {
         setReplyingTo(null);
       }
