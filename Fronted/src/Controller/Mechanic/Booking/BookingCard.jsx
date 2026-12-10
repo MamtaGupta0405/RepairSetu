@@ -34,6 +34,9 @@ export const BookingCard = ({ booking }) => {
     (state) => state.mechanicBookingReducer,
   );
 
+  // GET CHATS FROM REDUX
+  const { chats = [] } = useSelector((state) => state.chatReducer);
+
   const [price, setPrice] = useState("");
   const [messageLoading, setMessageLoading] = useState(false);
 
@@ -51,6 +54,16 @@ export const BookingCard = ({ booking }) => {
         year: "numeric",
       })
     : "N/A";
+
+  // ======================================
+  // GET UNREAD MESSAGE COUNT
+  // ======================================
+
+  const currentChat = chats.find(
+    (item) => String(item.booking?._id || item.booking) === String(booking._id),
+  );
+
+  const unreadCount = currentChat?.unreadCount || 0;
 
   // ======================================
   // ACCEPT CUSTOMER'S OFFER
@@ -492,10 +505,10 @@ export const BookingCard = ({ booking }) => {
             View Details
           </button>
 
-          {/* MESSAGE */}
+          {/* MESSAGE WITH UNREAD COUNT */}
 
           <button
-            className="fn-small-btn fn-small-message"
+            className="fn-small-btn fn-small-message relative"
             onClick={handleMessage}
             disabled={messageLoading || actionLoading}
           >
@@ -506,6 +519,12 @@ export const BookingCard = ({ booking }) => {
             )}
 
             {messageLoading ? "Opening Chat..." : "Message"}
+
+            {unreadCount > 0 && (
+              <span className="absolute -right-1 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[9px] font-black text-white">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
           </button>
 
           {/* ACCEPT USER OFFER */}

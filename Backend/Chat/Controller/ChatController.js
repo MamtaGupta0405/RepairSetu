@@ -90,10 +90,28 @@ export const getMyChats = async (req, res) => {
       })
       .sort({ lastMessageAt: -1, updatedAt: -1 });
 
+    // Calculate unread messages separately for every chat
+    const chatsWithUnreadCount = await Promise.all(
+      chats.map(async (chat) => {
+        const unreadCount = await MessageModel.countDocuments({
+          chat: chat._id,
+          sender: { $ne: userId },
+          isRead: false,
+          isDeletedForEveryone: false,
+          deletedFor: { $ne: userId },
+        });
+
+        return {
+          ...chat.toObject(),
+          unreadCount,
+        };
+      }),
+    );
+
     return res.status(200).json({
       success: true,
       message: "Chats fetched successfully",
-      chats,
+      chats: chatsWithUnreadCount,
     });
   } catch (error) {
     console.error("Get My Chats Error:", error);
@@ -570,6 +588,105 @@ export const deleteMessageForEveryone = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to delete message",
+    });
+  }
+};
+
+// ======================================
+// MARK MESSAGES AS READ
+// ======================================
+
+export const markMessagesAsRead = async (req, res) => {
+  try {
+    const { chatId } = req.params;
+    const userId = req.id;
+
+    if (!mongoose.Types.ObjectId.isValid(chatId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid chat ID",
+      });
+    }
+
+    // Verify that the current user belongs to this chat
+    const chat = await ChatModel.findOne({
+      _id: chatId,
+      participants: userId,
+    });
+
+    if (!chat) {
+      return res.status(404).json({
+        success: false,
+        message: "Chat not found or access denied",
+      });
+    }
+
+    // Find unread messages received by current user
+    const unreadMessages = await MessageModel.find({
+      chat: chat._id,
+      sender: { $ne: userId },
+      isRead: false,
+      isDeletedForEveryone: false,
+      deletedFor: { $ne: userId },
+    }).select("_id");
+
+    const messageIds = unreadMessages.map((msg) => msg._id);
+
+    if (messageIds.length === 0) {
+      return res.status(200).json({
+        success: true,
+        message: "No unread messages",
+        chatId: chat._id,
+        messageIds: [],
+        readAt: null,
+      });
+    }
+
+    const readAt = new Date();
+
+    // Save read status in MongoDB
+    await MessageModel.updateMany(
+      {
+        _id: { $in: messageIds },
+        chat: chat._id,
+        sender: { $ne: userId },
+        isRead: false,
+      },
+      {
+        $set: {
+          isRead: true,
+          readAt,
+        },
+      },
+    );
+
+    const messageIdStrings = messageIds.map((id) => id.toString());
+
+    // Notify the other participant through Socket.IO
+    try {
+      getIO().to(`chat:${chat._id}`).emit("messages-seen", {
+        chatId: chat._id.toString(),
+        readerId: userId.toString(),
+        messageIds: messageIdStrings,
+        readAt,
+      });
+    } catch (socketError) {
+      console.error("Messages Seen Socket Error:", socketError);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Messages marked as read",
+      chatId: chat._id,
+      messageIds: messageIdStrings,
+      readAt,
+    });
+  } catch (error) {
+    console.error("Mark Messages As Read Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to mark messages as read",
     });
   }
 };

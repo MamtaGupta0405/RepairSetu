@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import {
   CalendarDays,
@@ -38,6 +38,9 @@ export const MyBookingCard = ({ booking }) => {
   const [cancelLoading, setCancelLoading] = useState(false);
   const [chatLoading, setChatLoading] = useState(false);
 
+  // CHAT REDUX STATE
+  const { chats = [] } = useSelector((state) => state.chatReducer);
+
   // ======================================
   // MECHANIC DETAILS
   // ======================================
@@ -50,6 +53,17 @@ export const MyBookingCard = ({ booking }) => {
   // ======================================
 
   const review = booking?.review || null;
+
+  // ======================================
+  // UNREAD MESSAGE COUNT
+  // ======================================
+
+  const currentChat = chats.find(
+    (chat) =>
+      String(chat.booking?._id || chat.booking) === String(booking?._id),
+  );
+
+  const unreadCount = currentChat?.unreadCount || 0;
 
   // ======================================
   // STATUS STYLE
@@ -251,6 +265,7 @@ export const MyBookingCard = ({ booking }) => {
 
             <p className="flex items-center gap-1 font-semibold text-slate-800">
               <IndianRupee size={16} />
+
               {Number(booking?.userOffer || 0).toLocaleString("en-IN")}
             </p>
           </div>
@@ -323,7 +338,7 @@ export const MyBookingCard = ({ booking }) => {
               </button>
             )}
 
-            {/* MESSAGE BUTTON */}
+            {/* MESSAGE BUTTON WITH UNREAD COUNT */}
 
             {["pending", "accepted", "in-progress", "completed"].includes(
               booking?.status,
@@ -331,7 +346,7 @@ export const MyBookingCard = ({ booking }) => {
               <button
                 onClick={handleOpenChat}
                 disabled={chatLoading}
-                className="flex items-center gap-2 rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="relative flex items-center gap-2 rounded-lg border border-blue-200 px-4 py-2 text-sm font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {chatLoading ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -340,10 +355,16 @@ export const MyBookingCard = ({ booking }) => {
                 )}
 
                 {chatLoading ? "Opening..." : "Message"}
+
+                {unreadCount > 0 && (
+                  <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[9px] font-black text-white">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </button>
             )}
 
-            {/* REVIEW BUTTONS - ALL STATUSES */}
+            {/* REVIEW BUTTONS */}
 
             {!review ? (
               <button

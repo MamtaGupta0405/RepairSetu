@@ -3,6 +3,9 @@ import { useSelector, useDispatch } from "react-redux";
 import { Navigate, useNavigate } from "react-router-dom";
 
 import { getMyBookingsThunk } from "../../../Store/Booking/UserBooking/UserBookingApi";
+
+import { getMyChatsThunk } from "../../../Store/Chat/ChatApi";
+
 import { MyBookingCard } from "./MyBookingCard";
 
 import {
@@ -13,12 +16,14 @@ import {
   AlertCircle,
   RotateCcw,
 } from "lucide-react";
+
 import { EditReviewPop } from "./EditReviewPop";
 import { DeleteReviewPop } from "./DeleteReviewPop";
 import { AddReviewPop } from "./AddReviewPop";
 
 export const MyBooking = () => {
   const { isAuthorized } = useSelector((state) => state.userReducer);
+
   const {
     isAddReviewPopupOpen,
     isEditReviewPopupOpen,
@@ -34,9 +39,11 @@ export const MyBooking = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  // FETCH BOOKINGS AND CHATS
   useEffect(() => {
     if (isAuthorized) {
       dispatch(getMyBookingsThunk());
+      dispatch(getMyChatsThunk());
     }
   }, [dispatch, isAuthorized]);
 
@@ -44,8 +51,10 @@ export const MyBooking = () => {
     return <Navigate to="/" replace />;
   }
 
+  // REFRESH BOOKINGS AND CHATS
   const handleRefresh = () => {
     dispatch(getMyBookingsThunk());
+    dispatch(getMyChatsThunk());
   };
 
   return (
@@ -246,6 +255,7 @@ export const MyBooking = () => {
           )}
         </div>
       </div>
+
       {isAddReviewPopupOpen && <AddReviewPop />}
       {isEditReviewPopupOpen && <EditReviewPop />}
       {isDeleteReviewPopupOpen && <DeleteReviewPop />}

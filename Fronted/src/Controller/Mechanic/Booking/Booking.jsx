@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   UserRound,
   LayoutDashboard,
-  Bell,
   CheckCircle2,
   TrendingUp,
   ChevronRight,
@@ -27,6 +26,8 @@ import { RejectPopup } from "./RejectPopup";
 
 import { getIncomingBookingsThunk } from "../../../Store/Booking/MechanicBooking/MechanicBookingApi";
 
+import { getMyChatsThunk } from "../../../Store/Chat/ChatApi";
+
 export const Booking = () => {
   const {
     incomingBookings = [],
@@ -34,18 +35,23 @@ export const Booking = () => {
     loading,
   } = useSelector((state) => state.mechanicBookingReducer);
 
+  const { user } = useSelector((state) => state.userReducer);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
-const {user}=useSelector((state)=>state.userReducer)
+
+  // Fetch incoming bookings and chats
   useEffect(() => {
     dispatch(getIncomingBookingsThunk());
+    dispatch(getMyChatsThunk());
   }, [dispatch]);
 
-  // Refresh bookings
+  // Refresh bookings and unread message counts
   const handleRefresh = () => {
     dispatch(getIncomingBookingsThunk());
+    dispatch(getMyChatsThunk());
   };
 
   // Sidebar navigation
@@ -64,7 +70,7 @@ const {user}=useSelector((state)=>state.userReducer)
 
   return (
     <div className="min-h-screen bg-[#f8f7fb] text-slate-800">
-      {/* ================= NAVBAR ================= */}
+      {/* NAVBAR */}
 
       <nav className="sticky top-0 z-40 border-b border-slate-100 bg-white/90 shadow-[0_3px_20px_rgba(15,23,42,0.03)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1450px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
@@ -124,8 +130,6 @@ const {user}=useSelector((state)=>state.userReducer)
           {/* RIGHT ACTIONS */}
 
           <div className="flex items-center gap-2">
-         
-
             <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
             {/* PROFILE ICON */}
@@ -133,7 +137,7 @@ const {user}=useSelector((state)=>state.userReducer)
             <button
               type="button"
               onClick={() => setIsProfileMenuOpen(true)}
-              className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-rose-100 bg-gradient-to-br from-rose-50 to-purple-50 text-rose-600 transition hover:border-rose-300 cursor-pointer"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-rose-100 bg-gradient-to-br from-rose-50 to-purple-50 text-rose-600 transition hover:border-rose-300"
               title="Open Menu"
             >
               {user?.profilePhoto ? (
@@ -150,7 +154,7 @@ const {user}=useSelector((state)=>state.userReducer)
         </div>
       </nav>
 
-      {/* ================= PROFILE SLIDE SIDEBAR ================= */}
+      {/* PROFILE SLIDE SIDEBAR */}
 
       {/* OVERLAY */}
 
@@ -277,7 +281,7 @@ const {user}=useSelector((state)=>state.userReducer)
         </div>
       </aside>
 
-      {/* ================= MAIN CONTENT ================= */}
+      {/* MAIN CONTENT */}
 
       <main className="mx-auto max-w-[1450px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* BACK BUTTON */}
@@ -291,15 +295,14 @@ const {user}=useSelector((state)=>state.userReducer)
           Go Back
         </button>
 
-        {/* ================= HERO ================= */}
+        {/* HERO */}
 
         <section className="relative mb-7 overflow-hidden rounded-3xl bg-gradient-to-r from-[#4c1d95] via-[#7028c5] to-[#9333ea] shadow-lg shadow-purple-900/10">
-          {/* Background decoration */}
           <div className="pointer-events-none absolute -right-12 -top-20 h-52 w-52 rounded-full border-[30px] border-white/[0.06]" />
+
           <div className="pointer-events-none absolute bottom-[-75px] right-[35%] h-40 w-40 rounded-full bg-pink-400/10 blur-2xl" />
 
           <div className="relative z-10 flex flex-col justify-between gap-5 px-5 py-6 sm:flex-row sm:items-center sm:px-7 sm:py-7">
-            {/* LEFT CONTENT */}
             <div className="min-w-0">
               <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5">
                 <Sparkles size={12} className="text-pink-200" />
@@ -336,6 +339,7 @@ const {user}=useSelector((state)=>state.userReducer)
             </div>
 
             {/* RIGHT ACTION */}
+
             <div className="flex shrink-0 flex-col gap-2 sm:items-end">
               <button
                 type="button"
@@ -360,7 +364,7 @@ const {user}=useSelector((state)=>state.userReducer)
           </div>
         </section>
 
-        {/* ================= STATS ================= */}
+        {/* STATS */}
 
         <section className="mb-10">
           <div className="mb-5 flex items-center justify-between">
@@ -461,7 +465,7 @@ const {user}=useSelector((state)=>state.userReducer)
           </div>
         </section>
 
-        {/* ================= BOOKING LIST HEADER ================= */}
+        {/* BOOKING LIST HEADER */}
 
         <section className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -493,7 +497,7 @@ const {user}=useSelector((state)=>state.userReducer)
           </button>
         </section>
 
-        {/* ================= BOOKING CARDS ================= */}
+        {/* BOOKING CARDS */}
 
         <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {loading ? (

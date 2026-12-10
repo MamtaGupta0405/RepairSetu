@@ -7,6 +7,7 @@ import {
   getMyChats,
   getChatByBooking,
   getMessages,
+  markMessagesAsRead,
   sendMessage,
   deleteMessageForMe,
   deleteMessageForEveryone,
@@ -14,27 +15,14 @@ import {
 
 const ChatRouter = express.Router();
 
-// ======================================
-// GET ALL MY CHATS
-// ======================================
-
 ChatRouter.get("/all-chats", isAuthorized, getMyChats);
-
-// ======================================
-// GET CHAT BY BOOKING ID
-// ======================================
 
 ChatRouter.get("/booking/:bookingId", isAuthorized, getChatByBooking);
 
-// ======================================
-// GET CHAT MESSAGES
-// ======================================
-
 ChatRouter.get("/messages/:chatId", isAuthorized, getMessages);
 
-// ======================================
-// SEND MESSAGE
-// ======================================
+// MARK MESSAGES AS READ
+ChatRouter.patch("/messages/:chatId/read", isAuthorized, markMessagesAsRead);
 
 ChatRouter.post(
   "/send-message/:chatId",
@@ -43,15 +31,7 @@ ChatRouter.post(
   sendMessage,
 );
 
-// ======================================
-// DELETE MESSAGE FOR ME
-// ======================================
-
 ChatRouter.delete("/messages/:messageId/me", isAuthorized, deleteMessageForMe);
-
-// ======================================
-// DELETE MESSAGE FOR EVERYONE
-// ======================================
 
 ChatRouter.delete(
   "/messages/:messageId/everyone",

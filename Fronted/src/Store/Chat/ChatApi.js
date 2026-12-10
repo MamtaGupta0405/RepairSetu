@@ -46,6 +46,24 @@ export const getMessagesThunk = createAsyncThunk(
   },
 );
 
+// MARK RECEIVED MESSAGES AS READ
+export const markMessagesAsReadThunk = createAsyncThunk(
+  "chat/markMessagesAsRead",
+  async (chatId, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.patch(`/messages/${chatId}/read`);
+      return {
+        ...response.data,
+        chatId,
+      };
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data || { message: error.message },
+      );
+    }
+  },
+);
+
 // SEND TEXT MESSAGE OR IMAGE WITH REPLY
 export const sendMessageThunk = createAsyncThunk(
   "chat/sendMessage",

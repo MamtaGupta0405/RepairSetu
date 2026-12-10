@@ -5,7 +5,10 @@ import toast from "react-hot-toast";
 
 import { getMyBookingsThunk } from "../../../Store/Booking/MechanicBooking/MechanicBookingApi";
 
-import { getChatByBookingThunk } from "../../../Store/Chat/ChatApi";
+import {
+  getChatByBookingThunk,
+  getMyChatsThunk,
+} from "../../../Store/Chat/ChatApi";
 
 import {
   ArrowLeft,
@@ -36,18 +39,28 @@ export const MyBookings = () => {
   const { myBookings = [], loading } = useSelector(
     (state) => state.mechanicBookingReducer,
   );
-const {user}=useSelector((state)=>state.userReducer)
-console.log(user);
+
+  const { user } = useSelector((state) => state.userReducer);
+
+  // CHAT REDUX STATE
+  const { chats = [] } = useSelector((state) => state.chatReducer);
 
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
   const [messageLoadingId, setMessageLoadingId] = useState(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
-  // FETCH BOOKINGS
+  // FETCH BOOKINGS AND CHATS
   useEffect(() => {
     dispatch(getMyBookingsThunk());
+    dispatch(getMyChatsThunk());
   }, [dispatch]);
+
+  // REFRESH BOOKINGS AND CHATS
+  const handleRefresh = () => {
+    dispatch(getMyBookingsThunk());
+    dispatch(getMyChatsThunk());
+  };
 
   // SIDEBAR NAVIGATION
   const handleMenuNavigate = (path) => {
@@ -86,6 +99,15 @@ console.log(user);
       default:
         return "bg-slate-50 text-slate-600 border-slate-200";
     }
+  };
+
+  // GET UNREAD MESSAGE COUNT FOR BOOKING
+  const getUnreadCount = (bookingId) => {
+    const currentChat = chats.find(
+      (chat) => String(chat.booking?._id || chat.booking) === String(bookingId),
+    );
+
+    return currentChat?.unreadCount || 0;
   };
 
   // OPEN CUSTOMER CHAT
@@ -208,22 +230,22 @@ console.log(user);
             </button>
           </div>
 
-         <button
-  type="button"
-  onClick={() => setIsProfileMenuOpen(true)}
-  className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-rose-100 bg-gradient-to-br from-rose-50 to-purple-50 text-rose-600 transition hover:border-rose-300"
-  title="Open Menu"
->
-  {user?.profilePhoto ? (
-    <img
-      src={user.profilePhoto}
-      alt="Mechanic Profile"
-      className="h-full w-full object-cover cursor-pointer"
-    />
-  ) : (
-    <UserRound size={19} />
-  )}
-</button>
+          <button
+            type="button"
+            onClick={() => setIsProfileMenuOpen(true)}
+            className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-rose-100 bg-gradient-to-br from-rose-50 to-purple-50 text-rose-600 transition hover:border-rose-300"
+            title="Open Menu"
+          >
+            {user?.profilePhoto ? (
+              <img
+                src={user.profilePhoto}
+                alt="Mechanic Profile"
+                className="h-full w-full cursor-pointer object-cover"
+              />
+            ) : (
+              <UserRound size={19} />
+            )}
+          </button>
         </div>
       </nav>
 
@@ -246,6 +268,7 @@ console.log(user);
             <h2 className="text-lg font-black text-slate-900">
               Fix<span className="text-rose-500">Near</span>
             </h2>
+
             <p className="mt-1 text-xs text-slate-400">Mechanic Menu</p>
           </div>
 
@@ -271,8 +294,6 @@ console.log(user);
             <ChevronRight size={16} className="ml-auto" />
           </button>
 
-          
-
           <button
             onClick={() => handleMenuNavigate("/mechanic/my-bookings")}
             className="flex w-full items-center gap-3 rounded-xl bg-rose-50 px-4 py-3 text-sm font-bold text-rose-600"
@@ -287,10 +308,12 @@ console.log(user);
           <div className="rounded-2xl bg-gradient-to-br from-rose-50 to-purple-50 p-4">
             <div className="flex items-center gap-2">
               <Sparkles size={16} className="text-rose-500" />
+
               <p className="text-sm font-extrabold text-slate-800">
                 FixNear Mechanic
               </p>
             </div>
+
             <p className="mt-2 text-xs leading-5 text-slate-500">
               Manage your repair business easily.
             </p>
@@ -313,7 +336,7 @@ console.log(user);
           </button>
 
           <button
-            onClick={() => dispatch(getMyBookingsThunk())}
+            onClick={handleRefresh}
             disabled={loading}
             className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 shadow-sm transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-60"
           >
@@ -323,16 +346,13 @@ console.log(user);
         </div>
 
         {/* ================= HERO ================= */}
-        {/* ================= HERO ================= */}
 
         <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-[#4c1d95] via-[#7028c5] to-[#9333ea] shadow-lg shadow-purple-900/10">
-          {/* Background Decoration */}
           <div className="pointer-events-none absolute -right-12 -top-20 h-52 w-52 rounded-full border-[30px] border-white/[0.06]" />
 
           <div className="pointer-events-none absolute bottom-[-65px] right-[30%] h-40 w-40 rounded-full bg-pink-400/10 blur-2xl" />
 
           <div className="relative z-10 flex flex-col justify-between gap-5 px-5 py-6 sm:flex-row sm:items-center sm:px-7 sm:py-7">
-            {/* LEFT CONTENT */}
             <div className="min-w-0">
               <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5">
                 <Sparkles size={12} className="text-pink-200" />
@@ -355,6 +375,7 @@ console.log(user);
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+
                   <span className="text-[11px] font-semibold text-white">
                     Workspace Active
                   </span>
@@ -362,6 +383,7 @@ console.log(user);
 
                 <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
                   <CalendarDays size={12} className="text-pink-200" />
+
                   <span className="text-[11px] font-semibold text-white">
                     {myBookings.length} Total Bookings
                   </span>
@@ -369,11 +391,10 @@ console.log(user);
               </div>
             </div>
 
-            {/* RIGHT ACTION */}
             <div className="flex shrink-0 flex-col gap-2 sm:items-end">
               <button
                 type="button"
-                onClick={() => dispatch(getMyBookingsThunk())}
+                onClick={handleRefresh}
                 disabled={loading}
                 className="group flex h-12 w-full items-center justify-between gap-5 rounded-xl bg-white px-4 text-sm font-bold text-purple-700 shadow-md transition hover:-translate-y-0.5 hover:bg-purple-50 disabled:opacity-60 sm:w-auto"
               >
@@ -405,6 +426,7 @@ console.log(user);
             <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
               Booking Overview
             </h2>
+
             <p className="mt-1 text-xs text-slate-400">
               Monitor your service booking activity
             </p>
@@ -419,13 +441,16 @@ console.log(user);
                   <p className="text-sm font-semibold text-slate-500">
                     Total Bookings
                   </p>
+
                   <h3 className="mt-2 text-3xl font-black text-slate-900">
                     {myBookings.length}
                   </h3>
+
                   <p className="mt-2 text-[11px] text-slate-400">
                     All service bookings
                   </p>
                 </div>
+
                 <div className="rounded-2xl bg-purple-100 p-4 text-purple-700">
                   <ClipboardList size={24} />
                 </div>
@@ -440,13 +465,16 @@ console.log(user);
                   <p className="text-sm font-semibold text-slate-500">
                     Accepted
                   </p>
+
                   <h3 className="mt-2 text-3xl font-black text-slate-900">
                     {acceptedCount}
                   </h3>
+
                   <p className="mt-2 text-[11px] text-emerald-600">
                     Ready to start
                   </p>
                 </div>
+
                 <div className="rounded-2xl bg-emerald-100 p-4 text-emerald-700">
                   <CheckCircle2 size={24} />
                 </div>
@@ -461,13 +489,16 @@ console.log(user);
                   <p className="text-sm font-semibold text-slate-500">
                     In Progress
                   </p>
+
                   <h3 className="mt-2 text-3xl font-black text-slate-900">
                     {inProgressCount}
                   </h3>
+
                   <p className="mt-2 text-[11px] text-amber-600">
                     Currently ongoing
                   </p>
                 </div>
+
                 <div className="rounded-2xl bg-amber-100 p-4 text-amber-700">
                   <Clock size={24} />
                 </div>
@@ -482,13 +513,16 @@ console.log(user);
                   <p className="text-sm font-semibold text-slate-500">
                     Completed
                   </p>
+
                   <h3 className="mt-2 text-3xl font-black text-slate-900">
                     {completedCount}
                   </h3>
+
                   <p className="mt-2 text-[11px] text-blue-600">
                     Successfully finished
                   </p>
                 </div>
+
                 <div className="rounded-2xl bg-blue-100 p-4 text-blue-700">
                   <CheckCircle2 size={24} />
                 </div>
@@ -510,6 +544,7 @@ console.log(user);
                 <h2 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
                   Your Service Bookings
                 </h2>
+
                 <p className="mt-1 text-xs text-slate-500 sm:text-sm">
                   View and manage all your accepted bookings.
                 </p>
@@ -616,181 +651,201 @@ console.log(user);
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-            {filteredBookings.map((booking) => (
-              <div
-                key={booking._id}
-                className="group overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-[0_5px_25px_rgba(15,23,42,0.035)] transition duration-300 hover:-translate-y-1 hover:shadow-xl"
-              >
-                {/* CARD TOP */}
+            {filteredBookings.map((booking) => {
+              const unreadCount = getUnreadCount(booking._id);
 
-                <div className="p-5 sm:p-6">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      {booking.user?.profilePhoto ? (
-                        <img
-                          src={booking.user.profilePhoto}
-                          alt="Customer"
-                          className="h-12 w-12 rounded-2xl border border-slate-100 object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-100 to-purple-100 text-lg font-black text-rose-600">
-                          {booking.user?.name?.charAt(0)?.toUpperCase() || "U"}
+              return (
+                <div
+                  key={booking._id}
+                  className="group overflow-hidden rounded-[24px] border border-slate-100 bg-white shadow-[0_5px_25px_rgba(15,23,42,0.035)] transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  {/* CARD TOP */}
+
+                  <div className="p-5 sm:p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        {booking.user?.profilePhoto ? (
+                          <img
+                            src={booking.user.profilePhoto}
+                            alt="Customer"
+                            className="h-12 w-12 rounded-2xl border border-slate-100 object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-100 to-purple-100 text-lg font-black text-rose-600">
+                            {booking.user?.name?.charAt(0)?.toUpperCase() ||
+                              "U"}
+                          </div>
+                        )}
+
+                        <div className="min-w-0">
+                          <h3 className="truncate text-base font-extrabold text-slate-900">
+                            {booking.user?.name || "Customer"}
+                          </h3>
+
+                          <p className="mt-1 text-xs text-slate-400">
+                            Customer
+                          </p>
                         </div>
-                      )}
-
-                      <div className="min-w-0">
-                        <h3 className="truncate text-base font-extrabold text-slate-900">
-                          {booking.user?.name || "Customer"}
-                        </h3>
-
-                        <p className="mt-1 text-xs text-slate-400">Customer</p>
-                      </div>
-                    </div>
-
-                    <span
-                      className={`rounded-full border px-3 py-1.5 text-[10px] font-extrabold capitalize ${getStatusStyle(booking.status)}`}
-                    >
-                      {booking.status || "Pending"}
-                    </span>
-                  </div>
-
-                  <div className="my-5 border-t border-dashed border-slate-200" />
-
-                  {/* SERVICE */}
-
-                  <div className="mb-5 flex items-center gap-3 rounded-2xl bg-purple-50/70 p-4">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-purple-700 shadow-sm">
-                      <Wrench size={21} />
-                    </div>
-
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        Requested Service
-                      </p>
-
-                      <p className="mt-1 truncate text-sm font-extrabold text-slate-800">
-                        {booking.service || "N/A"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* DETAILS GRID */}
-
-                  <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
-                    <div className="flex items-start gap-3">
-                      <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
-                        <CalendarDays size={18} />
                       </div>
 
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Booking Date
-                        </p>
-
-                        <p className="mt-1 text-sm font-bold text-slate-700">
-                          {formatDate(booking.createdAt)}
-                        </p>
-                      </div>
+                      <span
+                        className={`rounded-full border px-3 py-1.5 text-[10px] font-extrabold capitalize ${getStatusStyle(booking.status)}`}
+                      >
+                        {booking.status || "Pending"}
+                      </span>
                     </div>
 
-                    <div className="flex items-start gap-3">
-                      <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600">
-                        <MapPin size={18} />
+                    <div className="my-5 border-t border-dashed border-slate-200" />
+
+                    {/* SERVICE */}
+
+                    <div className="mb-5 flex items-center gap-3 rounded-2xl bg-purple-50/70 p-4">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-purple-700 shadow-sm">
+                        <Wrench size={21} />
                       </div>
 
                       <div className="min-w-0">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Customer Location
+                          Requested Service
                         </p>
 
-                        <p className="mt-1 break-words text-sm font-bold text-slate-700">
-                          {[
-                            booking.userAddress?.city,
-                            booking.userAddress?.state,
-                          ]
-                            .filter(Boolean)
-                            .join(", ") || "N/A"}
+                        <p className="mt-1 truncate text-sm font-extrabold text-slate-800">
+                          {booking.service || "N/A"}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-start gap-3">
-                      <div className="rounded-xl bg-orange-50 p-2.5 text-orange-600">
-                        <Phone size={18} />
+                    {/* DETAILS GRID */}
+
+                    <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
+                      <div className="flex items-start gap-3">
+                        <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
+                          <CalendarDays size={18} />
+                        </div>
+
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Booking Date
+                          </p>
+
+                          <p className="mt-1 text-sm font-bold text-slate-700">
+                            {formatDate(booking.createdAt)}
+                          </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Customer Phone
-                        </p>
+                      <div className="flex items-start gap-3">
+                        <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600">
+                          <MapPin size={18} />
+                        </div>
 
-                        <p className="mt-1 text-sm font-bold text-slate-700">
-                          {booking.user?.phone || "N/A"}
-                        </p>
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Customer Location
+                          </p>
+
+                          <p className="mt-1 break-words text-sm font-bold text-slate-700">
+                            {[
+                              booking.userAddress?.city,
+                              booking.userAddress?.state,
+                            ]
+                              .filter(Boolean)
+                              .join(", ") || "N/A"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="rounded-xl bg-orange-50 p-2.5 text-orange-600">
+                          <Phone size={18} />
+                        </div>
+
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Customer Phone
+                          </p>
+
+                          <p className="mt-1 text-sm font-bold text-slate-700">
+                            {booking.user?.phone || "N/A"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3">
+                        <div className="rounded-xl bg-rose-50 p-2.5 text-rose-600">
+                          <IndianRupee size={18} />
+                        </div>
+
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            Service Price
+                          </p>
+
+                          <p className="mt-1 text-base font-black text-slate-900">
+                            {booking.finalPrice ??
+                              booking.mechanicPrice ??
+                              "N/A"}
+
+                            {booking.finalPrice != null ||
+                            booking.mechanicPrice != null
+                              ? " ₹"
+                              : ""}
+                          </p>
+                        </div>
                       </div>
                     </div>
+                  </div>
 
-                    <div className="flex items-start gap-3">
-                      <div className="rounded-xl bg-rose-50 p-2.5 text-rose-600">
-                        <IndianRupee size={18} />
-                      </div>
+                  {/* CARD FOOTER */}
 
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Service Price
-                        </p>
+                  <div className="border-t border-slate-100 bg-slate-50/70 p-4 sm:px-6">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <p className="truncate text-[10px] font-medium text-slate-400">
+                        Booking ID: {booking._id}
+                      </p>
+                    </div>
 
-                        <p className="mt-1 text-base font-black text-slate-900">
-                          {booking.finalPrice ?? booking.mechanicPrice ?? "N/A"}
-                          {booking.finalPrice != null ||
-                          booking.mechanicPrice != null
-                            ? " ₹"
-                            : ""}
-                        </p>
-                      </div>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {/* VIEW DETAILS */}
+
+                      <button
+                        onClick={() =>
+                          navigate(`/mechanic/Booking/${booking._id}`)
+                        }
+                        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-xs font-extrabold text-white shadow-md shadow-rose-100 transition hover:-translate-y-0.5 hover:shadow-lg"
+                      >
+                        <Eye size={16} />
+                        View Details
+                      </button>
+
+                      {/* MESSAGE CUSTOMER WITH UNREAD BADGE */}
+
+                      <button
+                        onClick={() => handleMessage(booking._id)}
+                        disabled={messageLoadingId === booking._id}
+                        className="relative flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {messageLoadingId === booking._id ? (
+                          <LoaderCircle size={16} className="animate-spin" />
+                        ) : (
+                          <MessageCircle size={16} />
+                        )}
+
+                        {messageLoadingId === booking._id
+                          ? "Opening Chat..."
+                          : "Message Customer"}
+
+                        {unreadCount > 0 && (
+                          <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[9px] font-black text-white">
+                            {unreadCount > 99 ? "99+" : unreadCount}
+                          </span>
+                        )}
+                      </button>
                     </div>
                   </div>
                 </div>
-
-                {/* CARD FOOTER */}
-
-                <div className="border-t border-slate-100 bg-slate-50/70 p-4 sm:px-6">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <p className="truncate text-[10px] font-medium text-slate-400">
-                      Booking ID: {booking._id}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <button
-                      onClick={() =>
-                        navigate(`/mechanic/Booking/${booking._id}`)
-                      }
-                      className="flex h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-500 to-purple-600 text-xs font-extrabold text-white shadow-md shadow-rose-100 transition hover:-translate-y-0.5 hover:shadow-lg"
-                    >
-                      <Eye size={16} />
-                      View Details
-                    </button>
-
-                    <button
-                      onClick={() => handleMessage(booking._id)}
-                      disabled={messageLoadingId === booking._id}
-                      className="flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {messageLoadingId === booking._id ? (
-                        <LoaderCircle size={16} className="animate-spin" />
-                      ) : (
-                        <MessageCircle size={16} />
-                      )}
-
-                      {messageLoadingId === booking._id
-                        ? "Opening Chat..."
-                        : "Message Customer"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 

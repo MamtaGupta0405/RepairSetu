@@ -5,11 +5,16 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   sendMessageThunk,
   getMessagesThunk,
+  markMessagesAsReadThunk,
   deleteMessageForMeThunk,
   deleteMessageForEveryoneThunk,
 } from "../../Store/Chat/ChatApi";
 
-import { addNewMessage, applyMessageDeleted } from "../../Store/Chat/ChatSlice";
+import {
+  addNewMessage,
+  applyMessageDeleted,
+  applyMessagesSeen,
+} from "../../Store/Chat/ChatSlice";
 
 import socket from "../../Socket/socket";
 
@@ -30,7 +35,7 @@ import {
   AlertTriangle,
   Image as ImageIcon,
   Check,
-  MoreVertical,
+  CheckCheck,
 } from "lucide-react";
 
 import toast from "react-hot-toast";
@@ -75,20 +80,48 @@ export const ChatPage = () => {
   const longPressTriggered = useRef(false);
 
   // ======================================
-  // FETCH MESSAGES + SOCKET
+  // FETCH MESSAGES + SOCKET + READ RECEIPTS
   // ======================================
 
   useEffect(() => {
     if (!chatId) return;
 
-    dispatch(getMessagesThunk(chatId));
+    let isActive = true;
 
-    const handleReceiveMessage = (newMessage) => {
-      if (newMessage) {
-        dispatch(addNewMessage(newMessage));
+    // Fetch messages first, then mark received messages as read
+    const fetchAndMarkRead = async () => {
+      try {
+        await dispatch(getMessagesThunk(chatId)).unwrap();
+
+        if (isActive) {
+          await dispatch(markMessagesAsReadThunk(chatId)).unwrap();
+        }
+      } catch (error) {
+        console.error("Fetch / Mark Read Error:", error);
       }
     };
 
+    fetchAndMarkRead();
+
+    // RECEIVE MESSAGE
+    const handleReceiveMessage = (newMessage) => {
+      if (!newMessage) return;
+
+      dispatch(addNewMessage(newMessage));
+
+      const senderId =
+        typeof newMessage.sender === "object"
+          ? newMessage.sender?._id
+          : newMessage.sender;
+
+      // If another participant sends a message
+      // while this chat is open, mark it as read.
+      if (String(senderId) !== String(currentUserId)) {
+        dispatch(markMessagesAsReadThunk(chatId));
+      }
+    };
+
+    // MESSAGE DELETED
     const handleMessageDeleted = (data) => {
       if (!data) return;
 
@@ -102,6 +135,14 @@ export const ChatPage = () => {
       );
     };
 
+    // MESSAGES SEEN BY OTHER PARTICIPANT
+    const handleMessagesSeen = (data) => {
+      if (!data) return;
+
+      dispatch(applyMessagesSeen(data));
+    };
+
+    // SOCKET CONNECT
     const handleConnect = () => {
       socket.emit("join-chat", chatId, (response) => {
         if (!response?.success) {
@@ -116,6 +157,7 @@ export const ChatPage = () => {
 
     socket.on("receive-message", handleReceiveMessage);
     socket.on("message-deleted", handleMessageDeleted);
+    socket.on("messages-seen", handleMessagesSeen);
     socket.on("connect", handleConnect);
     socket.on("connect_error", handleConnectError);
 
@@ -126,6 +168,8 @@ export const ChatPage = () => {
     }
 
     return () => {
+      isActive = false;
+
       clearTimeout(longPressTimer.current);
 
       if (socket.connected) {
@@ -134,6 +178,7 @@ export const ChatPage = () => {
 
       socket.off("receive-message", handleReceiveMessage);
       socket.off("message-deleted", handleMessageDeleted);
+      socket.off("messages-seen", handleMessagesSeen);
       socket.off("connect", handleConnect);
       socket.off("connect_error", handleConnectError);
 
@@ -792,7 +837,7 @@ export const ChatPage = () => {
                             </>
                           )}
 
-                          {/* TIME */}
+                          {/* TIME + READ RECEIPT */}
 
                           <div
                             className={`flex items-center justify-end gap-1.5 px-4 pb-3 pt-1 text-[10px] font-medium ${
@@ -805,7 +850,21 @@ export const ChatPage = () => {
                           >
                             <span>{formatTime(msg.createdAt)}</span>
 
-                            {isOwnMessage && !isDeleted && <Check size={12} />}
+                            {isOwnMessage &&
+                              !isDeleted &&
+                              (msg.isRead ? (
+                                <CheckCheck
+                                  size={15}
+                                  className="text-sky-300"
+                                  strokeWidth={2.5}
+                                />
+                              ) : (
+                                <Check
+                                  size={14}
+                                  className="text-rose-100"
+                                  strokeWidth={2.5}
+                                />
+                              ))}
                           </div>
                         </div>
                       </div>
