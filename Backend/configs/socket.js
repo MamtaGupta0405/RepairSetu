@@ -22,7 +22,7 @@ export const initializeSocket = (io) => {
   // Authenticate socket using existing JWT cookie
   io.use((socket, next) => {
     try {
-      const token = getTokenFromCookie(socket.handshake.headers.cookie);
+      const token = getTokenFromCookie(socket.handshake.headers.cookie || "");
 
       if (!token) {
         return next(new Error("Authentication required"));
@@ -43,7 +43,12 @@ export const initializeSocket = (io) => {
   });
 
   io.on("connection", (socket) => {
-    // Join only if logged-in user belongs to this chat
+    console.log("Socket Connected:", socket.id);
+
+    // Automatically join personal user room
+    socket.join(`user:${socket.userId}`);
+
+    // JOIN CHAT ROOM
     socket.on("join-chat", async (chatId, callback) => {
       try {
         if (!mongoose.Types.ObjectId.isValid(chatId)) {
@@ -65,9 +70,7 @@ export const initializeSocket = (io) => {
           });
         }
 
-        const room = `chat:${chat._id}`;
-
-        await socket.join(room);
+        await socket.join(`chat:${chat._id}`);
 
         callback?.({
           success: true,
@@ -83,6 +86,7 @@ export const initializeSocket = (io) => {
       }
     });
 
+    // LEAVE CHAT ROOM
     socket.on("leave-chat", (chatId) => {
       if (mongoose.Types.ObjectId.isValid(chatId)) {
         socket.leave(`chat:${chatId}`);
@@ -95,7 +99,7 @@ export const initializeSocket = (io) => {
   });
 };
 
-// Used by ChatController to emit messages
+// Used by ChatController
 export const getIO = () => {
   if (!ioInstance) {
     throw new Error("Socket.IO has not been initialized");

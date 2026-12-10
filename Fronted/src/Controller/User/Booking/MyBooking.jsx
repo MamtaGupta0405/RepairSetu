@@ -1,10 +1,13 @@
+
 import React, { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Navigate, useNavigate } from "react-router-dom";
 
 import { getMyBookingsThunk } from "../../../Store/Booking/UserBooking/UserBookingApi";
-
 import { getMyChatsThunk } from "../../../Store/Chat/ChatApi";
+
+import { applyChatUnreadUpdate } from "../../../Store/Chat/ChatSlice";
+import socket from "../../../Socket/socket";
 
 import { MyBookingCard } from "./MyBookingCard";
 
@@ -22,7 +25,9 @@ import { DeleteReviewPop } from "./DeleteReviewPop";
 import { AddReviewPop } from "./AddReviewPop";
 
 export const MyBooking = () => {
-  const { isAuthorized } = useSelector((state) => state.userReducer);
+  const { isAuthorized } = useSelector(
+    (state) => state.userReducer
+  );
 
   const {
     isAddReviewPopupOpen,
@@ -47,6 +52,37 @@ export const MyBooking = () => {
     }
   }, [dispatch, isAuthorized]);
 
+  // REAL-TIME UNREAD MESSAGE UPDATE
+  useEffect(() => {
+    if (!isAuthorized) return;
+
+    const handleUnreadUpdate = (data) => {
+      if (!data?.chatId || !data?.message?._id) {
+        return;
+      }
+
+      dispatch(applyChatUnreadUpdate(data));
+    };
+
+    // Listen for new unread messages
+    socket.on(
+      "chat-unread-update",
+      handleUnreadUpdate
+    );
+
+    // Connect if socket is disconnected
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    return () => {
+      socket.off(
+        "chat-unread-update",
+        handleUnreadUpdate
+      );
+    };
+  }, [dispatch, isAuthorized]);
+
   if (!isAuthorized) {
     return <Navigate to="/" replace />;
   }
@@ -61,6 +97,7 @@ export const MyBooking = () => {
     <>
       <div className="min-h-screen bg-gradient-to-br from-violet-50 via-white to-purple-50 px-4 py-6 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-6xl">
+
           {/* HEADER */}
 
           <div className="mb-8 flex items-center gap-3 rounded-2xl border border-violet-100 bg-white p-4 shadow-sm sm:p-5">
@@ -89,6 +126,7 @@ export const MyBooking = () => {
           {/* BOOKING SUMMARY */}
 
           <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+
             {/* TOTAL BOOKINGS */}
 
             <div className="flex items-center justify-between rounded-2xl border border-violet-100 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
@@ -120,7 +158,9 @@ export const MyBooking = () => {
                 </p>
 
                 <h2 className="mt-2 text-xl font-extrabold text-slate-800">
-                  {bookings.length > 0 ? "Active History" : "Get Started"}
+                  {bookings.length > 0
+                    ? "Active History"
+                    : "Get Started"}
                 </h2>
 
                 <p className="mt-1 text-xs text-slate-400">
@@ -150,7 +190,8 @@ export const MyBooking = () => {
             </div>
 
             <div className="rounded-full border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-700">
-              {bookings.length} {bookings.length === 1 ? "Booking" : "Bookings"}
+              {bookings.length}{" "}
+              {bookings.length === 1 ? "Booking" : "Bookings"}
             </div>
           </div>
 
@@ -190,7 +231,9 @@ export const MyBooking = () => {
                   Unable to Load Bookings
                 </h3>
 
-                <p className="mt-2 text-sm text-red-500">{error}</p>
+                <p className="mt-2 text-sm text-red-500">
+                  {error}
+                </p>
 
                 <button
                   onClick={handleRefresh}
@@ -209,7 +252,10 @@ export const MyBooking = () => {
           {!loading && !error && bookings.length > 0 && (
             <div className="grid grid-cols-1 gap-5">
               {bookings.map((booking) => (
-                <MyBookingCard key={booking._id} booking={booking} />
+                <MyBookingCard
+                  key={booking._id}
+                  booking={booking}
+                />
               ))}
             </div>
           )}
@@ -227,8 +273,9 @@ export const MyBooking = () => {
               </h2>
 
               <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-500 sm:text-base">
-                You haven't booked any repair service yet. Find a trusted
-                mechanic nearby and get your electronics repaired easily.
+                You haven't booked any repair service yet.
+                Find a trusted mechanic nearby and get your
+                electronics repaired easily.
               </p>
 
               <button
@@ -255,6 +302,8 @@ export const MyBooking = () => {
           )}
         </div>
       </div>
+
+      {/* REVIEW POPUPS */}
 
       {isAddReviewPopupOpen && <AddReviewPop />}
       {isEditReviewPopupOpen && <EditReviewPop />}

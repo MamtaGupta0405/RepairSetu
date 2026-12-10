@@ -28,6 +28,9 @@ import { getIncomingBookingsThunk } from "../../../Store/Booking/MechanicBooking
 
 import { getMyChatsThunk } from "../../../Store/Chat/ChatApi";
 
+import { applyChatUnreadUpdate } from "../../../Store/Chat/ChatSlice";
+import socket from "../../../Socket/socket";
+
 export const Booking = () => {
   const {
     incomingBookings = [],
@@ -42,19 +45,42 @@ export const Booking = () => {
 
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
-  // Fetch incoming bookings and chats
+  // FETCH INCOMING BOOKINGS AND CHATS
   useEffect(() => {
     dispatch(getIncomingBookingsThunk());
     dispatch(getMyChatsThunk());
   }, [dispatch]);
 
-  // Refresh bookings and unread message counts
+  // REAL-TIME UNREAD MESSAGE UPDATE
+  useEffect(() => {
+    const handleUnreadUpdate = (data) => {
+      console.log("Unread message event received:", data);
+
+      if (!data?.chatId || !data?.message?._id) {
+        return;
+      }
+
+      dispatch(applyChatUnreadUpdate(data));
+    };
+
+    socket.on("chat-unread-update", handleUnreadUpdate);
+
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    return () => {
+      socket.off("chat-unread-update", handleUnreadUpdate);
+    };
+  }, [dispatch]);
+
+  // REFRESH BOOKINGS AND UNREAD MESSAGE COUNTS
   const handleRefresh = () => {
     dispatch(getIncomingBookingsThunk());
     dispatch(getMyChatsThunk());
   };
 
-  // Sidebar navigation
+  // SIDEBAR NAVIGATION
   const handleMenuNavigate = (path) => {
     setIsProfileMenuOpen(false);
     navigate(path);
@@ -154,9 +180,7 @@ export const Booking = () => {
         </div>
       </nav>
 
-      {/* PROFILE SLIDE SIDEBAR */}
-
-      {/* OVERLAY */}
+      {/* PROFILE SIDEBAR OVERLAY */}
 
       <div
         onClick={() => setIsProfileMenuOpen(false)}
@@ -207,8 +231,6 @@ export const Booking = () => {
             NAVIGATION
           </p>
 
-          {/* DASHBOARD */}
-
           <button
             type="button"
             onClick={() => handleMenuNavigate("/mechanic/dashboard")}
@@ -219,8 +241,6 @@ export const Booking = () => {
             <ChevronRight size={16} className="ml-auto" />
           </button>
 
-          {/* INCOMING REQUESTS */}
-
           <button
             type="button"
             onClick={() => handleMenuNavigate("/mechanic/Booking")}
@@ -230,8 +250,6 @@ export const Booking = () => {
             Incoming Requests
             <ChevronRight size={16} className="ml-auto" />
           </button>
-
-          {/* MY BOOKINGS */}
 
           <button
             type="button"
@@ -248,8 +266,6 @@ export const Booking = () => {
           <p className="mb-4 px-3 text-[10px] font-extrabold tracking-[1.5px] text-slate-400">
             ACCOUNT
           </p>
-
-          {/* MY PROFILE */}
 
           <button
             type="button"
@@ -337,8 +353,6 @@ export const Booking = () => {
                 </div>
               </div>
             </div>
-
-            {/* RIGHT ACTION */}
 
             <div className="flex shrink-0 flex-col gap-2 sm:items-end">
               <button

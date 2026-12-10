@@ -249,7 +249,6 @@ export const sendMessage = async (req, res) => {
     const replyTo = req.body?.replyTo || null;
     const imageFile = req.file;
 
-    // Validate Chat ID
     if (!mongoose.Types.ObjectId.isValid(chatId)) {
       return res.status(400).json({
         success: false,
@@ -257,7 +256,6 @@ export const sendMessage = async (req, res) => {
       });
     }
 
-    // Text OR Image required
     if (!message && !imageFile) {
       return res.status(400).json({
         success: false,
@@ -265,7 +263,6 @@ export const sendMessage = async (req, res) => {
       });
     }
 
-    // Validate text length
     if (message.length > 2000) {
       return res.status(400).json({
         success: false,
@@ -273,7 +270,7 @@ export const sendMessage = async (req, res) => {
       });
     }
 
-    // Check participant access
+    // Verify participant access
     const chat = await ChatModel.findOne({
       _id: chatId,
       participants: userId,
@@ -286,7 +283,6 @@ export const sendMessage = async (req, res) => {
       });
     }
 
-    // Check booking
     const booking = await BookingModel.findById(chat.booking);
 
     if (!booking) {
@@ -305,7 +301,7 @@ export const sendMessage = async (req, res) => {
       });
     }
 
-    // Validate reply message
+    // Validate reply
     if (replyTo) {
       if (!mongoose.Types.ObjectId.isValid(replyTo)) {
         return res.status(400).json({
@@ -354,9 +350,25 @@ export const sendMessage = async (req, res) => {
     // Populate message
     const populatedMessage = await populateMessage(newMessage._id);
 
-    // Socket event
+    // SOCKET EVENTS
     try {
-      getIO().to(`chat:${chat._id}`).emit("receive-message", populatedMessage);
+      const io = getIO();
+
+      // Existing chat message event
+      io.to(`chat:${chat._id}`).emit("receive-message", populatedMessage);
+
+      // Find recipient
+      const recipientId = chat.participants.find(
+        (participantId) => String(participantId) !== String(userId),
+      );
+
+      // Send unread update to recipient
+      if (recipientId) {
+        io.to(`user:${recipientId}`).emit("chat-unread-update", {
+          chatId: String(chat._id),
+          message: populatedMessage,
+        });
+      }
     } catch (socketError) {
       console.error("Socket Message Emit Error:", socketError);
     }

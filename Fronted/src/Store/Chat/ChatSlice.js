@@ -48,7 +48,7 @@ const ChatSlice = createSlice({
       if (!incomingMessage?._id) return;
 
       const alreadyExists = state.messages.some(
-        (msg) => msg._id === incomingMessage._id,
+        (msg) => String(msg._id) === String(incomingMessage._id),
       );
 
       if (!alreadyExists) {
@@ -56,7 +56,35 @@ const ChatSlice = createSlice({
       }
     },
 
-    // UPDATE READ RECEIPTS FROM SOCKET
+    // REAL-TIME UNREAD COUNT
+    applyChatUnreadUpdate: (state, action) => {
+      const { chatId, message } = action.payload || {};
+
+      if (!chatId || !message?._id) return;
+
+      const chat = state.chats.find(
+        (item) => String(item._id) === String(chatId),
+      );
+
+      if (!chat) return;
+
+      if (!chat.unreadMessageIds) {
+        chat.unreadMessageIds = [];
+      }
+
+      const messageId = String(message._id);
+
+      // Prevent duplicate count
+      if (chat.unreadMessageIds.includes(messageId)) {
+        return;
+      }
+
+      chat.unreadMessageIds.push(messageId);
+
+      chat.unreadCount = (chat.unreadCount || 0) + 1;
+    },
+
+    // UPDATE READ RECEIPTS
     applyMessagesSeen: (state, action) => {
       const { messageIds, readAt, chatId } = action.payload || {};
 
@@ -77,19 +105,21 @@ const ChatSlice = createSlice({
 
       if (chat) {
         chat.unreadCount = 0;
+        chat.unreadMessageIds = [];
       }
     },
 
-    // APPLY MESSAGE DELETION FROM SOCKET
+    // APPLY MESSAGE DELETION
     applyMessageDeleted: (state, action) => {
-      const { messageId, scope, isCurrentUser, deletedAt } = action.payload;
+      const { messageId, scope, isCurrentUser, deletedAt } =
+        action.payload || {};
 
       if (!messageId) return;
 
       if (scope === "me") {
         if (isCurrentUser) {
           state.messages = state.messages.filter(
-            (msg) => msg._id !== messageId,
+            (msg) => String(msg._id) !== String(messageId),
           );
         }
 
@@ -97,7 +127,9 @@ const ChatSlice = createSlice({
       }
 
       if (scope === "everyone") {
-        const message = state.messages.find((msg) => msg._id === messageId);
+        const message = state.messages.find(
+          (msg) => String(msg._id) === String(messageId),
+        );
 
         if (message) {
           message.isDeletedForEveryone = true;
@@ -106,6 +138,17 @@ const ChatSlice = createSlice({
           message.imagePublicId = null;
           message.deletedAt = deletedAt || new Date().toISOString();
         }
+
+        // Remove deleted message from unread tracking
+        state.chats.forEach((chat) => {
+          if (chat.unreadMessageIds) {
+            chat.unreadMessageIds = chat.unreadMessageIds.filter(
+              (id) => String(id) !== String(messageId),
+            );
+
+            chat.unreadCount = chat.unreadMessageIds.length;
+          }
+        });
       }
     },
   },
@@ -119,7 +162,12 @@ const ChatSlice = createSlice({
       })
       .addCase(getMyChatsThunk.fulfilled, (state, action) => {
         state.loading = false;
-        state.chats = action.payload.chats || [];
+
+        state.chats = (action.payload.chats || []).map((chat) => ({
+          ...chat,
+          unreadMessageIds: [],
+          unreadCount: chat.unreadCount || 0,
+        }));
       })
       .addCase(getMyChatsThunk.rejected, (state, action) => {
         state.loading = false;
@@ -178,6 +226,7 @@ const ChatSlice = createSlice({
 
       if (chat) {
         chat.unreadCount = 0;
+        chat.unreadMessageIds = [];
       }
     });
 
@@ -195,7 +244,7 @@ const ChatSlice = createSlice({
 
         if (newMessage?._id) {
           const alreadyExists = state.messages.some(
-            (msg) => msg._id === newMessage._id,
+            (msg) => String(msg._id) === String(newMessage._id),
           );
 
           if (!alreadyExists) {
@@ -221,7 +270,9 @@ const ChatSlice = createSlice({
 
         const messageId = action.payload.messageId;
 
-        state.messages = state.messages.filter((msg) => msg._id !== messageId);
+        state.messages = state.messages.filter(
+          (msg) => String(msg._id) !== String(messageId),
+        );
 
         state.success = action.payload.message || "Message deleted for you";
       })
@@ -241,7 +292,9 @@ const ChatSlice = createSlice({
 
         const messageId = action.payload.messageId;
 
-        const message = state.messages.find((msg) => msg._id === messageId);
+        const message = state.messages.find(
+          (msg) => String(msg._id) === String(messageId),
+        );
 
         if (message) {
           message.isDeletedForEveryone = true;
@@ -270,6 +323,7 @@ export const {
   addNewMessage,
   applyMessagesSeen,
   applyMessageDeleted,
+  applyChatUnreadUpdate,
 } = ChatSlice.actions;
 
 const chatReducer = ChatSlice.reducer;

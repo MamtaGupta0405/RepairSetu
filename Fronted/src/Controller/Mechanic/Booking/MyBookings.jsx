@@ -10,6 +10,9 @@ import {
   getMyChatsThunk,
 } from "../../../Store/Chat/ChatApi";
 
+import { applyChatUnreadUpdate } from "../../../Store/Chat/ChatSlice";
+import socket from "../../../Socket/socket";
+
 import {
   ArrowLeft,
   CalendarDays,
@@ -54,6 +57,29 @@ export const MyBookings = () => {
   useEffect(() => {
     dispatch(getMyBookingsThunk());
     dispatch(getMyChatsThunk());
+  }, [dispatch]);
+
+  // REAL-TIME UNREAD MESSAGE UPDATE
+  useEffect(() => {
+    const handleUnreadUpdate = (data) => {
+      if (!data?.chatId || !data?.message?._id) {
+        return;
+      }
+
+      dispatch(applyChatUnreadUpdate(data));
+    };
+
+    // Listen for unread messages
+    socket.on("chat-unread-update", handleUnreadUpdate);
+
+    // Connect if disconnected
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    return () => {
+      socket.off("chat-unread-update", handleUnreadUpdate);
+    };
   }, [dispatch]);
 
   // REFRESH BOOKINGS AND CHATS
@@ -180,7 +206,7 @@ export const MyBookings = () => {
 
   return (
     <div className="min-h-screen bg-[#f8f7fb] text-slate-800">
-      {/* ================= NAVBAR ================= */}
+      {/* NAVBAR */}
 
       <nav className="sticky top-0 z-40 border-b border-slate-100 bg-white/90 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1450px] items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
@@ -249,7 +275,7 @@ export const MyBookings = () => {
         </div>
       </nav>
 
-      {/* ================= PROFILE SIDEBAR ================= */}
+      {/* PROFILE SIDEBAR */}
 
       <div
         onClick={() => setIsProfileMenuOpen(false)}
@@ -321,7 +347,7 @@ export const MyBookings = () => {
         </div>
       </aside>
 
-      {/* ================= MAIN CONTENT ================= */}
+      {/* MAIN CONTENT */}
 
       <main className="mx-auto max-w-[1450px] px-4 py-7 sm:px-6 lg:px-8">
         {/* BACK + REFRESH */}
@@ -345,7 +371,7 @@ export const MyBookings = () => {
           </button>
         </div>
 
-        {/* ================= HERO ================= */}
+        {/* HERO */}
 
         <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-[#4c1d95] via-[#7028c5] to-[#9333ea] shadow-lg shadow-purple-900/10">
           <div className="pointer-events-none absolute -right-12 -top-20 h-52 w-52 rounded-full border-[30px] border-white/[0.06]" />
@@ -419,7 +445,7 @@ export const MyBookings = () => {
           </div>
         </section>
 
-        {/* ================= STATISTICS ================= */}
+        {/* STATISTICS */}
 
         <section className="mb-9">
           <div className="mb-5">
@@ -531,7 +557,7 @@ export const MyBookings = () => {
           </div>
         </section>
 
-        {/* ================= BOOKINGS HEADER ================= */}
+        {/* BOOKINGS HEADER */}
 
         <section className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -557,7 +583,7 @@ export const MyBookings = () => {
           </p>
         </section>
 
-        {/* ================= SEARCH ================= */}
+        {/* SEARCH */}
 
         <section className="mb-5 rounded-[20px] border border-slate-100 bg-white p-4 shadow-sm">
           <div className="relative">
@@ -585,7 +611,7 @@ export const MyBookings = () => {
           </div>
         </section>
 
-        {/* ================= FILTERS ================= */}
+        {/* FILTERS */}
 
         <section className="mb-7 flex flex-wrap gap-2">
           {filters.map((filter) => (
@@ -603,7 +629,7 @@ export const MyBookings = () => {
           ))}
         </section>
 
-        {/* ================= BOOKINGS LIST ================= */}
+        {/* BOOKINGS LIST */}
 
         {loading ? (
           <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[25px] border border-slate-100 bg-white shadow-sm">
@@ -818,7 +844,7 @@ export const MyBookings = () => {
                         View Details
                       </button>
 
-                      {/* MESSAGE CUSTOMER WITH UNREAD BADGE */}
+                      {/* MESSAGE CUSTOMER */}
 
                       <button
                         onClick={() => handleMessage(booking._id)}
@@ -849,7 +875,7 @@ export const MyBookings = () => {
           </div>
         )}
 
-        {/* ================= FOOTER ================= */}
+        {/* FOOTER */}
 
         <footer className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-slate-200/70 py-6 text-center sm:flex-row sm:text-left">
           <p className="text-xs font-medium text-slate-400">
