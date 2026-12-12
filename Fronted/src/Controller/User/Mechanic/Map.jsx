@@ -53,22 +53,23 @@ const RADIUS_STORAGE_KEY = "fixnear_search_radius";
 const RADIUS_OPTIONS = [1000, 2000, 3000, 5000];
 const DEFAULT_RADIUS = 3000;
 
-// Zoom when the map opens (Swiggy-like: area names, main roads, landmarks)
-// 14 = more area visible, 16 = more close-up
+// Map pehle poori city dikhayega, phir pin pe zoom hoga
+const CITY_ZOOM = 12;
+
+// Pin pe zoom (neighbourhood level)
 const DEFAULT_ZOOM = 15;
 
-// User can never zoom out to the whole country / world
+// User kabhi poora country / world zoom out nahi kar sakta
 const MIN_ZOOM = 11;
 const MAX_ZOOM = 18;
 
-// When user changes the radius, the radius circle takes this share
-// of the shorter side of the map (0.62 = 62%)
+// Radius change par circle map ki chhoti side ka itna hissa lega
 const RADIUS_FILL = 0.62;
 
 const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY;
 
-// Clean light MapTiler style. Other options: "streets-v2", "basic-v2"
-const MAPTILER_STYLE = "bright-v2";
+// Clean style. Other options: "streets-v2-pastel", "dataviz", "bright-v2"
+const MAPTILER_STYLE = "basic-v2";
 
 const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -76,7 +77,7 @@ const OSM_ATTRIBUTION =
 const MAPTILER_ATTRIBUTION =
   '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-// MapTiler 512px tiles (clear text). Falls back to OSM if no key.
+// MapTiler 512px tiles (clear text). Key nahi ho to OSM fallback.
 const MAP_STYLES = {
   street: MAPTILER_KEY
     ? {
@@ -150,7 +151,7 @@ const formatRadius = (radius) => `${radius / 1000} KM`;
 const metersPerPixel = (lat, zoom) =>
   (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
 
-// Zoom level at which the radius circle fits nicely inside the map
+// Zoom level jahan radius circle map ke andar achhe se fit ho
 const getZoomForRadius = (map, lat, radius) => {
   const size = map.getSize();
   const minSide = Math.min(size.x, size.y) || 400;
@@ -162,7 +163,7 @@ const getZoomForRadius = (map, lat, radius) => {
 
   if (!Number.isFinite(zoom)) return DEFAULT_ZOOM;
 
-  // snap down to 0.5 steps and keep within limits
+  // 0.5 steps mein neeche snap karo aur limits ke andar rakho
   const snapped = Math.floor(zoom * 2) / 2;
 
   return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, snapped));
@@ -172,9 +173,8 @@ const getZoomForRadius = (map, lat, radius) => {
 /*  MAP HELPER COMPONENTS                                              */
 /* ------------------------------------------------------------------ */
 
-// Leaflet only measures its container once. The modal layout changes after
-// mount (address text loads, fonts load...), so we re-measure whenever the
-// container size changes. This removes the grey / half-drawn map problem.
+// Leaflet container ko sirf ek baar measure karta hai. Modal layout mount ke
+// baad badalta hai, isliye size change par dobara measure karte hain.
 const MapSizeWatcher = () => {
   const map = useMap();
 
@@ -203,9 +203,8 @@ const MapSizeWatcher = () => {
   return null;
 };
 
-// Swiggy-style: pin stays fixed in the center, the map moves under it.
-// Location is saved when the map STOPS moving after a drag (moveend),
-// or when the user clicks the map.
+// Swiggy-style: pin beech mein fixed, map neeche se move hota hai.
+// Drag ke baad (moveend) ya click par location save hoti hai.
 const CenterTracker = ({ onChange, onDragStart, onDragEnd }) => {
   const draggingRef = useRef(false);
 
@@ -232,10 +231,9 @@ const CenterTracker = ({ onChange, onDragStart, onDragEnd }) => {
   return null;
 };
 
-// 1) When the map opens: put it exactly on the saved pin at DEFAULT_ZOOM
-//    once the layout is final.
-// 2) When flyTarget changes: move there
-//      - fit target    -> zoom so the whole radius circle + city around is visible
+// 1) Map khulte hi: pehle poori city dikhao, phir pin pe smooth zoom.
+// 2) flyTarget badle to wahan smooth fly:
+//      - fit target    -> poora radius circle dikhe
 //      - normal target -> DEFAULT_ZOOM (neighbourhood level)
 const MapViewport = ({ flyTarget, radius, initialCenter }) => {
   const map = useMap();
@@ -244,16 +242,24 @@ const MapViewport = ({ flyTarget, radius, initialCenter }) => {
   flyRef.current = flyTarget;
 
   useEffect(() => {
-    const apply = () => {
-      // a GPS / search / radius move already happened -> don't override it
+    let t2;
+
+    const t1 = setTimeout(() => {
+      // GPS / search / radius move pehle ho chuka ho to override mat karo
       if (flyRef.current) return;
 
       map.invalidateSize({ animate: false });
-      map.setView(initialCenter, DEFAULT_ZOOM, { animate: false });
-    };
+      map.setView(initialCenter, CITY_ZOOM, { animate: false });
 
-    const t1 = setTimeout(apply, 60);
-    const t2 = setTimeout(apply, 350);
+      t2 = setTimeout(() => {
+        if (flyRef.current) return;
+
+        map.flyTo(initialCenter, DEFAULT_ZOOM, {
+          duration: 1.8,
+          easeLinearity: 0.25,
+        });
+      }, 900);
+    }, 80);
 
     return () => {
       clearTimeout(t1);
@@ -274,7 +280,7 @@ const MapViewport = ({ flyTarget, radius, initialCenter }) => {
         ? getZoomForRadius(map, center.lat, radius)
         : DEFAULT_ZOOM;
 
-      map.setView(center, zoom, { animate: true, duration: 0.6 });
+      map.flyTo(center, zoom, { duration: 1.2, easeLinearity: 0.25 });
     }, 80);
 
     return () => clearTimeout(timer);
@@ -284,8 +290,8 @@ const MapViewport = ({ flyTarget, radius, initialCenter }) => {
   return null;
 };
 
-// Draws the search radius circle ONLY when the whole circle fits on screen
-// (otherwise it would just tint the entire map).
+// Search radius circle tabhi dikhao jab poora circle screen par fit ho
+// (warna poora map tint ho jata hai).
 const RadiusCircle = ({ center, radius, hidden }) => {
   const map = useMap();
   const [fits, setFits] = useState(false);
@@ -477,9 +483,8 @@ export const Map = forwardRef(
 
     /* ---------------- DETECT GPS LOCATION ---------------- */
 
-    // Always calls getCurrentPosition so the browser shows its native
-    // permission popup. Only if the browser reports "denied" (error code 1)
-    // do we show our help dialog.
+    // Hamesha getCurrentPosition call hota hai taaki browser ka native
+    // permission popup aaye. Sirf error code 1 par apna help dialog dikhate hain.
     const detectCurrentLocation = useCallback(
       (showToast = true, notifyParent = true) => {
         if (!navigator.geolocation) {
@@ -553,13 +558,13 @@ export const Map = forwardRef(
       [saveLocation, fetchMechanics, autoFetch],
     );
 
-    // Keep latest detect function in a ref (used by permission listener)
+    // Latest detect function ref mein rakho (permission listener use karta hai)
     detectRef.current = detectCurrentLocation;
 
     /* ---------------- BUTTON HANDLERS ---------------- */
 
-    // Open map: use saved location, never redetect GPS here.
-    // The map starts directly at DEFAULT_ZOOM centered on the saved pin.
+    // Map kholo: saved location use karo, GPS dobara detect mat karo.
+    // Map pehle city dikhata hai, phir saved pin par zoom hota hai.
     const handleOpenMap = () => {
       const savedLocation = getSavedLocation();
 
@@ -577,18 +582,18 @@ export const Map = forwardRef(
       setMapReady(false);
       setIsMapOpen(true);
 
-      // GPS only if no saved location exists (silent, no popup)
+      // GPS sirf tab jab saved location na ho (silent, popup nahi)
       if (!savedLocation && !locationSelected) {
         detectCurrentLocation(false, false);
       }
     };
 
-    // My Location button (outside map)
+    // My Location button (map ke bahar)
     const handleCurrentLocation = () => {
       detectCurrentLocation(true, true);
     };
 
-    // My Location button (inside map)
+    // My Location button (map ke andar)
     const handleMapCurrentLocation = () => {
       detectCurrentLocation(true, false);
     };
@@ -602,7 +607,7 @@ export const Map = forwardRef(
       [saveLocation],
     );
 
-    // Confirm selected location
+    // Selected location confirm karo
     const handleSearchLocation = () => {
       saveLocation(position[0], position[1], locationAccuracy, true);
 
@@ -613,14 +618,14 @@ export const Map = forwardRef(
       setIsMapOpen(false);
     };
 
-    // Change radius: zoom so the whole circle + area around it is visible
+    // Radius badlo: poora circle + aaspaas ka area dikhe
     const handleRadiusChange = (value) => {
       setRadius(value);
       sessionStorage.setItem(RADIUS_STORAGE_KEY, String(value));
       setFlyTarget({ position, id: Date.now(), fit: true });
     };
 
-    // Select a search result
+    // Search result select karo
     const handleSelectSearchResult = (result) => {
       const lat = Number(result.lat);
       const lng = Number(result.lon);
@@ -641,7 +646,7 @@ export const Map = forwardRef(
       detectCurrentLocation(true, true);
     };
 
-    // Permission dialog: use map instead
+    // Permission dialog: map use karo
     const handleUseMapInstead = () => {
       setPermissionDialog(false);
       handleOpenMap();
@@ -669,13 +674,13 @@ export const Map = forwardRef(
         return;
       }
 
-      // First time only (silent)
+      // Pehli baar (silent)
       if (autoDetect) {
         detectCurrentLocation(false, true);
       }
     }, [autoDetect, autoFetch, detectCurrentLocation, fetchMechanics]);
 
-    // Auto-detect as soon as user allows permission from browser settings
+    // Browser settings se permission allow hote hi auto-detect
     useEffect(() => {
       if (!permissionDialog || !navigator.permissions?.query) return;
 
@@ -704,8 +709,7 @@ export const Map = forwardRef(
       };
     }, [permissionDialog]);
 
-    // Hide the "Loading map" overlay even if tiles never report "load"
-    // (offline, blocked key...) so the user is never stuck behind it.
+    // "Loading map" pill tiles load na hone par bhi 4 sec baad hat jaye
     useEffect(() => {
       if (!isMapOpen || mapReady) return;
 
@@ -756,8 +760,7 @@ export const Map = forwardRef(
       };
     }, [searchQuery]);
 
-    // Reverse geocode current pin (only while map is open)
-    // Gives a short area name (big) + the full address (small)
+    // Current pin ka reverse geocode (sirf map open hone par)
     useEffect(() => {
       if (!isMapOpen) return;
 
@@ -806,7 +809,7 @@ export const Map = forwardRef(
       };
     }, [position, isMapOpen]);
 
-    // Close popups using Escape
+    // Escape se popup band karo
     useEffect(() => {
       const handleEscape = (e) => {
         if (e.key === "Escape") {
@@ -825,7 +828,7 @@ export const Map = forwardRef(
       };
     }, [permissionDialog]);
 
-    // Expose functions to parent
+    // Parent ko functions expose karo
     useImperativeHandle(
       ref,
       () => ({
@@ -1134,22 +1137,27 @@ export const Map = forwardRef(
             background: #dc2626;
           }
 
-          /* The map area. The Leaflet container is absolutely positioned
-             inside it, so it ALWAYS fills the whole area. */
+          /* Map area. Isolation + contain se andar ki cheezein bahar nahi jaati.
+             Background shimmer tab tak dikhta hai jab tak tiles load nahi hote. */
           .fixnear-modal-map {
             position: relative;
             flex: 1;
             min-height: 320px;
             width: 100%;
             overflow: hidden;
-            background: #eef1f5;
+            isolation: isolate;
+            contain: layout paint;
+            background: linear-gradient(110deg, #f1ecfa 30%, #faf7ff 50%, #f1ecfa 70%);
+            background-size: 200% 100%;
+            animation: fixnear-shimmer 1.6s linear infinite;
           }
 
           .fixnear-modal-map .leaflet-container {
             position: absolute;
             inset: 0;
             z-index: 1;
-            background: #eef1f5;
+            background: transparent;
+            animation: none;
             font-family: inherit;
             cursor: grab;
           }
@@ -1158,31 +1166,33 @@ export const Map = forwardRef(
             cursor: grabbing;
           }
 
-          /* ---------- MAP LOADING SKELETON ---------- */
+          /* ---------- MAP LOADING PILL (map ke andar hi rehta hai) ---------- */
 
-          .fixnear-map-skeleton {
+          .fixnear-map-loader {
             position: absolute;
-            inset: 0;
-            z-index: 500;
-            display: flex;
-            flex-direction: column;
+            left: 50%;
+            bottom: 96px;
+            z-index: 1200;
+            transform: translateX(-50%);
+            display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 12px;
-            color: #7135c8;
-            background:
-              linear-gradient(110deg, #f3eefc 30%, #faf7ff 50%, #f3eefc 70%);
-            background-size: 200% 100%;
-            animation: fixnear-shimmer 1.4s linear infinite;
-            font-size: 13px;
-            font-weight: 700;
-            transition: opacity .4s ease;
+            gap: 8px;
+            padding: 9px 16px;
+            color: #6d28d9;
+            background: rgba(255,255,255,.96);
+            border: 1px solid #e9ddff;
+            border-radius: 30px;
+            box-shadow: 0 6px 20px rgba(60,30,100,.2);
+            font-size: 12.5px;
+            font-weight: 800;
+            white-space: nowrap;
+            pointer-events: none;
+            transition: opacity .35s ease, transform .35s ease;
           }
 
-          .fixnear-map-skeleton.hidden {
+          .fixnear-map-loader.hidden {
             opacity: 0;
-            pointer-events: none;
-            animation: none;
+            transform: translateX(-50%) translateY(8px);
           }
 
           @keyframes fixnear-shimmer {
@@ -1212,7 +1222,7 @@ export const Map = forwardRef(
             transition: transform .2s ease;
           }
 
-          /* small bounce every time the pin is dropped */
+          /* pin drop hone par halka bounce */
           .fixnear-center-pin:not(.lifted) .fixnear-center-pin-body {
             animation: fixnear-drop .45s ease-out;
           }
@@ -1264,19 +1274,20 @@ export const Map = forwardRef(
             transition: all .2s ease;
           }
 
-          /* small dark label above the pin */
+          /* pin ke upar chhota dark label */
           .fixnear-center-pin-tip {
             position: absolute;
             left: 0;
-            top: -96px;
+            top: -100px;
             transform: translateX(-50%);
             white-space: nowrap;
-            padding: 8px 14px;
+            padding: 9px 15px;
             color: white;
-            background: #1f1235;
-            border-radius: 10px;
+            background: #24123f;
+            border-radius: 12px;
             font-size: 12px;
             font-weight: 700;
+            letter-spacing: .1px;
             box-shadow: 0 6px 18px rgba(0,0,0,.25);
             transition: opacity .2s ease;
           }
@@ -1288,11 +1299,11 @@ export const Map = forwardRef(
             bottom: -5px;
             width: 10px;
             height: 10px;
-            background: #1f1235;
+            background: #24123f;
             transform: translateX(-50%) rotate(45deg);
           }
 
-          /* pin lifts up while the map is being dragged */
+          /* drag ke time pin upar uthta hai */
           .fixnear-center-pin.lifted .fixnear-center-pin-body {
             transform: translateY(-14px);
           }
@@ -1309,8 +1320,9 @@ export const Map = forwardRef(
           /* ---------- LEAFLET CONTROLS ---------- */
 
           .fixnear-modal-map .leaflet-control-zoom {
+            margin: 14px 14px 0 0 !important;
             border: none !important;
-            border-radius: 12px !important;
+            border-radius: 14px !important;
             overflow: hidden;
             box-shadow: 0 4px 16px rgba(0,0,0,.18) !important;
           }
@@ -1462,7 +1474,7 @@ export const Map = forwardRef(
             justify-content: center;
             color: #6d28d9;
             background: white;
-            border: none;
+            border: 1px solid #efe8fb;
             border-radius: 12px;
             box-shadow: 0 4px 16px rgba(0,0,0,.2);
             cursor: pointer;
@@ -1479,7 +1491,7 @@ export const Map = forwardRef(
             background: #7c3aed;
           }
 
-          /* "Use current location" pill at the bottom center of the map */
+          /* Map ke bottom center mein "Use current location" pill */
           .fixnear-locate-pill {
             position: absolute;
             left: 50%;
@@ -1492,7 +1504,7 @@ export const Map = forwardRef(
             padding: 12px 20px;
             color: #6d28d9;
             background: white;
-            border: 1px solid #e9ddff;
+            border: 1px solid #efe8fb;
             border-radius: 30px;
             box-shadow: 0 6px 20px rgba(60,30,100,.22);
             font-size: 14px;
@@ -1895,6 +1907,10 @@ export const Map = forwardRef(
               bottom: 24px;
             }
 
+            .fixnear-map-loader {
+              bottom: 76px;
+            }
+
             .fixnear-locate-pill {
               bottom: 24px;
               padding: 10px 14px;
@@ -2089,7 +2105,7 @@ export const Map = forwardRef(
               <div className="fixnear-modal-map">
                 <MapContainer
                   center={position}
-                  zoom={DEFAULT_ZOOM}
+                  zoom={CITY_ZOOM}
                   minZoom={MIN_ZOOM}
                   maxZoom={MAX_ZOOM}
                   scrollWheelZoom="center"
@@ -2147,7 +2163,7 @@ export const Map = forwardRef(
                       />
                     )}
 
-                  {/* SEARCH RADIUS (only when the full circle fits on screen) */}
+                  {/* SEARCH RADIUS (sirf jab poora circle screen par fit ho) */}
                   <RadiusCircle
                     center={position}
                     radius={radius}
@@ -2155,11 +2171,11 @@ export const Map = forwardRef(
                   />
                 </MapContainer>
 
-                {/* MAP LOADING SKELETON */}
+                {/* MAP LOADING PILL */}
                 <div
-                  className={`fixnear-map-skeleton ${mapReady ? "hidden" : ""}`}
+                  className={`fixnear-map-loader ${mapReady ? "hidden" : ""}`}
                 >
-                  <Loader2 size={28} className="fixnear-spin" />
+                  <Loader2 size={16} className="fixnear-spin" />
                   Loading map...
                 </div>
 
@@ -2258,7 +2274,7 @@ export const Map = forwardRef(
                   </button>
                 </div>
 
-                {/* USE CURRENT LOCATION (bottom center, Swiggy style) */}
+                {/* USE CURRENT LOCATION (bottom center) */}
                 <button
                   type="button"
                   className="fixnear-locate-pill"
