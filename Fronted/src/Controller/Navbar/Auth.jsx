@@ -1,7 +1,17 @@
-
 import React, { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  ChevronDown,
+  LogOut,
+  LogIn,
+  Sparkles,
+  Loader2,
+  ArrowRight,
+  ShieldCheck,
+  Wrench,
+  UserRound,
+} from "lucide-react";
 import { LogoutThunk } from "../../Store/User/userApi";
 import { ProfileSlide } from "./ProfileSlide";
 import toast from "react-hot-toast";
@@ -11,36 +21,38 @@ export const Auth = () => {
   const navigate = useNavigate();
 
   const { user, isAuthorized, loading } = useSelector(
-    (state) => state.userReducer
+    (state) => state.userReducer,
   );
-  
-  
 
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Close dropdown on outside click
+  // Close dropdown on outside click or Escape key
   useEffect(() => {
     const handleOutsideClick = (event) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
         setIsOpen(false);
       }
     };
 
     document.addEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
   const handleLogout = async () => {
     try {
       await dispatch(LogoutThunk()).unwrap();
-
       toast.success("Logged out successfully!");
       setIsOpen(false);
       navigate("/login");
@@ -49,352 +61,242 @@ export const Auth = () => {
     }
   };
 
+  // =====================================
+  // UNAUTHENTICATED BUTTONS
+  // =====================================
   if (!isAuthorized || !user) {
     return (
       <>
         <style>{`
-          .fn-auth-buttons {
-            display: flex;
-            align-items: center;
-            gap: 12px;
+          @keyframes authBtnShine {
+            0% { transform: translateX(-140%) skewX(-18deg); }
+            55%, 100% { transform: translateX(260%) skewX(-18deg); }
           }
 
-          .fn-login-btn {
-            padding: 10px 19px;
-            border-radius: 10px;
-            color: #7c3aed;
-            font-size: 13px;
-            font-weight: 700;
-            text-decoration: none;
-            border: 1px solid #e9d5ff;
-            transition: .2s;
-          }
-
-          .fn-login-btn:hover {
-            background: #faf5ff;
-          }
-
-          .fn-register-btn {
-            padding: 11px 20px;
-            border-radius: 10px;
-            color: white;
-            background: linear-gradient(100deg, #7c3aed, #c026d3);
-            font-size: 13px;
-            font-weight: 700;
-            text-decoration: none;
-            transition: .2s;
-          }
-
-          .fn-register-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px #9333ea30;
+          .auth-shine::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(
+              90deg,
+              transparent,
+              rgba(255, 255, 255, 0.44),
+              transparent
+            );
+            animation: authBtnShine 3s infinite;
           }
         `}</style>
 
-        <div className="fn-auth-buttons">
-          <Link to="/login" className="fn-login-btn">
-            Login
+        <div
+          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          className="flex items-center gap-2 sm:gap-2.5"
+        >
+          <Link
+            to="/login"
+            className="group inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-700 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-600 active:scale-95 sm:px-4 sm:py-2.5 sm:text-sm"
+          >
+            <LogIn
+              size={15}
+              className="text-blue-600 transition-transform duration-200 group-hover:translate-x-0.5"
+            />
+            <span>Login</span>
           </Link>
 
-          <Link to="/register" className="fn-register-btn">
-            Get Started
+          <Link
+            to="/register"
+            className="auth-shine group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-3.5 py-2 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(37,99,235,0.26)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(37,99,235,0.38)] active:scale-95 sm:px-4.5 sm:py-2.5 sm:text-sm"
+          >
+            <Sparkles size={14} />
+            <span>Get Started</span>
+            <ArrowRight
+              size={14}
+              className="hidden transition-transform duration-200 group-hover:translate-x-0.5 sm:inline"
+            />
           </Link>
         </div>
       </>
     );
   }
 
+  const roleMeta = {
+    admin: {
+      label: "Administrator",
+      badge: "border-indigo-200/90 bg-indigo-50 text-indigo-700",
+      icon: ShieldCheck,
+    },
+    mechanic: {
+      label: "Mechanic",
+      badge: "border-sky-200/90 bg-sky-50 text-sky-700",
+      icon: Wrench,
+    },
+    user: {
+      label: "Customer",
+      badge: "border-blue-200/90 bg-blue-50 text-blue-700",
+      icon: UserRound,
+    },
+  };
+
+  const currentRole = roleMeta[user.role] || roleMeta.user;
+  const RoleIcon = currentRole.icon;
+
+  // =====================================
+  // AUTHENTICATED PROFILE TRIGGER & DROPDOWN
+  // =====================================
   return (
     <>
       <style>{`
-        .fn-auth {
-          position: relative;
-          font-family: Inter, Arial, sans-serif;
-        }
-
-        .fn-profile-trigger {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          padding: 5px 9px 5px 5px;
-          background: white;
-          border: 1px solid #eee5f5;
-          border-radius: 40px;
-          cursor: pointer;
-          transition: .2s;
-        }
-
-        .fn-profile-trigger:hover {
-          background: #faf5ff;
-          border-color: #d8b4fe;
-        }
-
-        .fn-avatar {
-          width: 39px;
-          height: 39px;
-          border-radius: 50%;
-          object-fit: cover;
-          background: linear-gradient(135deg, #9333ea, #ec4899);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          font-size: 16px;
-          font-weight: 800;
-          flex-shrink: 0;
-        }
-
-        .fn-trigger-name {
-          max-width: 115px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-          color: #342442;
-          font-size: 13px;
-          font-weight: 700;
-        }
-
-        .fn-arrow {
-          font-size: 12px;
-          color: #8b5cf6;
-          transition: .2s;
-        }
-
-        .fn-arrow.open {
-          transform: rotate(180deg);
-        }
-
-        .fn-dropdown {
-          position: absolute;
-          top: calc(100% + 15px);
-          right: 0;
-          width: 310px;
-          background: white;
-          border: 1px solid #f0e8f6;
-          border-radius: 18px;
-          padding: 14px;
-          box-shadow: 0 15px 45px rgba(45, 20, 70, .15);
-          animation: fnDrop .2s ease;
-          z-index: 2000;
-        }
-
-        @keyframes fnDrop {
-          from {
+        @keyframes authMenuReveal {
+          0% {
             opacity: 0;
-            transform: translateY(-8px);
+            transform: translateY(-10px) scale(0.96);
           }
-          to {
+          70% {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(2px) scale(1.004);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
           }
         }
 
-        .fn-dropdown-profile {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 10px;
-        }
-
-        .fn-dropdown-avatar {
-          width: 49px;
-          height: 49px;
-          border-radius: 50%;
-          object-fit: cover;
-          flex-shrink: 0;
-        }
-
-        .fn-dropdown-avatar-fallback {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: linear-gradient(135deg, #9333ea, #ec4899);
-          color: white;
-          font-weight: 800;
-          font-size: 20px;
-        }
-
-        .fn-user-details {
-          min-width: 0;
-        }
-
-        .fn-user-details h4 {
-          margin: 0 0 5px;
-          font-size: 14px;
-          color: #2d1b3d;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        .fn-user-details p {
-          margin: 0;
-          font-size: 11px;
-          color: #8b8095;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .fn-role-badge {
-          display: inline-block;
-          margin-top: 6px;
-          padding: 4px 9px;
-          border-radius: 20px;
-          color: #7c3aed;
-          background: #f3e8ff;
-          font-size: 10px;
-          font-weight: 800;
-          text-transform: capitalize;
-        }
-
-        .fn-dropdown-divider {
-          height: 1px;
-          background: #f1ebf5;
-          margin: 10px 0;
-        }
-
-        .fn-dropdown-heading {
-          padding: 5px 10px;
-          color: #a197ad;
-          font-size: 10px;
-          font-weight: 800;
-          text-transform: uppercase;
-          letter-spacing: 1px;
-        }
-
-        .fn-menu-link {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 11px 12px;
-          border-radius: 10px;
-          text-decoration: none;
-          color: #51445f;
-          font-size: 12px;
-          font-weight: 600;
-          transition: .2s;
-        }
-
-        .fn-menu-link:hover {
-          background: #faf5ff;
-          color: #9333ea;
-          transform: translateX(3px);
-        }
-
-        .fn-menu-icon {
-          width: 22px;
-          text-align: center;
-          font-size: 16px;
-        }
-
-        .fn-logout-btn {
-          width: 100%;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          padding: 12px;
-          border: none;
-          border-radius: 10px;
-          background: #fff1f2;
-          color: #e11d48;
-          font-size: 12px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: .2s;
-        }
-
-        .fn-logout-btn:hover {
-          background: #ffe4e6;
-        }
-
-        @media(max-width: 420px) {
-          .fn-dropdown {
-            position: fixed;
-            top: 76px;
-            right: 10px;
-            width: min(310px, calc(100vw - 20px));
-          }
-
-          .fn-trigger-name {
-            display: none;
-          }
+        .auth-menu-reveal {
+          transform-origin: top right;
+          animation: authMenuReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
       `}</style>
 
-      <div className="fn-auth" ref={dropdownRef}>
+      <div
+        ref={dropdownRef}
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        className="relative"
+      >
+        {/* PROFILE TRIGGER PILL */}
         <button
           type="button"
-          className="fn-profile-trigger"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          aria-label="Open account menu"
+          className={`group flex items-center gap-2.5 rounded-full border p-1 pr-3 transition-all duration-200 active:scale-95 ${
+            isOpen
+              ? "border-blue-400 bg-blue-50/70 ring-4 ring-blue-500/10"
+              : "border-slate-200/90 bg-white shadow-2xs hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm"
+          }`}
         >
-          {user.profilePhoto ? (
-            <img
-              src={user.profilePhoto}
-              alt="Profile"
-              className="fn-avatar"
-            />
-          ) : (
-            <div className="fn-avatar">
-              {user.name?.charAt(0)?.toUpperCase() || "U"}
-            </div>
-          )}
+          {/* AVATAR + LIVE DOT */}
+          <div className="relative h-9 w-9 shrink-0">
+            {user.profilePhoto ? (
+              <img
+                src={user.profilePhoto}
+                alt="Profile"
+                className="h-full w-full rounded-full object-cover ring-2 ring-blue-100 transition-transform duration-300 group-hover:scale-105"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-sm font-extrabold text-white shadow-xs transition-transform duration-300 group-hover:scale-105">
+                {user.name?.charAt(0)?.toUpperCase() || "U"}
+              </div>
+            )}
 
-          <span className="fn-trigger-name">
+            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
+          </div>
+
+          {/* USER NAME */}
+          <span className="hidden max-w-[115px] truncate text-xs font-extrabold text-slate-800 transition-colors group-hover:text-blue-700 sm:inline sm:text-sm">
             {user.name}
           </span>
 
-          <span className={`fn-arrow ${isOpen ? "open" : ""}`}>
-            ▼
-          </span>
+          {/* CHEVRON */}
+          <ChevronDown
+            size={15}
+            className={`text-slate-400 transition-all duration-300 group-hover:text-blue-600 ${
+              isOpen ? "rotate-180 text-blue-600" : ""
+            }`}
+          />
         </button>
 
+        {/* DROPDOWN POPOVER */}
         {isOpen && (
-          <div className="fn-dropdown">
-            <div className="fn-dropdown-profile">
-              {user.profilePhoto ? (
-                <img
-                  src={user.profilePhoto}
-                  alt="Profile"
-                  className="fn-dropdown-avatar"
-                />
-              ) : (
-                <div className="fn-dropdown-avatar fn-dropdown-avatar-fallback">
-                  {user.name?.charAt(0)?.toUpperCase() || "U"}
+          <div className="auth-menu-reveal fixed right-3 top-[74px] z-50 w-[min(310px,calc(100vw-24px))] overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.16)] sm:absolute sm:right-0 sm:top-[calc(100%+12px)] sm:w-76">
+            {/* TOP ACCENT STRIPE */}
+            <div className="h-1 w-full bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-500" />
+
+            {/* USER IDENTITY HEADER WITH AVATAR */}
+            <div className="border-b border-slate-100 bg-gradient-to-b from-slate-50/90 to-white p-4">
+              <div className="flex items-center gap-3.5">
+                <div className="relative h-12 w-12 shrink-0">
+                  {user.profilePhoto ? (
+                    <img
+                      src={user.profilePhoto}
+                      alt="Profile"
+                      className="h-full w-full rounded-2xl object-cover ring-2 ring-blue-100 shadow-xs"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-lg font-extrabold text-white shadow-sm">
+                      {user.name?.charAt(0)?.toUpperCase() || "U"}
+                    </div>
+                  )}
+
+                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
                 </div>
-              )}
 
-              <div className="fn-user-details">
-                <h4>{user.name}</h4>
-                <p>{user.email}</p>
+                <div className="min-w-0 flex-1">
+                  <h4 className="truncate text-sm font-extrabold text-slate-900">
+                    {user.name}
+                  </h4>
+                  <p className="truncate text-xs font-medium text-slate-500">
+                    {user.email}
+                  </p>
 
-                <span className="fn-role-badge">
-                  {user.role || "user"} Account
-                </span>
+                  <span
+                    className={`mt-1.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold ${currentRole.badge}`}
+                  >
+                    <RoleIcon size={10} />
+                    {currentRole.label}
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="fn-dropdown-divider"></div>
+            {/* MENU SECTION */}
+            <div className="p-2.5">
+              <div className="px-2.5 pb-1.5 pt-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                Account Menu
+              </div>
 
-            <div className="fn-dropdown-heading">
-              Account Menu
+              <ProfileSlide
+                user={user}
+                closeDropdown={() => setIsOpen(false)}
+              />
             </div>
 
-            <ProfileSlide
-              user={user}
-              closeDropdown={() => setIsOpen(false)}
-            />
+            {/* FOOTER LOGOUT */}
+            <div className="border-t border-slate-100 bg-slate-50/70 p-2.5">
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={loading}
+                className="group flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs font-extrabold text-rose-600 transition-all duration-200 hover:bg-rose-600 hover:text-white hover:shadow-[0_8px_18px_rgba(225,29,72,0.22)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+              >
+                <span className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-rose-100/80 text-rose-600 transition-colors group-hover:bg-white/20 group-hover:text-white">
+                    {loading ? (
+                      <Loader2 size={15} className="animate-spin" />
+                    ) : (
+                      <LogOut size={15} />
+                    )}
+                  </span>
+                  <span>{loading ? "Logging out..." : "Logout"}</span>
+                </span>
 
-            <div className="fn-dropdown-divider"></div>
-
-            <button
-              type="button"
-              className="fn-logout-btn"
-              onClick={handleLogout}
-              disabled={loading}
-            >
-              <span className="fn-menu-icon">↪</span>
-              {loading ? "Logging out..." : "Logout"}
-            </button>
+                <ArrowRight
+                  size={14}
+                  className="opacity-60 transition-transform duration-200 group-hover:translate-x-1 group-hover:opacity-100"
+                />
+              </button>
+            </div>
           </div>
         )}
       </div>
