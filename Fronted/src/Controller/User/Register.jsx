@@ -19,10 +19,10 @@ export const Register = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
   const passwordsMatch =
-    formData.confirmPassword &&
-    formData.password === formData.confirmPassword;
+    formData.confirmPassword && formData.password === formData.confirmPassword;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -33,12 +33,30 @@ export const Register = () => {
     }));
   };
 
+  // Subtle 3D interactive tilt for the left showcase card
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
+    setTilt({ x, y });
+  };
+
+  const handleMouseLeave = () => {
+    setTilt({ x: 0, y: 0 });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const { name, email, phone, password, confirmPassword } = formData;
 
-    if (!name.trim() || !email.trim() || !phone.trim() || !password || !confirmPassword) {
+    if (
+      !name.trim() ||
+      !email.trim() ||
+      !phone.trim() ||
+      !password ||
+      !confirmPassword
+    ) {
       return toast.error("Please fill all fields");
     }
 
@@ -67,7 +85,7 @@ export const Register = () => {
           email: email.trim().toLowerCase(),
           phone: phone.trim(),
           password,
-        })
+        }),
       ).unwrap();
 
       toast.success(response?.message || "Account created successfully!");
@@ -85,704 +103,989 @@ export const Register = () => {
   return (
     <>
       <style>{`
-        .register-screen {
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+        }
+
+        .fn-wrapper {
           min-height: 100vh;
-          position: relative;
-          overflow: hidden;
+          width: 100%;
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 35px;
-          background: #f8f7fb;
-          font-family: "Inter", "Segoe UI", sans-serif;
-          isolation: isolate;
-        }
-
-        .register-orb {
-          position: absolute;
-          border-radius: 50%;
-          z-index: -1;
-          pointer-events: none;
-          animation: registerOrbFloat 9s ease-in-out infinite alternate;
-        }
-
-        .orb-one {
-          width: 350px;
-          height: 350px;
-          background: #f8d9ea;
-          top: -150px;
-          right: -90px;
-        }
-
-        .orb-two {
-          width: 300px;
-          height: 300px;
-          background: #e5dcff;
-          bottom: -130px;
-          left: -100px;
-          animation-delay: 2s;
-        }
-
-        .register-layout {
-          width: 100%;
-          max-width: 1240px;
-          min-height: 760px;
-          display: grid;
-          grid-template-columns: .95fr 1.05fr;
-          background: white;
-          border-radius: 30px;
-          overflow: hidden;
-          box-shadow: 0 25px 90px rgba(45,30,75,.11);
-          animation: registerLayoutEnter .8s ease both;
-        }
-
-        /* HERO */
-
-        .register-hero {
+          padding: 24px;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          background: linear-gradient(125deg, #eef6ff 0%, #ffffff 48%, #f3f0ff 100%);
           position: relative;
           overflow: hidden;
+        }
+
+        /* Animated Floating Background Shapes */
+        .fn-bg-shape {
+          position: absolute;
+          border-radius: 50%;
+          filter: blur(65px);
+          z-index: 0;
+          animation: auroraDrift 11s infinite alternate ease-in-out;
+        }
+
+        .shape-1 {
+          width: 420px;
+          height: 420px;
+          background: rgba(59, 130, 246, 0.22);
+          top: -110px;
+          left: -90px;
+        }
+
+        .shape-2 {
+          width: 380px;
+          height: 380px;
+          background: rgba(99, 102, 241, 0.2);
+          bottom: -100px;
+          right: -70px;
+          animation-delay: -4s;
+        }
+
+        .shape-3 {
+          width: 240px;
+          height: 240px;
+          background: rgba(14, 165, 233, 0.18);
+          top: 60%;
+          left: 12%;
+          animation-duration: 14s;
+        }
+
+        @keyframes auroraDrift {
+          0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+          50% { transform: translate(35px, -30px) scale(1.1) rotate(8deg); }
+          100% { transform: translate(-20px, 25px) scale(0.95) rotate(-5deg); }
+        }
+
+        /* Floating Micro Particles in Background */
+        .fn-float-badge {
+          position: absolute;
+          z-index: 1;
+          background: rgba(255, 255, 255, 0.85);
+          backdrop-filter: blur(8px);
+          border: 1px solid rgba(37, 99, 235, 0.14);
+          box-shadow: 0 10px 25px rgba(37, 99, 235, 0.08);
+          border-radius: 16px;
+          padding: 10px 14px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 12px;
+          font-weight: 700;
+          color: #1e3a8a;
+          pointer-events: none;
+        }
+
+        .badge-top-right {
+          top: 28px;
+          right: 40px;
+          animation: bobbing 4.5s ease-in-out infinite;
+        }
+
+        .badge-bottom-left {
+          bottom: 28px;
+          left: 40px;
+          animation: bobbing 5.2s ease-in-out infinite reverse;
+        }
+
+        @keyframes bobbing {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-12px) rotate(2deg); }
+        }
+
+        /* Main Card with Spring Entrance */
+        .fn-card-shell {
+          position: relative;
+          z-index: 2;
+          width: 100%;
+          max-width: 1120px;
+          display: grid;
+          grid-template-columns: 0.96fr 1.04fr;
+          background: rgba(255, 255, 255, 0.96);
+          border-radius: 30px;
+          border: 1.5px solid #e2e8f0;
+          box-shadow:
+            0 28px 70px rgba(37, 99, 235, 0.11),
+            0 8px 20px rgba(15, 23, 42, 0.04);
+          overflow: hidden;
+          animation: springCardIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes springCardIn {
+          0% {
+            opacity: 0;
+            transform: translateY(40px) scale(0.94);
+          }
+          70% {
+            opacity: 1;
+            transform: translateY(-4px) scale(1.005);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+
+        /* Left Interactive Animated Showcase */
+        .fn-left-hero {
+          padding: 44px 40px;
+          background: linear-gradient(145deg, #2563eb 0%, #3b82f6 45%, #0ea5e9 100%);
+          color: #ffffff;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          padding: 42px 48px;
-          color: white;
-          background: linear-gradient(145deg,#a83d91,#d64b91 50%,#ed789e);
+          position: relative;
+          overflow: hidden;
+          perspective: 1000px;
         }
 
-        .register-hero::before,
-        .register-hero::after {
+        .fn-left-hero::before {
           content: "";
           position: absolute;
-          border: 1px solid rgba(255,255,255,.16);
+          top: -50%;
+          left: -50%;
+          width: 200%;
+          height: 200%;
+          background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.18), transparent 55%);
+          animation: sweepGlow 9s ease-in-out infinite alternate;
+          pointer-events: none;
+        }
+
+        @keyframes sweepGlow {
+          0% { transform: translate(-10%, -10%); }
+          100% { transform: translate(12%, 12%); }
+        }
+
+        /* Orbiting Rings */
+        .fn-orbit {
+          position: absolute;
           border-radius: 50%;
-          right: -240px;
-          top: 100px;
+          border: 1.5px dashed rgba(255, 255, 255, 0.22);
+          pointer-events: none;
         }
 
-        .register-hero::before {
-          width: 470px;
-          height: 470px;
+        .orbit-1 {
+          width: 320px;
+          height: 320px;
+          right: -120px;
+          bottom: -120px;
+          animation: rotateOrbit 22s linear infinite;
         }
 
-        .register-hero::after {
-          width: 350px;
-          height: 350px;
-          right: -180px;
-          top: 160px;
+        .orbit-2 {
+          width: 210px;
+          height: 210px;
+          right: -65px;
+          bottom: -65px;
+          border-style: solid;
+          border-color: rgba(255, 255, 255, 0.15);
+          animation: rotateOrbit 15s linear infinite reverse;
         }
 
-        .hero-top,
-        .hero-bottom,
-        .hero-main {
-          position: relative;
-          z-index: 2;
+        @keyframes rotateOrbit {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
 
-        .fixnear-logo {
-          display: inline-flex;
-          align-items: center;
-          gap: 11px;
-          color: white;
-          text-decoration: none;
-          font-size: 25px;
-          font-weight: 800;
-          letter-spacing: -1px;
-        }
-
-        .logo-symbol {
-          display: grid;
-          place-items: center;
-          width: 43px;
-          height: 43px;
-          border-radius: 13px;
-          background: white;
-          color: #c34591;
-          font-size: 25px;
-          box-shadow: 0 6px 20px rgba(80,20,70,.13);
-        }
-
-        .logo-light {
-          font-weight: 400;
-        }
-
-        .hero-tag {
-          display: inline-block;
-          margin-top: 34px;
-          padding: 9px 15px;
-          border: 1px solid rgba(255,255,255,.35);
-          border-radius: 30px;
-          font-size: 10px;
-          letter-spacing: 2px;
-        }
-
-        .hero-main {
-          margin: 30px 0;
-        }
-
-        .hero-small-label {
+        .fn-logo-wrap {
           display: flex;
           align-items: center;
-          gap: 9px;
-          color: #ffe4f0;
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 2px;
-        }
-
-        .hero-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: #b9f6d3;
-          box-shadow: 0 0 12px #b9f6d3;
-        }
-
-        .hero-main h1 {
-          margin: 24px 0 18px;
-          font-size: clamp(40px,4.2vw,59px);
-          line-height: 1.13;
-          letter-spacing: -2.5px;
-          font-weight: 800;
-        }
-
-        .hero-main h1 span {
-          color: #ffd8e9;
-        }
-
-        .hero-main > p {
-          max-width: 390px;
-          color: rgba(255,255,255,.83);
-          font-size: 14px;
-          line-height: 1.9;
-        }
-
-        /* FLOATING CARDS */
-
-        .hero-visual {
-          position: relative;
-          height: 175px;
-          margin-top: 32px;
-        }
-
-        .visual-glow {
-          position: absolute;
-          width: 200px;
-          height: 200px;
-          left: 80px;
-          top: -15px;
-          border-radius: 50%;
-          background: rgba(255,255,255,.15);
-          filter: blur(45px);
-        }
-
-        .visual-card {
-          position: absolute;
-          display: flex;
-          align-items: center;
-          gap: 13px;
-          padding: 15px;
-          color: #393044;
-          background: rgba(255,255,255,.94);
-          border: 1px solid rgba(255,255,255,.5);
-          border-radius: 17px;
-          box-shadow: 0 12px 35px rgba(80,20,70,.15);
-          backdrop-filter: blur(12px);
-        }
-
-        .visual-card-main {
-          top: 15px;
-          left: 0;
-          width: 280px;
-          animation: registerCardFloat 5s ease-in-out infinite;
-        }
-
-        .visual-icon {
-          width: 45px;
-          height: 45px;
-          border-radius: 13px;
-          display: grid;
-          place-items: center;
-          background: #fbe4f0;
-          color: #c43c8d;
-          font-size: 26px;
-        }
-
-        .visual-title {
-          font-size: 13px;
-          font-weight: 800;
-          margin: 0;
-        }
-
-        .visual-subtitle {
-          margin: 5px 0 0;
-          color: #9991a0;
-          font-size: 10px;
-        }
-
-        .visual-check {
-          margin-left: auto;
-          display: grid;
-          place-items: center;
-          width: 23px;
-          height: 23px;
-          border-radius: 50%;
-          color: #168f62;
-          background: #dff8eb;
-        }
-
-        .visual-card-small {
-          top: 90px;
-          left: 95px;
-          z-index: 2;
-          padding: 12px 15px;
-          animation: registerCardFloat 5s ease-in-out infinite reverse;
-        }
-
-        .visual-mini-icon {
-          color: #d24c95;
-          font-size: 24px;
-        }
-
-        .visual-decoration {
-          position: absolute;
-          border: 1px solid rgba(255,255,255,.45);
-          border-radius: 50%;
-        }
-
-        .decoration-one {
-          width: 24px;
-          height: 24px;
-          right: 55px;
-          top: 15px;
-        }
-
-        .decoration-two {
-          width: 12px;
-          height: 12px;
-          right: 15px;
-          bottom: 20px;
-          background: rgba(255,255,255,.4);
-        }
-
-        .hero-bottom {
-          display: flex;
-          justify-content: space-between;
           gap: 12px;
-          color: rgba(255,255,255,.75);
-          font-size: 11px;
+          font-size: 27px;
+          font-weight: 800;
+          letter-spacing: -0.6px;
+          position: relative;
+          z-index: 2;
         }
 
-        /* FORM */
-
-        .register-form-section {
+        .fn-logo-box {
+          width: 46px;
+          height: 46px;
+          border-radius: 15px;
+          background: rgba(255, 255, 255, 0.22);
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(255, 255, 255, 0.35);
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 45px 55px;
-          background: white;
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+          animation: wrenchWiggle 3.5s ease-in-out infinite;
         }
 
-        .register-card {
-          width: 100%;
-          max-width: 440px;
-          animation: registerFormEnter .9s .15s ease both;
+        @keyframes wrenchWiggle {
+          0%, 100% { transform: rotate(0deg) scale(1); }
+          25% { transform: rotate(-10deg) scale(1.06); }
+          50% { transform: rotate(8deg) scale(1.06); }
+          75% { transform: rotate(-4deg) scale(1); }
         }
 
-        .form-top {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          margin-bottom: 28px;
+        .fn-logo-wrap span {
+          color: #bae6fd;
         }
 
-        .form-eyebrow {
-          color: #d44a94;
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 2px;
+        /* 3D Interactive Card Inside Left Panel */
+        .fn-tilt-stage {
+          margin: 28px 0;
+          position: relative;
+          z-index: 2;
+          transition: transform 0.2s ease-out;
         }
 
-        .form-top h2 {
-          margin: 10px 0 8px;
-          color: #292537;
-          font-size: 30px;
-          font-weight: 800;
-          letter-spacing: -1.1px;
-        }
-
-        .form-top h2 span {
-          color: #d64b91;
-        }
-
-        .form-top p {
-          margin: 0;
-          color: #9994a3;
+        .fn-live-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          background: rgba(255, 255, 255, 0.18);
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          padding: 6px 14px;
+          border-radius: 999px;
           font-size: 12px;
+          font-weight: 700;
+          margin-bottom: 18px;
+          backdrop-filter: blur(6px);
+        }
+
+        .fn-pulse-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #4ade80;
+          box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+          animation: dotPulse 1.8s infinite;
+        }
+
+        @keyframes dotPulse {
+          0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+          70% { box-shadow: 0 0 0 9px rgba(74, 222, 128, 0); }
+          100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+
+        .fn-tilt-stage h1 {
+          font-size: 36px;
+          line-height: 1.2;
+          font-weight: 800;
+          margin-bottom: 14px;
+          letter-spacing: -0.6px;
+        }
+
+        .fn-tilt-stage p {
+          font-size: 14.5px;
           line-height: 1.7;
+          color: #e0f2fe;
+          max-width: 380px;
         }
 
-        .form-icon {
-          width: 43px;
-          height: 43px;
+        /* Animated Floating Feature Cards */
+        .fn-cards-row {
           display: grid;
-          place-items: center;
-          border-radius: 14px;
-          background: #fff0f7;
-          color: #d64b91;
-          font-size: 23px;
+          grid-template-columns: 1fr 1fr;
+          gap: 14px;
+          margin-top: 28px;
         }
 
-        .form-row {
+        .fn-glass-tile {
+          background: rgba(255, 255, 255, 0.15);
+          border: 1px solid rgba(255, 255, 255, 0.28);
+          backdrop-filter: blur(10px);
+          border-radius: 18px;
+          padding: 15px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+          animation: tileFloat 4s ease-in-out infinite;
+        }
+
+        .fn-glass-tile:nth-child(2) {
+          animation-delay: -2s;
+        }
+
+        @keyframes tileFloat {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-6px); }
+        }
+
+        .fn-glass-tile:hover {
+          transform: translateY(-6px) scale(1.03);
+          background: rgba(255, 255, 255, 0.25);
+          box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .fn-tile-icon {
+          width: 40px;
+          height: 40px;
+          border-radius: 12px;
+          background: #ffffff;
+          color: #2563eb;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .fn-glass-tile h4 {
+          font-size: 13.5px;
+          font-weight: 700;
+          color: #ffffff;
+        }
+
+        .fn-glass-tile span {
+          font-size: 11.5px;
+          color: #e0f2fe;
+        }
+
+        .fn-left-footer {
+          font-size: 12px;
+          color: #bae6fd;
+          position: relative;
+          z-index: 2;
+        }
+
+        /* Right Form Side */
+        .fn-right-form {
+          padding: 36px 46px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          background: #ffffff;
+        }
+
+        /* Back to Home Button (Left Arrow + Home Icon) */
+        .fn-nav-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 20px;
+        }
+
+        .fn-back-home {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 15px;
+          border-radius: 14px;
+          background: #f8fafc;
+          border: 1.5px solid #e2e8f0;
+          color: #334155;
+          font-size: 13px;
+          font-weight: 700;
+          text-decoration: none;
+          transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .fn-back-home:hover {
+          background: #eff6ff;
+          border-color: #93c5fd;
+          color: #2563eb;
+          transform: translateX(-4px);
+          box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+        }
+
+        .fn-back-home .icon-left-arrow {
+          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .fn-back-home:hover .icon-left-arrow {
+          transform: translateX(-4px);
+        }
+
+        .fn-back-home .icon-home {
+          color: #2563eb;
+          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .fn-back-home:hover .icon-home {
+          transform: scale(1.18);
+        }
+
+        /* Cascading Form Entrance Animations */
+        .cascade-1 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards; }
+        .cascade-2 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards; }
+        .cascade-3 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards; }
+        .cascade-4 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.36s forwards; }
+        .cascade-5 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.44s forwards; }
+        .cascade-6 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.52s forwards; }
+
+        @keyframes cascadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(16px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .fn-header-block {
+          margin-bottom: 22px;
+        }
+
+        .fn-header-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 5px 12px;
+          border-radius: 10px;
+          background: #eff6ff;
+          color: #2563eb;
+          font-size: 12px;
+          font-weight: 700;
+          margin-bottom: 8px;
+        }
+
+        .fn-header-block h2 {
+          font-size: 28px;
+          font-weight: 800;
+          color: #0f172a;
+          margin-bottom: 4px;
+          letter-spacing: -0.5px;
+        }
+
+        .fn-header-block p {
+          font-size: 13.5px;
+          color: #64748b;
+        }
+
+        .fn-two-col {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 14px;
         }
 
-        .form-field {
-          margin-bottom: 17px;
+        .fn-input-block {
+          margin-bottom: 16px;
         }
 
-        .form-field label {
+        .fn-input-block label {
           display: block;
-          margin-bottom: 8px;
-          color: #484253;
-          font-size: 12px;
+          font-size: 12.5px;
           font-weight: 700;
+          color: #334155;
+          margin-bottom: 6px;
         }
 
-        .form-field input {
-          width: 100%;
-          height: 47px;
-          padding: 0 14px;
-          border: 1px solid #e9e5ed;
-          border-radius: 11px;
-          outline: none;
-          color: #383343;
-          background: #fbfafc;
-          font-size: 12px;
-          transition: border .25s, box-shadow .25s, background .25s;
-        }
-
-        .form-field input::placeholder {
-          color: #b7b1bf;
-        }
-
-        .form-field input:focus {
-          background: white;
-          border-color: #d85b9d;
-          box-shadow: 0 0 0 4px rgba(216,91,157,.09);
-        }
-
-        .password-field {
+        .fn-field-container {
           position: relative;
+          display: flex;
+          align-items: center;
         }
 
-        .password-field input {
-          padding-right: 65px;
-        }
-
-        .password-field button {
+        .fn-input-svg {
           position: absolute;
-          right: 13px;
-          top: 50%;
-          transform: translateY(-50%);
-          border: none;
-          background: transparent;
-          color: #ce4b91;
-          font-size: 11px;
-          font-weight: 700;
-          cursor: pointer;
+          left: 14px;
+          color: #94a3b8;
+          display: flex;
+          align-items: center;
+          transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+          pointer-events: none;
         }
 
-        .password-field.password-valid input {
-          border-color: #42b883;
-        }
-
-        .password-field.password-invalid input {
-          border-color: #e77c7c;
-        }
-
-        .field-hint,
-        .match-message {
-          display: block;
-          margin-top: 6px;
-          font-size: 10px;
-        }
-
-        .field-hint {
-          color: #aaa4b1;
-        }
-
-        .match-success {
-          color: #23996c;
-        }
-
-        .match-error {
-          color: #df6262;
-        }
-
-        /* BUTTON */
-
-        .register-button {
+        .fn-control {
           width: 100%;
-          min-height: 50px;
-          margin-top: 5px;
+          height: 50px;
+          padding: 0 42px 0 42px;
+          border-radius: 13px;
+          border: 1.5px solid #e2e8f0;
+          background: #f8fafc;
+          color: #0f172a;
+          font-size: 14px;
+          font-family: inherit;
+          outline: none;
+          transition: all 0.25s ease;
+        }
+
+        .fn-control::placeholder {
+          color: #94a3b8;
+        }
+
+        .fn-control:hover {
+          border-color: #cbd5e1;
+          background: #ffffff;
+        }
+
+        .fn-control:focus {
+          border-color: #2563eb;
+          background: #ffffff;
+          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .fn-control.is-valid {
+          border-color: #10b981;
+        }
+
+        .fn-control.is-invalid {
+          border-color: #ef4444;
+        }
+
+        .fn-field-container:focus-within .fn-input-svg {
+          color: #2563eb;
+          transform: scale(1.16) rotate(-4deg);
+        }
+
+        /* Animated Bottom Progress Line on Focus */
+        .fn-focus-bar {
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          width: 0%;
+          height: 2.5px;
+          background: linear-gradient(90deg, #2563eb, #0ea5e9);
+          border-radius: 0 0 13px 13px;
+          transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+          transform: translateX(-50%);
+        }
+
+        .fn-field-container:focus-within .fn-focus-bar {
+          width: 92%;
+        }
+
+        .fn-eye-toggle {
+          position: absolute;
+          right: 11px;
+          background: transparent;
+          border: none;
+          color: #64748b;
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 13px;
-          border: none;
-          border-radius: 12px;
-          color: white;
-          background: linear-gradient(100deg,#c34291,#e45d98);
-          font-size: 13px;
-          font-weight: 700;
+          padding: 6px;
+          border-radius: 9px;
           cursor: pointer;
-          box-shadow: 0 9px 22px rgba(201,63,143,.22);
-          transition: transform .25s, box-shadow .25s, opacity .25s;
+          transition: all 0.25s ease;
         }
 
-        .register-button:hover:not(:disabled) {
+        .fn-eye-toggle:hover {
+          color: #2563eb;
+          background: #eff6ff;
+          transform: scale(1.1);
+        }
+
+        .fn-hint-text {
+          display: block;
+          margin-top: 5px;
+          font-size: 11.5px;
+          color: #64748b;
+          font-weight: 500;
+        }
+
+        .fn-match-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          margin-top: 6px;
+          font-size: 11.5px;
+          font-weight: 700;
+        }
+
+        .fn-match-pill.ok {
+          color: #059669;
+        }
+
+        .fn-match-pill.err {
+          color: #dc2626;
+        }
+
+        /* Animated Liquid Shimmer Submit Button */
+        .fn-submit-action {
+          position: relative;
+          width: 100%;
+          height: 53px;
+          margin-top: 6px;
+          border: none;
+          border-radius: 15px;
+          background: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #0ea5e9 100%);
+          background-size: 200% auto;
+          color: #ffffff;
+          font-size: 15px;
+          font-weight: 700;
+          font-family: inherit;
+          cursor: pointer;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 10px;
+          box-shadow: 0 12px 26px rgba(37, 99, 235, 0.3);
+          transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fn-submit-action::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: -120%;
+          width: 65%;
+          height: 100%;
+          background: linear-gradient(
+            120deg,
+            transparent,
+            rgba(255, 255, 255, 0.42),
+            transparent
+          );
+          transition: left 0.65s ease;
+        }
+
+        .fn-submit-action:hover::before {
+          left: 140%;
+        }
+
+        .fn-submit-action:hover {
+          background-position: right center;
           transform: translateY(-3px);
-          box-shadow: 0 13px 27px rgba(201,63,143,.3);
+          box-shadow: 0 16px 32px rgba(37, 99, 235, 0.4);
         }
 
-        .register-button:active:not(:disabled) {
-          transform: translateY(0);
+        .fn-submit-action:active {
+          transform: translateY(0px) scale(0.99);
         }
 
-        .register-button:disabled {
-          opacity: .65;
-          cursor: not-allowed;
+        .fn-submit-action .submit-arrow {
+          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        .button-arrow {
-          font-size: 19px;
-          transition: transform .25s;
-        }
-
-        .register-button:hover .button-arrow {
+        .fn-submit-action:hover .submit-arrow {
           transform: translateX(5px);
         }
 
-        /* FOOTER */
-
-        .form-divider {
-          display: flex;
-          align-items: center;
-          gap: 13px;
-          margin: 25px 0 18px;
+        .fn-submit-action:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
+          transform: none;
         }
 
-        .form-divider span {
-          flex: 1;
-          height: 1px;
-          background: #eeeaf0;
+        .fn-spin-ring {
+          width: 19px;
+          height: 19px;
+          border: 2.5px solid rgba(255, 255, 255, 0.35);
+          border-top-color: #ffffff;
+          border-radius: 50%;
+          animation: spinRing 0.7s linear infinite;
         }
 
-        .form-divider p {
-          margin: 0;
-          color: #aaa3b1;
-          font-size: 9px;
-          letter-spacing: 1.3px;
-          font-weight: 700;
+        @keyframes spinRing {
+          to { transform: rotate(360deg); }
         }
 
-        .login-text {
+        .fn-register-row {
           text-align: center;
-          color: #817b89;
-          font-size: 12px;
+          margin-top: 20px;
+          font-size: 13.5px;
+          color: #64748b;
         }
 
-        .login-text a {
-          color: #ca448f;
-          font-weight: 800;
+        .fn-register-row a {
+          color: #2563eb;
+          font-weight: 700;
           text-decoration: none;
+          margin-left: 5px;
+          display: inline-flex;
+          align-items: center;
+          gap: 3px;
+          transition: transform 0.2s ease;
         }
 
-        .login-text a:hover {
+        .fn-register-row a:hover {
           text-decoration: underline;
+          transform: translateX(2px);
         }
 
-        .secure-note {
+        .fn-security-note {
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 7px;
-          margin-top: 25px;
-          color: #aaa4b0;
-          font-size: 10px;
+          gap: 6px;
+          margin-top: 14px;
+          font-size: 11.5px;
+          color: #94a3b8;
         }
 
-        /* ANIMATIONS */
+        /* Responsive */
+        @media (max-width: 940px) {
+          .fn-float-badge {
+            display: none;
+          }
 
-        @keyframes registerLayoutEnter {
-          from { opacity: 0; transform: translateY(22px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes registerFormEnter {
-          from { opacity: 0; transform: translateX(20px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-
-        @keyframes registerOrbFloat {
-          from { transform: translate(0,0); }
-          to { transform: translate(-25px,25px); }
-        }
-
-        @keyframes registerCardFloat {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-9px); }
-        }
-
-        /* RESPONSIVE */
-
-        @media (max-width: 1000px) {
-          .register-screen { padding: 20px; }
-          .register-hero { padding: 35px 30px; }
-          .register-form-section { padding: 35px 30px; }
-          .hero-main h1 { font-size: 43px; }
-        }
-
-        @media (max-width: 760px) {
-          .register-screen { padding: 20px 14px; }
-
-          .register-layout {
-            max-width: 500px;
+          .fn-card-shell {
             grid-template-columns: 1fr;
-            min-height: auto;
+            max-width: 520px;
           }
 
-          .register-hero {
-            min-height: 260px;
-            padding: 25px 28px;
+          .fn-left-hero {
+            padding: 32px;
           }
 
-          .hero-tag { margin-top: 15px; }
-          .hero-main { margin: 20px 0; }
-          .hero-main h1 { font-size: 37px; margin: 13px 0; }
-          .hero-main > p { max-width: 100%; font-size: 12px; }
-          .hero-visual, .hero-bottom { display: none; }
+          .fn-tilt-stage {
+            margin: 18px 0 0;
+          }
 
-          .register-form-section { padding: 35px 25px; }
+          .fn-tilt-stage h1 {
+            font-size: 26px;
+          }
+
+          .fn-cards-row,
+          .fn-left-footer {
+            display: none;
+          }
+
+          .fn-right-form {
+            padding: 32px 28px;
+          }
         }
 
-        @media (max-width: 420px) {
-          .register-screen { padding: 10px; }
-          .register-layout { border-radius: 20px; }
-          .register-form-section { padding: 28px 18px; }
-          .form-row { grid-template-columns: 1fr; gap: 0; }
-          .form-top h2 { font-size: 26px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .register-layout,
-          .register-card,
-          .register-orb,
-          .visual-card {
-            animation: none;
+        @media (max-width: 520px) {
+          .fn-wrapper {
+            padding: 14px;
           }
 
-          .register-button,
-          .form-field input {
-            transition: none;
+          .fn-right-form {
+            padding: 24px 18px;
+          }
+
+          .fn-two-col {
+            grid-template-columns: 1fr;
+            gap: 0;
+          }
+
+          .fn-header-block h2 {
+            font-size: 24px;
           }
         }
       `}</style>
 
-      <div className="register-screen">
-        <div className="register-orb orb-one"></div>
-        <div className="register-orb orb-two"></div>
+      <div className="fn-wrapper">
+        {/* Soft Pastel Aurora Blobs */}
+        <div className="fn-bg-shape shape-1"></div>
+        <div className="fn-bg-shape shape-2"></div>
+        <div className="fn-bg-shape shape-3"></div>
 
-        <div className="register-layout">
+        {/* Floating Decorative Badges */}
+        <div className="fn-float-badge badge-top-right">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#2563eb"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          100% Verified Professionals
+        </div>
 
-          {/* LEFT HERO */}
-          <section className="register-hero">
+        <div className="fn-float-badge badge-bottom-left">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#0ea5e9"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          Quick OTP Verification
+        </div>
 
-            <div className="hero-top">
-              <Link to="/" className="fixnear-logo">
-                <span className="logo-symbol">F</span>
-                <span>Fix<span className="logo-light">Near</span></span>
+        <div className="fn-card-shell">
+          {/* LEFT INTERACTIVE SHOWCASE */}
+          <div
+            className="fn-left-hero"
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+          >
+            <div className="fn-orbit orbit-1"></div>
+            <div className="fn-orbit orbit-2"></div>
+
+            <div>
+              <div className="fn-logo-wrap">
+                <div className="fn-logo-box">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                  </svg>
+                </div>
+                Fix<span>Near</span>.
+              </div>
+
+              <div
+                className="fn-tilt-stage"
+                style={{
+                  transform: `rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`,
+                }}
+              >
+                <div className="fn-live-pill">
+                  <span className="fn-pulse-dot"></span>
+                  Repairs Made Easier
+                </div>
+
+                <h1>Your home. Your comfort. Our priority.</h1>
+                <p>
+                  Connect with trusted repair professionals around you. Create
+                  your free account and get your home problems fixed without the
+                  hassle.
+                </p>
+
+                <div className="fn-cards-row">
+                  <div className="fn-glass-tile">
+                    <div className="fn-tile-icon">
+                      <svg
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h4>Home Repair</h4>
+                      <span>Doorstep support</span>
+                    </div>
+                  </div>
+
+                  <div className="fn-glass-tile">
+                    <div className="fn-tile-icon">
+                      <svg
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h4>Trusted Pros</h4>
+                      <span>Right in your area</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="fn-left-footer">
+              © 2026 FixNear. Made for your everyday needs.
+            </div>
+          </div>
+
+          {/* RIGHT LIGHT FORM */}
+          <div className="fn-right-form">
+            {/* TOP BAR WITH LEFT ARROW + HOME ICON */}
+            <div className="fn-nav-header cascade-1">
+              <Link to="/" className="fn-back-home">
+                <svg
+                  className="icon-left-arrow"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M19 12H5" />
+                  <path d="m12 19-7-7 7-7" />
+                </svg>
+                <svg
+                  className="icon-home"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+                Back to Home
               </Link>
-
-              <span className="hero-tag">YOUR REPAIR PARTNER</span>
             </div>
 
-            <div className="hero-main">
-              <div className="hero-small-label">
-                <span className="hero-dot"></span>
-                REPAIRS MADE EASIER
+            <div className="fn-header-block cascade-1">
+              <div className="fn-header-badge">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <line x1="19" x2="19" y1="8" y2="14" />
+                  <line x1="22" x2="16" y1="11" y2="11" />
+                </svg>
+                Get Started
               </div>
-
-              <h1>
-                Your home.
-                <br />
-                Your comfort.
-                <br />
-                <span>Our priority.</span>
-              </h1>
-
-              <p>
-                Connect with trusted repair professionals around you.
-                Get your problems fixed without the hassle.
-              </p>
-
-              <div className="hero-visual">
-                <div className="visual-glow"></div>
-
-                <div className="visual-card visual-card-main">
-                  <div className="visual-icon">⌂</div>
-                  <div>
-                    <p className="visual-title">Home Repair</p>
-                    <p className="visual-subtitle">
-                      Help is closer than you think.
-                    </p>
-                  </div>
-                  <span className="visual-check">✓</span>
-                </div>
-
-                <div className="visual-card visual-card-small">
-                  <span className="visual-mini-icon">✦</span>
-                  <div>
-                    <p className="visual-title">Trusted Professionals</p>
-                    <p className="visual-subtitle">Right around your area</p>
-                  </div>
-                </div>
-
-                <div className="visual-decoration decoration-one"></div>
-                <div className="visual-decoration decoration-two"></div>
-              </div>
+              <h2>Create your account.</h2>
+              <p>Enter your details and join the FixNear community.</p>
             </div>
 
-            <div className="hero-bottom">
-              <span>Made for your everyday needs.</span>
-              <span>© 2026 FixNear</span>
-            </div>
-          </section>
-
-          {/* RIGHT FORM */}
-          <section className="register-form-section">
-            <div className="register-card">
-
-              <div className="form-top">
-                <div>
-                  <span className="form-eyebrow">GET STARTED</span>
-                  <h2>Create your account<span>.</span></h2>
-                  <p>
-                    Enter your details and join the FixNear community.
-                  </p>
-                </div>
-
-                <div className="form-icon">✦</div>
-              </div>
-
-              <form onSubmit={handleSubmit}>
-
-                <div className="form-row">
-                  <div className="form-field">
-                    <label>Full Name</label>
+            <form onSubmit={handleSubmit}>
+              {/* NAME & PHONE ROW */}
+              <div className="fn-two-col cascade-2">
+                <div className="fn-input-block">
+                  <label htmlFor="reg-name">Full Name</label>
+                  <div className="fn-field-container">
+                    <span className="fn-input-svg">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                    </span>
                     <input
+                      id="reg-name"
+                      className="fn-control"
                       type="text"
                       name="name"
                       placeholder="Your full name"
@@ -791,14 +1094,33 @@ export const Register = () => {
                       autoComplete="name"
                       required
                     />
+                    <span className="fn-focus-bar"></span>
                   </div>
+                </div>
 
-                  <div className="form-field">
-                    <label>Phone Number</label>
+                <div className="fn-input-block">
+                  <label htmlFor="reg-phone">Phone Number</label>
+                  <div className="fn-field-container">
+                    <span className="fn-input-svg">
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                      </svg>
+                    </span>
                     <input
+                      id="reg-phone"
+                      className="fn-control"
                       type="tel"
                       name="phone"
-                      placeholder="10-digit mobile number"
+                      placeholder="10-digit number"
                       value={formData.phone}
                       onChange={handleChange}
                       maxLength={10}
@@ -806,12 +1128,33 @@ export const Register = () => {
                       autoComplete="tel"
                       required
                     />
+                    <span className="fn-focus-bar"></span>
                   </div>
                 </div>
+              </div>
 
-                <div className="form-field">
-                  <label>Email Address</label>
+              {/* EMAIL INPUT */}
+              <div className="fn-input-block cascade-3">
+                <label htmlFor="reg-email">Email Address</label>
+                <div className="fn-field-container">
+                  <span className="fn-input-svg">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  </span>
                   <input
+                    id="reg-email"
+                    className="fn-control"
                     type="email"
                     name="email"
                     placeholder="you@example.com"
@@ -820,114 +1163,245 @@ export const Register = () => {
                     autoComplete="email"
                     required
                   />
+                  <span className="fn-focus-bar"></span>
                 </div>
+              </div>
 
-                <div className="form-field">
-                  <label>Password</label>
-
-                  <div className="password-field">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      name="password"
-                      placeholder="Create a strong password"
-                      value={formData.password}
-                      onChange={handleChange}
-                      autoComplete="new-password"
-                      required
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
+              {/* PASSWORD INPUT */}
+              <div className="fn-input-block cascade-4">
+                <label htmlFor="reg-password">Password</label>
+                <div className="fn-field-container">
+                  <span className="fn-input-svg">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
-                      {showPassword ? "Hide" : "Show"}
-                    </button>
-                  </div>
-
-                  <span className="field-hint">
-                    Use at least 8 characters.
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
                   </span>
+                  <input
+                    id="reg-password"
+                    className="fn-control"
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Create a strong password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="fn-eye-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    title={showPassword ? "Hide Password" : "Show Password"}
+                  >
+                    {showPassword ? (
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                        <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                        <line x1="2" x2="22" y1="2" y2="22" />
+                      </svg>
+                    ) : (
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
+                  </button>
+                  <span className="fn-focus-bar"></span>
                 </div>
+                <span className="fn-hint-text">Use at least 8 characters.</span>
+              </div>
 
-                <div className="form-field">
-                  <label>Confirm Password</label>
-
-                  <div className={`password-field ${
-                    formData.confirmPassword
-                      ? passwordsMatch
-                        ? "password-valid"
-                        : "password-invalid"
-                      : ""
-                  }`}>
-                    <input
-                      type={showConfirmPassword ? "text" : "password"}
-                      name="confirmPassword"
-                      placeholder="Enter your password again"
-                      value={formData.confirmPassword}
-                      onChange={handleChange}
-                      autoComplete="new-password"
-                      required
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                      }
+              {/* CONFIRM PASSWORD INPUT */}
+              <div className="fn-input-block cascade-5">
+                <label htmlFor="reg-confirm-password">Confirm Password</label>
+                <div className="fn-field-container">
+                  <span className="fn-input-svg">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                     >
-                      {showConfirmPassword ? "Hide" : "Show"}
-                    </button>
-                  </div>
-
-                  {formData.confirmPassword && (
-                    <span className={`match-message ${
-                      passwordsMatch ? "match-success" : "match-error"
-                    }`}>
-                      {passwordsMatch
-                        ? "✓ Passwords match"
-                        : "✕ Passwords do not match"}
-                    </span>
-                  )}
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  </span>
+                  <input
+                    id="reg-confirm-password"
+                    className={`fn-control ${
+                      formData.confirmPassword
+                        ? passwordsMatch
+                          ? "is-valid"
+                          : "is-invalid"
+                        : ""
+                    }`}
+                    type={showConfirmPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    placeholder="Enter your password again"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    autoComplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="fn-eye-toggle"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    title={
+                      showConfirmPassword ? "Hide Password" : "Show Password"
+                    }
+                  >
+                    {showConfirmPassword ? (
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                        <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                        <line x1="2" x2="22" y1="2" y2="22" />
+                      </svg>
+                    ) : (
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
+                  </button>
+                  <span className="fn-focus-bar"></span>
                 </div>
 
+                {formData.confirmPassword && (
+                  <span
+                    className={`fn-match-pill ${passwordsMatch ? "ok" : "err"}`}
+                  >
+                    {passwordsMatch
+                      ? "✓ Passwords match"
+                      : "✕ Passwords do not match"}
+                  </span>
+                )}
+              </div>
+
+              {/* SUBMIT BUTTON */}
+              <div className="cascade-6">
                 <button
                   type="submit"
+                  className="fn-submit-action"
                   disabled={loading}
-                  className="register-button"
                 >
                   {loading ? (
                     <>
-                      <span className="loading loading-spinner loading-sm"></span>
+                      <span className="fn-spin-ring"></span>
                       Creating your account...
                     </>
                   ) : (
                     <>
                       Create Account
-                      <span className="button-arrow">→</span>
+                      <svg
+                        className="submit-arrow"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                      </svg>
                     </>
                   )}
                 </button>
-              </form>
-
-              <div className="form-divider">
-                <span></span>
-                <p>ALREADY A MEMBER?</p>
-                <span></span>
               </div>
+            </form>
 
-              <p className="login-text">
-                Welcome back!
-                <Link to="/login"> Sign in to your account</Link>
-              </p>
-
-              <div className="secure-note">
-                <span>🔒</span>
-                Your information is securely handled.
-              </div>
-
+            <div className="fn-register-row cascade-6">
+              Already a member?
+              <Link to="/login">
+                Sign in to your account
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </Link>
             </div>
-          </section>
 
+            <div className="fn-security-note cascade-6">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              Your information is securely handled.
+            </div>
+          </div>
         </div>
       </div>
     </>
