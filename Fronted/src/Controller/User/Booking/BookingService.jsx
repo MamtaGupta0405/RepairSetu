@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
 import { createBookingThunk } from "../../../Store/Booking/UserBooking/UserBookingApi";
-
 import { GetNearbyMechanicDetailsThunk } from "../../../Store/Mechanic/MechanicApi";
 
 import toast from "react-hot-toast";
@@ -21,11 +20,25 @@ import {
   ChevronRight,
   User,
   ClipboardList,
+  ShieldCheck,
+  Sparkles,
+  Navigation,
 } from "lucide-react";
 
 // ======================================
-// INITIAL FORM
+// CONSTANTS & INITIAL FORM
 // ======================================
+
+const SERVICE_OPTIONS = [
+  { value: "Refrigerator", label: "Refrigerator" },
+  { value: "Washing Machine", label: "Washing Machine" },
+  { value: "AC", label: "Air Conditioner" },
+  { value: "TV", label: "Television" },
+  { value: "Microwave", label: "Microwave" },
+  { value: "Water Purifier", label: "Water Purifier" },
+  { value: "Electrician", label: "Electrician" },
+  { value: "Other Electronics", label: "Other Electronics" },
+];
 
 const initialForm = {
   service: "",
@@ -40,17 +53,13 @@ const initialForm = {
 };
 
 // ======================================
-// REQUIRED FIELD
+// REQUIRED FIELD & LABEL
 // ======================================
 
 const Required = () => <span className="ml-1 text-red-500">*</span>;
 
-// ======================================
-// FIELD LABEL
-// ======================================
-
 const FieldLabel = ({ children, required = false }) => (
-  <label className="mb-2 block text-sm font-semibold text-slate-700">
+  <label className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-slate-700">
     {children}
     {required && <Required />}
   </label>
@@ -85,7 +94,6 @@ const formatMechanicCharges = (charges) => {
         }
 
         const service = item.service || item.name || "Service";
-
         const price = item.price ?? item.amount ?? item.charges;
 
         return price != null
@@ -150,8 +158,6 @@ export const BookingService = () => {
 
   const { mechanic_id } = useParams();
 
-  // REDUX DATA
-
   const { mechanicDetails, detailsLoading } = useSelector(
     (state) => state.mechanicReducer,
   );
@@ -160,12 +166,8 @@ export const BookingService = () => {
 
   const { actionLoading } = useSelector((state) => state.UserBookingReducer);
 
-  // LOCAL STATE
-
   const [formData, setFormData] = useState(initialForm);
-
   const [coordinates, setCoordinates] = useState(null);
-
   const [locationLoading, setLocationLoading] = useState(false);
 
   // ======================================
@@ -232,8 +234,6 @@ export const BookingService = () => {
       [name]: value,
     }));
 
-    // Address change hone par old coordinates invalid ho sakte hain.
-
     if (
       ["addressLine", "landmark", "city", "state", "pincode"].includes(name)
     ) {
@@ -274,7 +274,6 @@ export const BookingService = () => {
     }
 
     const latitude = Number(results[0].lat);
-
     const longitude = Number(results[0].lon);
 
     const location = {
@@ -305,15 +304,9 @@ export const BookingService = () => {
       .filter(Boolean)
       .join(", ");
 
-    // First try full address.
-    // Second try pincode area.
-    // Third try city and state.
-
     const searchQueries = [
       fullAddress,
-
       `${formData.pincode}, ${formData.city}, ${formData.state}, India`,
-
       `${formData.city}, ${formData.state}, India`,
     ];
 
@@ -328,15 +321,9 @@ export const BookingService = () => {
         }
       } catch (error) {
         console.error(`Geocoding attempt ${i + 1} failed:`, error);
-
         serviceError = error;
-
-        // If service itself is unavailable, do not keep retrying.
-
         break;
       }
-
-      // Public Nominatim service rate limiting.
 
       if (i < searchQueries.length - 1) {
         await new Promise((resolve) => setTimeout(resolve, 1100));
@@ -374,7 +361,6 @@ export const BookingService = () => {
       async (position) => {
         try {
           const latitude = position.coords.latitude;
-
           const longitude = position.coords.longitude;
 
           const location = {
@@ -387,8 +373,6 @@ export const BookingService = () => {
           }
 
           setCoordinates(location);
-
-          // Reverse geocoding
 
           const params = new URLSearchParams({
             format: "jsonv2",
@@ -411,38 +395,28 @@ export const BookingService = () => {
           }
 
           const result = await response.json();
-
           const address = result.address || {};
 
           setFormData((prev) => ({
             ...prev,
-
             addressLine:
               [address.house_number, address.road, address.building]
                 .filter(Boolean)
                 .join(", ") || prev.addressLine,
-
             landmark: address.neighbourhood || address.suburb || prev.landmark,
-
             city:
               address.city ||
               address.town ||
               address.village ||
               address.suburb ||
               prev.city,
-
             state: address.state || prev.state,
-
             pincode: address.postcode || prev.pincode,
           }));
 
           toast.success("Location and address filled successfully!");
         } catch (error) {
           console.error("Location address error:", error);
-
-          // GPS coordinates are already captured.
-          // User can manually complete address fields.
-
           toast.error(
             "Location captured, but address lookup failed. Please complete your address manually.",
           );
@@ -482,14 +456,10 @@ export const BookingService = () => {
       return;
     }
 
-    // MECHANIC ID VALIDATION
-
     if (!mechanic_id) {
       toast.error("Mechanic ID is missing");
       return;
     }
-
-    // ADDRESS VALIDATION
 
     if (!formData.addressLine.trim()) {
       toast.error("Please enter your full address");
@@ -516,14 +486,10 @@ export const BookingService = () => {
       return;
     }
 
-    // SERVICE VALIDATION
-
     if (!formData.service) {
       toast.error("Please select a service");
       return;
     }
-
-    // DESCRIPTION VALIDATION
 
     if (formData.description.trim().length < 10) {
       toast.error("Description must be at least 10 characters");
@@ -535,8 +501,6 @@ export const BookingService = () => {
       return;
     }
 
-    // OFFER VALIDATION
-
     const offer = Number(formData.userOffer);
 
     if (!formData.userOffer || !Number.isFinite(offer) || offer < 1) {
@@ -547,10 +511,6 @@ export const BookingService = () => {
     try {
       let serviceLocation = coordinates;
 
-      // ======================================
-      // MANUAL ADDRESS GEOCODING
-      // ======================================
-
       if (!serviceLocation) {
         setLocationLoading(true);
 
@@ -559,7 +519,6 @@ export const BookingService = () => {
         });
 
         serviceLocation = await getCoordinatesFromAddress();
-
         setCoordinates(serviceLocation);
 
         toast.success("Address location found!", {
@@ -567,42 +526,24 @@ export const BookingService = () => {
         });
       }
 
-      // ======================================
-      // FINAL LOCATION VALIDATION
-      // ======================================
-
       if (!isValidLocation(serviceLocation)) {
         throw new Error("Invalid location coordinates. Please try again.");
       }
 
       const [longitude, latitude] = serviceLocation.coordinates;
 
-      // ======================================
-      // BOOKING PAYLOAD
-      // ======================================
-
       const bookingData = {
         mechanicId: mechanic_id,
-
         service: formData.service.trim(),
-
         description: formData.description.trim(),
-
         userOffer: offer,
-
         userAddress: {
           addressType: formData.addressType,
-
           addressLine: formData.addressLine.trim(),
-
           landmark: formData.landmark.trim(),
-
           city: formData.city.trim(),
-
           state: formData.state.trim(),
-
           pincode: formData.pincode.trim(),
-
           location: {
             type: "Point",
             coordinates: [longitude, latitude],
@@ -610,23 +551,12 @@ export const BookingService = () => {
         },
       };
 
-      console.log("Booking Payload:", bookingData);
-
-      // ======================================
-      // DISPATCH BOOKING THUNK
-      // ======================================
-
       const response = await dispatch(createBookingThunk(bookingData)).unwrap();
 
       toast.success(response?.message || "Booking created successfully!");
 
-      // RESET FORM
-
       setFormData(initialForm);
-
       setCoordinates(null);
-
-      // NAVIGATE
 
       navigate("/my-bookings");
     } catch (error) {
@@ -647,7 +577,6 @@ export const BookingService = () => {
       toast.error(errorMessage);
     } finally {
       setLocationLoading(false);
-
       toast.dismiss("address-location");
     }
   };
@@ -657,520 +586,670 @@ export const BookingService = () => {
   // ======================================
 
   const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
+    "w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm font-medium text-slate-800 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/15";
 
   const selectClass =
-    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
+    "w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition-all duration-200 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/15";
 
   // ======================================
   // UI
   // ======================================
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-10">
-      {/* HEADER */}
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-blue-600"
-          >
-            <ArrowLeft size={17} />
-            Back
-          </button>
+        @keyframes bsHeroIn {
+          0% {
+            opacity: 0;
+            transform: translateY(24px) scale(0.97);
+          }
+          75% {
+            opacity: 1;
+            transform: translateY(-3px) scale(1.003);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
 
-          <span className="text-sm font-extrabold tracking-wide text-blue-600">
-            FIXNEAR
-          </span>
+        @keyframes bsFadeSlide {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes bsOrbitSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        @keyframes bsBtnShine {
+          0% { transform: translateX(-140%) skewX(-18deg); }
+          55%, 100% { transform: translateX(260%) skewX(-18deg); }
+        }
+
+        .bs-hero-anim {
+          animation: bsHeroIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .bs-card-1 { opacity: 0; animation: bsFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards; }
+        .bs-card-2 { opacity: 0; animation: bsFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards; }
+        .bs-side-1 { opacity: 0; animation: bsFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards; }
+        .bs-side-2 { opacity: 0; animation: bsFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards; }
+
+        .bs-orbit-cw {
+          animation: bsOrbitSpin 24s linear infinite;
+        }
+
+        .bs-orbit-ccw {
+          animation: bsOrbitSpin 16s linear infinite reverse;
+        }
+
+        .bs-btn-shine::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 45%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.42),
+            transparent
+          );
+          animation: bsBtnShine 3.2s infinite;
+        }
+      `}</style>
+
+      <div
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#eef6ff] via-white to-[#f0f7ff] pb-12"
+      >
+        {/* Ambient Glow Orbs */}
+        <div className="pointer-events-none fixed -left-24 -top-24 h-96 w-96 animate-pulse rounded-full bg-blue-400/15 blur-3xl" />
+        <div className="pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 animate-pulse rounded-full bg-sky-400/15 blur-3xl" />
+
+        {/* TOP BAR */}
+        <div className="sticky top-0 z-30 border-b border-blue-100/80 bg-white/85 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="group inline-flex items-center gap-2 rounded-xl border border-blue-100 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 shadow-2xs transition-all duration-250 hover:-translate-x-1 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600"
+            >
+              <ArrowLeft
+                size={16}
+                className="transition-transform duration-250 group-hover:-translate-x-1"
+              />
+              Back
+            </button>
+
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-xs">
+                <Wrench size={15} />
+              </span>
+              <span className="text-sm font-extrabold tracking-wider text-slate-900">
+                FIX<span className="text-blue-600">NEAR</span>
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* MAIN */}
+        {/* MAIN CONTAINER */}
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+          {/* HERO BANNER */}
+          <div className="bs-hero-anim relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 px-6 py-6 text-white shadow-[0_20px_48px_rgba(37,99,235,0.22)] sm:px-8">
+            <div className="bs-orbit-cw pointer-events-none absolute -bottom-24 -right-14 h-60 w-60 rounded-full border-2 border-dashed border-white/25" />
+            <div className="bs-orbit-ccw pointer-events-none absolute -bottom-14 -right-4 h-40 w-40 rounded-full border border-white/25" />
 
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        {/* PAGE TITLE */}
-
-        <div className="mb-6">
-          <p className="text-xs font-bold tracking-widest text-blue-600">
-            FIXNEAR / BOOKING
-          </p>
-
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">
-            Book Repair Service
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Enter your repair details and service location.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3">
-            {/* LEFT FORM */}
-
-            <div className="space-y-5 lg:col-span-2">
-              {/* SERVICE DETAILS */}
-
-              <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                    <ClipboardList size={19} />
-                  </div>
-
-                  <div>
-                    <h2 className="text-sm font-bold text-slate-800">
-                      Service Details
-                    </h2>
-
-                    <p className="text-xs text-slate-400">
-                      Tell us about your repair
-                    </p>
-                  </div>
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-blue-50 backdrop-blur-xs">
+                  <Sparkles size={12} />
+                  Doorstep Repair Request
                 </div>
 
-                <div className="space-y-4 p-5">
-                  <div>
-                    <FieldLabel required>Select Service</FieldLabel>
+                <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                  Book Repair Service
+                </h1>
 
-                    <select
-                      name="service"
-                      value={formData.service}
-                      onChange={handleChange}
-                      required
-                      className={selectClass}
-                    >
-                      <option value="">Choose service</option>
+                <p className="mt-1 text-xs font-medium text-blue-100 sm:text-sm">
+                  Share your appliance issue, name your initial offer, and
+                  confirm your address.
+                </p>
+              </div>
 
-                      <option value="Refrigerator">Refrigerator</option>
+              <div className="hidden items-center gap-2 rounded-2xl border border-white/25 bg-white/15 px-4 py-2.5 text-xs font-extrabold text-white backdrop-blur-xs sm:inline-flex">
+                <ShieldCheck size={16} />
+                Zero Upfront Payment
+              </div>
+            </div>
+          </div>
 
-                      <option value="Washing Machine">Washing Machine</option>
+          <form onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+              {/* LEFT FORM */}
+              <div className="space-y-6 lg:col-span-2">
+                {/* SECTION 1: SERVICE DETAILS */}
+                <section className="bs-card-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_12px_32px_rgba(37,99,235,0.05)] transition-all duration-300 hover:border-blue-200">
+                  <div className="flex items-center gap-3.5 border-b border-slate-100 bg-gradient-to-r from-blue-50/70 via-sky-50/30 to-white px-6 py-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-xs">
+                      <ClipboardList size={19} />
+                    </div>
 
-                      <option value="AC">Air Conditioner</option>
-
-                      <option value="TV">Television</option>
-
-                      <option value="Microwave">Microwave</option>
-
-                      <option value="Water Purifier">Water Purifier</option>
-
-                      <option value="Electrician">Electrician</option>
-
-                      <option value="Other Electronics">
-                        Other Electronics
-                      </option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <FieldLabel required>Describe Your Problem</FieldLabel>
-
-                    <textarea
-                      name="description"
-                      value={formData.description}
-                      onChange={handleChange}
-                      required
-                      minLength={10}
-                      maxLength={1000}
-                      rows={4}
-                      placeholder="Describe your repair problem..."
-                      className={`${inputClass} resize-none`}
-                    />
-
-                    <div className="mt-1 flex justify-between text-xs text-slate-400">
-                      <span>Minimum 10 characters</span>
-
-                      <span>{formData.description.length}/1000</span>
+                    <div>
+                      <h2 className="text-base font-extrabold text-slate-900">
+                        Service Details
+                      </h2>
+                      <p className="text-xs font-medium text-slate-500">
+                        Select appliance type and describe the issue
+                      </p>
                     </div>
                   </div>
 
-                  <div>
-                    <FieldLabel required>Your Initial Offer</FieldLabel>
+                  <div className="space-y-5 p-6">
+                    <div>
+                      <FieldLabel required>Select Service</FieldLabel>
 
-                    <div className="relative">
-                      <IndianRupee
-                        size={17}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                      />
-
-                      <input
-                        type="number"
-                        name="userOffer"
-                        value={formData.userOffer}
+                      <select
+                        name="service"
+                        value={formData.service}
                         onChange={handleChange}
-                        min="1"
-                        step="1"
                         required
-                        placeholder="Enter amount"
-                        className={`${inputClass} pl-10`}
-                      />
+                        className={selectClass}
+                      >
+                        <option value="">Choose service category</option>
+                        {SERVICE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+
+                      {/* QUICK SERVICE PILLS */}
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {SERVICE_OPTIONS.slice(0, 5).map((opt) => {
+                          const active = formData.service === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  service: opt.value,
+                                }))
+                              }
+                              className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-all duration-200 ${
+                                active
+                                  ? "border-blue-600 bg-blue-600 text-white shadow-xs"
+                                  : "border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
-                    <p className="mt-1.5 text-xs text-slate-400">
-                      Mechanic can review your offer and send a quotation.
-                    </p>
+                    <div>
+                      <div className="mb-2 flex items-center justify-between">
+                        <label className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                          Describe Your Problem
+                          <Required />
+                        </label>
+
+                        <span
+                          className={`text-[11px] font-bold ${
+                            formData.description.length > 900
+                              ? "text-amber-600"
+                              : "text-slate-400"
+                          }`}
+                        >
+                          {formData.description.length}/1000
+                        </span>
+                      </div>
+
+                      <textarea
+                        name="description"
+                        value={formData.description}
+                        onChange={handleChange}
+                        required
+                        minLength={10}
+                        maxLength={1000}
+                        rows={4}
+                        placeholder="Explain what went wrong (e.g., AC not cooling, unusual noise, water leakage)..."
+                        className={`${inputClass} resize-none`}
+                      />
+
+                      <p className="mt-1.5 text-[11px] font-medium text-slate-400">
+                        Minimum 10 characters required for clear diagnosis
+                      </p>
+                    </div>
+
+                    <div>
+                      <FieldLabel required>Your Initial Offer</FieldLabel>
+
+                      <div className="relative">
+                        <div className="pointer-events-none absolute left-3.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                          <IndianRupee size={15} />
+                        </div>
+
+                        <input
+                          type="number"
+                          name="userOffer"
+                          value={formData.userOffer}
+                          onChange={handleChange}
+                          min="1"
+                          step="1"
+                          required
+                          placeholder="Enter your offered amount (e.g., 500)"
+                          className={`${inputClass} pl-13 font-bold`}
+                        />
+                      </div>
+
+                      <p className="mt-1.5 text-xs font-medium text-slate-400">
+                        The mechanic will review your offer and confirm or send
+                        a final quote.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </section>
+                </section>
 
-              {/* LOCATION */}
+                {/* SECTION 2: SERVICE LOCATION */}
+                <section className="bs-card-2 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_12px_32px_rgba(37,99,235,0.05)] transition-all duration-300 hover:border-blue-200">
+                  <div className="flex items-center gap-3.5 border-b border-slate-100 bg-gradient-to-r from-sky-50/70 via-blue-50/30 to-white px-6 py-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-xs">
+                      <MapPin size={19} />
+                    </div>
 
-              <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
-                    <MapPin size={19} />
+                    <div>
+                      <h2 className="text-base font-extrabold text-slate-900">
+                        Service Location
+                      </h2>
+                      <p className="text-xs font-medium text-slate-500">
+                        Where should the mechanic visit for repair?
+                      </p>
+                    </div>
                   </div>
 
-                  <div>
-                    <h2 className="text-sm font-bold text-slate-800">
-                      Service Location
-                    </h2>
+                  <div className="space-y-5 p-6">
+                    {/* GPS AUTO-DETECT CARD */}
+                    <div className="flex flex-col gap-3.5 rounded-2xl border border-blue-200/80 bg-gradient-to-r from-blue-50/90 via-sky-50/60 to-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-xs">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-2xl bg-blue-400 opacity-20" />
+                          <LocateFixed size={20} className="relative" />
+                        </div>
 
-                    <p className="text-xs text-slate-400">
-                      Where should the mechanic visit?
-                    </p>
-                  </div>
-                </div>
+                        <div>
+                          <p className="text-sm font-extrabold text-slate-900">
+                            Auto-Detect Current Location
+                            <Required />
+                          </p>
 
-                <div className="space-y-5 p-5">
-                  {/* GPS */}
+                          <p className="text-xs font-medium text-slate-500">
+                            Fill address fields automatically via GPS
+                          </p>
+                        </div>
+                      </div>
 
-                  <div className="flex flex-col gap-3 rounded-xl border border-blue-100 bg-blue-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blue-600">
-                        <LocateFixed size={20} />
+                      <button
+                        type="button"
+                        onClick={getCurrentLocation}
+                        disabled={locationLoading || actionLoading}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(37,99,235,0.25)] transition-all duration-250 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(37,99,235,0.35)] disabled:opacity-60"
+                      >
+                        {locationLoading ? (
+                          <Loader2 size={15} className="animate-spin" />
+                        ) : (
+                          <LocateFixed size={15} />
+                        )}
+
+                        {locationLoading ? "Detecting..." : "Detect Location"}
+                      </button>
+
+                      {coordinates && (
+                        <div className="flex w-full items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs font-bold text-emerald-700 sm:basis-full">
+                          <CheckCircle2
+                            size={15}
+                            className="shrink-0 text-emerald-600"
+                          />
+                          <span>GPS coordinates captured and locked!</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="relative flex items-center py-1">
+                      <div className="flex-grow border-t border-slate-200" />
+                      <span className="mx-3 shrink text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                        Or enter address manually
+                      </span>
+                      <div className="flex-grow border-t border-slate-200" />
+                    </div>
+
+                    {/* ADDRESS TYPE */}
+                    <div>
+                      <FieldLabel required>Address Type</FieldLabel>
+
+                      <div className="grid grid-cols-3 gap-3">
+                        {[
+                          { value: "Home", icon: Home },
+                          { value: "Office", icon: Building2 },
+                          { value: "Other", icon: MapPin },
+                        ].map(({ value, icon: Icon }) => {
+                          const isSelected = formData.addressType === value;
+                          return (
+                            <button
+                              key={value}
+                              type="button"
+                              onClick={() =>
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  addressType: value,
+                                }))
+                              }
+                              className={`group flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-sm font-extrabold transition-all duration-200 ${
+                                isSelected
+                                  ? "border-blue-600 bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-[0_8px_18px_rgba(37,99,235,0.24)]"
+                                  : "border-slate-200 bg-slate-50/60 text-slate-600 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700"
+                              }`}
+                            >
+                              <Icon
+                                size={17}
+                                className="transition-transform duration-200 group-hover:scale-110"
+                              />
+                              {value}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* ADDRESS INPUTS */}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="sm:col-span-2">
+                        <FieldLabel required>
+                          Flat / Building / Street
+                        </FieldLabel>
+
+                        <input
+                          type="text"
+                          name="addressLine"
+                          value={formData.addressLine}
+                          onChange={handleChange}
+                          required
+                          placeholder="House/Flat No., Building Name, Street"
+                          className={inputClass}
+                        />
                       </div>
 
                       <div>
-                        <p className="text-sm font-semibold text-slate-800">
-                          Current Location
-                          <Required />
-                        </p>
+                        <FieldLabel>Landmark</FieldLabel>
 
-                        <p className="text-xs text-slate-500">
-                          Automatically detect your address
-                        </p>
+                        <input
+                          type="text"
+                          name="landmark"
+                          value={formData.landmark}
+                          onChange={handleChange}
+                          placeholder="Near temple, station, etc."
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div>
+                        <FieldLabel required>City</FieldLabel>
+
+                        <input
+                          type="text"
+                          name="city"
+                          value={formData.city}
+                          onChange={handleChange}
+                          required
+                          placeholder="Enter city"
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div>
+                        <FieldLabel required>State</FieldLabel>
+
+                        <input
+                          type="text"
+                          name="state"
+                          value={formData.state}
+                          onChange={handleChange}
+                          required
+                          placeholder="Enter state"
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div>
+                        <FieldLabel required>Pincode</FieldLabel>
+
+                        <input
+                          type="text"
+                          name="pincode"
+                          value={formData.pincode}
+                          onChange={handleChange}
+                          required
+                          maxLength={6}
+                          pattern="[0-9]{6}"
+                          placeholder="6-digit pincode"
+                          className={inputClass}
+                        />
                       </div>
                     </div>
+                  </div>
+                </section>
+              </div>
 
-                    <button
-                      type="button"
-                      onClick={getCurrentLocation}
-                      disabled={locationLoading || actionLoading}
-                      className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
-                    >
-                      {locationLoading ? (
-                        <Loader2 size={15} className="animate-spin" />
-                      ) : (
-                        <LocateFixed size={15} />
-                      )}
+              {/* RIGHT STICKY SIDEBAR */}
+              <aside className="space-y-5 lg:sticky lg:top-20">
+                {/* SELECTED MECHANIC CARD */}
+                <section className="bs-side-1 overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-[0_14px_34px_rgba(37,99,235,0.07)]">
+                  <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400" />
 
-                      {locationLoading ? "Fetching..." : "Detect Location"}
-                    </button>
-
-                    {coordinates && (
-                      <p className="w-full text-xs font-medium text-green-700 sm:basis-full">
-                        <CheckCircle2 size={14} className="mr-1 inline" />
-                        Location coordinates captured successfully
+                  <div className="p-5">
+                    <div className="mb-3.5 flex items-center justify-between">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">
+                        Selected Specialist
                       </p>
-                    )}
-                  </div>
-
-                  <p className="text-center text-xs font-medium text-slate-400">
-                    OR ENTER YOUR ADDRESS MANUALLY
-                  </p>
-
-                  {/* ADDRESS TYPE */}
-
-                  <div>
-                    <FieldLabel required>Address Type</FieldLabel>
-
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { value: "Home", icon: Home },
-                        { value: "Office", icon: Building2 },
-                        { value: "Other", icon: MapPin },
-                      ].map(({ value, icon: Icon }) => (
-                        <button
-                          key={value}
-                          type="button"
-                          onClick={() =>
-                            setFormData((prev) => ({
-                              ...prev,
-                              addressType: value,
-                            }))
-                          }
-                          className={`flex items-center justify-center gap-2 rounded-xl border px-2 py-3 text-sm font-semibold transition ${
-                            formData.addressType === value
-                              ? "border-blue-500 bg-blue-50 text-blue-700"
-                              : "border-slate-200 text-slate-500 hover:border-blue-300"
-                          }`}
-                        >
-                          <Icon size={17} />
-                          {value}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* ADDRESS INPUTS */}
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="sm:col-span-2">
-                      <FieldLabel required>Flat / Building / Street</FieldLabel>
-
-                      <input
-                        type="text"
-                        name="addressLine"
-                        value={formData.addressLine}
-                        onChange={handleChange}
-                        required
-                        placeholder="Enter your full address"
-                        className={inputClass}
-                      />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-extrabold text-blue-700">
+                        <ShieldCheck size={12} />
+                        Verified
+                      </span>
                     </div>
 
-                    <div>
-                      <FieldLabel>Landmark</FieldLabel>
-
-                      <input
-                        type="text"
-                        name="landmark"
-                        value={formData.landmark}
-                        onChange={handleChange}
-                        placeholder="Nearby landmark"
-                        className={inputClass}
-                      />
-                    </div>
-
-                    <div>
-                      <FieldLabel required>City</FieldLabel>
-
-                      <input
-                        type="text"
-                        name="city"
-                        value={formData.city}
-                        onChange={handleChange}
-                        required
-                        placeholder="Enter city"
-                        className={inputClass}
-                      />
-                    </div>
-
-                    <div>
-                      <FieldLabel required>State</FieldLabel>
-
-                      <input
-                        type="text"
-                        name="state"
-                        value={formData.state}
-                        onChange={handleChange}
-                        required
-                        placeholder="Enter state"
-                        className={inputClass}
-                      />
-                    </div>
-
-                    <div>
-                      <FieldLabel required>Pincode</FieldLabel>
-
-                      <input
-                        type="text"
-                        name="pincode"
-                        value={formData.pincode}
-                        onChange={handleChange}
-                        required
-                        maxLength={6}
-                        pattern="[0-9]{6}"
-                        placeholder="6-digit pincode"
-                        className={inputClass}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            {/* RIGHT SIDEBAR */}
-
-            <aside className="space-y-4 lg:sticky lg:top-5">
-              {/* MECHANIC CARD */}
-
-              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Selected Mechanic
-                </p>
-
-                {detailsLoading ? (
-                  <div className="flex items-center gap-2 py-3 text-sm text-slate-400">
-                    <Loader2 size={17} className="animate-spin" />
-                    Loading mechanic details...
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-center gap-3">
-                      {mechanicPhoto ? (
-                        <img
-                          src={mechanicPhoto}
-                          alt={mechanicName}
-                          className="h-12 w-12 shrink-0 rounded-xl border border-slate-100 object-cover"
+                    {detailsLoading ? (
+                      <div className="flex items-center gap-2.5 py-4 text-sm font-semibold text-slate-400">
+                        <Loader2
+                          size={18}
+                          className="animate-spin text-blue-600"
                         />
-                      ) : (
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                          <User size={23} />
+                        Loading mechanic details...
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-3.5">
+                          {mechanicPhoto ? (
+                            <img
+                              src={mechanicPhoto}
+                              alt={mechanicName}
+                              className="h-14 w-14 shrink-0 rounded-2xl border-2 border-blue-50 object-cover shadow-xs"
+                            />
+                          ) : (
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-sky-100 text-blue-600">
+                              <User size={25} />
+                            </div>
+                          )}
+
+                          <div className="min-w-0">
+                            <h3 className="truncate text-base font-extrabold text-slate-900">
+                              {mechanicName}
+                            </h3>
+
+                            <p className="mt-0.5 truncate text-xs font-bold text-blue-600">
+                              {mechanicShop}
+                            </p>
+                          </div>
                         </div>
-                      )}
 
-                      <div className="min-w-0">
-                        <h3 className="truncate text-sm font-bold text-slate-800">
-                          {mechanicName}
-                        </h3>
+                        <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                            Base Service Charges
+                          </p>
 
-                        <p className="mt-1 truncate text-xs text-slate-500">
-                          {mechanicShop}
-                        </p>
-                      </div>
-                    </div>
+                          <p className="mt-1 break-words text-sm font-extrabold text-slate-800">
+                            {mechanicCharges}
+                          </p>
+                        </div>
 
-                    <div className="mt-4 border-t border-slate-100 pt-3">
-                      <p className="text-xs text-slate-400">Service Charges</p>
+                        {mechanicAddressText && (
+                          <div className="mt-3 flex items-start gap-2 pt-1">
+                            <MapPin
+                              size={15}
+                              className="mt-0.5 shrink-0 text-blue-600"
+                            />
 
-                      <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-                        {mechanicCharges}
-                      </p>
-                    </div>
-
-                    {mechanicAddressText && (
-                      <div className="mt-3 flex items-start gap-2 border-t border-slate-100 pt-3">
-                        <MapPin
-                          size={15}
-                          className="mt-0.5 shrink-0 text-blue-500"
-                        />
-
-                        <p className="text-xs leading-5 text-slate-500">
-                          {mechanicAddressText}
-                        </p>
-                      </div>
+                            <p className="text-xs font-medium leading-5 text-slate-500">
+                              {mechanicAddressText}
+                            </p>
+                          </div>
+                        )}
+                      </>
                     )}
-                  </>
-                )}
-              </section>
-
-              {/* BOOKING SUMMARY */}
-
-              <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-100 px-4 py-4">
-                  <h2 className="text-sm font-bold text-slate-800">
-                    Booking Summary
-                  </h2>
-
-                  <p className="mt-1 text-xs text-slate-400">
-                    Review your service request
-                  </p>
-                </div>
-
-                <div className="space-y-4 p-4">
-                  {/* SERVICE */}
-
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-lg bg-blue-50 p-2.5 text-blue-600">
-                      <Wrench size={17} />
-                    </div>
-
-                    <div className="min-w-0">
-                      <p className="text-xs text-slate-400">Selected Service</p>
-
-                      <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-                        {formData.service || "Not selected"}
-                      </p>
-                    </div>
                   </div>
+                </section>
 
-                  {/* OFFER */}
-
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-lg bg-green-50 p-2.5 text-green-600">
-                      <IndianRupee size={17} />
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-slate-400">
-                        Your Initial Offer
-                      </p>
-
-                      <p className="mt-1 text-sm font-semibold text-slate-800">
-                        {formData.userOffer
-                          ? `₹${Number(formData.userOffer).toLocaleString("en-IN")}`
-                          : "Not entered"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* LOCATION */}
-
-                  <div className="flex items-start gap-3">
-                    <div className="rounded-lg bg-purple-50 p-2.5 text-purple-600">
-                      <MapPin size={17} />
-                    </div>
-
-                    <div className="min-w-0">
-                      <p className="text-xs text-slate-400">Service Location</p>
-
-                      <p className="mt-1 break-words text-sm font-semibold text-slate-800">
-                        {formData.city || "Not selected"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* CONFIRM BOOKING */}
-
-                  <div className="border-t border-slate-100 pt-4">
-                    <div className="mb-4 flex items-center justify-between">
-                      <span className="text-sm font-medium text-slate-500">
-                        Initial Offer
-                      </span>
-
-                      <span className="text-xl font-extrabold text-slate-900">
-                        ₹
-                        {formData.userOffer
-                          ? Number(formData.userOffer).toLocaleString("en-IN")
-                          : "0"}
-                      </span>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={actionLoading || locationLoading}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {actionLoading || locationLoading ? (
-                        <>
-                          <Loader2 size={17} className="animate-spin" />
-
-                          {locationLoading
-                            ? "Finding Location..."
-                            : "Creating Booking..."}
-                        </>
-                      ) : (
-                        <>
-                          Confirm Booking
-                          <ChevronRight size={18} />
-                        </>
-                      )}
-                    </button>
-
-                    <p className="mt-3 text-center text-xs leading-5 text-slate-400">
-                      No payment is collected through this booking request.
+                {/* BOOKING SUMMARY CARD */}
+                <section className="bs-side-2 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_14px_34px_rgba(37,99,235,0.06)]">
+                  <div className="border-b border-slate-100 bg-gradient-to-r from-blue-50/70 to-white px-5 py-4">
+                    <h2 className="text-base font-extrabold text-slate-900">
+                      Booking Summary
+                    </h2>
+                    <p className="mt-0.5 text-xs font-medium text-slate-500">
+                      Live preview of your request
                     </p>
                   </div>
-                </div>
-              </section>
-            </aside>
-          </div>
-        </form>
+
+                  <div className="space-y-3.5 p-5">
+                    {/* SERVICE */}
+                    <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-2xs">
+                        <Wrench size={16} />
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold text-slate-400">
+                          Selected Service
+                        </p>
+
+                        <p className="mt-0.5 break-words text-sm font-extrabold text-slate-800">
+                          {formData.service || "Not selected"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* OFFER */}
+                    <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-2xs">
+                        <IndianRupee size={16} />
+                      </div>
+
+                      <div>
+                        <p className="text-[11px] font-semibold text-slate-400">
+                          Your Initial Offer
+                        </p>
+
+                        <p className="mt-0.5 text-sm font-extrabold text-slate-800">
+                          {formData.userOffer
+                            ? `₹${Number(formData.userOffer).toLocaleString("en-IN")}`
+                            : "Not entered"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* LOCATION */}
+                    <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-sky-600 shadow-2xs">
+                        <Navigation size={16} />
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold text-slate-400">
+                          Service Area
+                        </p>
+
+                        <p className="mt-0.5 break-words text-sm font-extrabold text-slate-800">
+                          {formData.city
+                            ? `${formData.city}${formData.pincode ? ` - ${formData.pincode}` : ""}`
+                            : "Not entered"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* TOTAL & SUBMIT */}
+                    <div className="border-t border-slate-100 pt-4">
+                      <div className="mb-4 flex items-center justify-between rounded-2xl bg-blue-50/70 px-4 py-3">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-blue-800">
+                          Initial Offer
+                        </span>
+
+                        <span className="text-2xl font-extrabold text-blue-700">
+                          ₹
+                          {formData.userOffer
+                            ? Number(formData.userOffer).toLocaleString("en-IN")
+                            : "0"}
+                        </span>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={actionLoading || locationLoading}
+                        className="bs-btn-shine group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_26px_rgba(37,99,235,0.32)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(37,99,235,0.42)] active:scale-98 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                      >
+                        {actionLoading || locationLoading ? (
+                          <>
+                            <Loader2 size={18} className="animate-spin" />
+                            {locationLoading
+                              ? "Finding Location..."
+                              : "Creating Booking..."}
+                          </>
+                        ) : (
+                          <>
+                            <span>Confirm Booking</span>
+                            <ChevronRight
+                              size={18}
+                              className="transition-transform duration-300 group-hover:translate-x-1"
+                            />
+                          </>
+                        )}
+                      </button>
+
+                      <p className="mt-3 text-center text-[11px] font-medium leading-5 text-slate-400">
+                        No online payment is charged until service completion.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
