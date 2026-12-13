@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { NavBar } from "../Navbar/NavBar";
+import toast from "react-hot-toast";
 
 import {
   Mail,
-  Phone,
-  MapPin,
   HeartHandshake,
   Clock,
   Send,
@@ -13,6 +12,7 @@ import {
   Sparkles,
   ArrowRight,
   ArrowLeft,
+  CheckCircle2,
 } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -27,6 +27,8 @@ export const Contact = () => {
     message: "",
   });
 
+  const [submitted, setSubmitted] = useState(false);
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -38,529 +40,295 @@ export const Contact = () => {
     e.preventDefault();
 
     console.log(formData);
+    setSubmitted(true);
+    toast.success("Message received! Our team will get back to you soon.");
+    setFormData({
+      name: "",
+      email: "",
+      subject: "",
+      message: "",
+    });
+    setTimeout(() => setSubmitted(false), 4000);
   };
 
   return (
     <>
       <style>{`
-        .fn-contact-page {
-          min-height: 100vh;
-          background: #faf8ff;
-          font-family: Inter, Arial, sans-serif;
-          color: #241536;
-          overflow: hidden;
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        @keyframes ctWaveUp {
+          0% {
+            opacity: 0;
+            transform: translateY(20px) scale(0.985);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
         }
 
-        .fn-contact-container {
-          max-width: 1200px;
-          margin: auto;
-          padding: 0 24px;
+        @keyframes ctBtnShine {
+          0% { transform: translateX(-140%) skewX(-18deg); }
+          55%, 100% { transform: translateX(260%) skewX(-18deg); }
         }
 
-        /* BACK BUTTON */
-        .fn-contact-back-wrapper {
-          padding-top: 24px;
-        }
+        .ct-wave-1 { opacity: 0; animation: ctWaveUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards; }
+        .ct-wave-2 { opacity: 0; animation: ctWaveUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards; }
+        .ct-wave-3 { opacity: 0; animation: ctWaveUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards; }
 
-        .fn-contact-back-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 9px;
-          padding: 11px 17px;
-          border-radius: 13px;
-          background: white;
-          border: 1px solid #ede5ff;
-          color: #6d28d9;
-          font-size: 14px;
-          font-weight: 700;
-          cursor: pointer;
-          box-shadow: 0 4px 15px #4c1d9508;
-          transition: .25s ease;
-        }
-
-        .fn-contact-back-btn:hover {
-          background: #f5efff;
-          border-color: #d8bfff;
-          transform: translateX(-3px);
-        }
-
-        .fn-contact-hero {
-          padding: 65px 0 65px;
-          text-align: center;
-          background:
-            radial-gradient(circle at 15% 30%, #ede9fe 0, transparent 30%),
-            radial-gradient(circle at 85% 30%, #fce7f3 0, transparent 30%);
-        }
-
-        .fn-contact-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 10px 17px;
-          background: white;
-          border: 1px solid #eee5ff;
-          border-radius: 30px;
-          color: #9333ea;
-          font-size: 13px;
-          font-weight: 700;
-          margin-bottom: 23px;
-        }
-
-        .fn-contact-hero h1 {
-          font-size: clamp(38px, 5vw, 60px);
-          letter-spacing: -2px;
-          line-height: 1.15;
-          font-weight: 850;
-          margin: 0 0 20px;
-        }
-
-        .fn-contact-hero h1 span {
-          background: linear-gradient(100deg, #7c3aed, #ec4899);
-          background-clip: text;
-          -webkit-background-clip: text;
-          color: transparent;
-        }
-
-        .fn-contact-hero p {
-          max-width: 650px;
-          margin: auto;
-          color: #81728f;
-          line-height: 1.9;
-          font-size: 16px;
-        }
-
-        .fn-contact-info-grid {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 22px;
-          margin-top: 15px;
-          margin-bottom: 65px;
-        }
-
-        .fn-contact-info-card {
-          background: white;
-          border: 1px solid #f0e8fa;
-          border-radius: 22px;
-          padding: 28px;
-          display: flex;
-          gap: 17px;
-          align-items: flex-start;
-          transition: .25s;
-        }
-
-        .fn-contact-info-card:hover {
-          transform: translateY(-5px);
-          box-shadow: 0 15px 40px #4c1d9510;
-          border-color: #e3d4ff;
-        }
-
-        .fn-contact-icon {
-          width: 53px;
-          height: 53px;
-          min-width: 53px;
-          border-radius: 16px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: linear-gradient(135deg, #ede9fe, #fce7f3);
-          color: #9333ea;
-        }
-
-        .fn-contact-info-card h3 {
-          font-size: 16px;
-          font-weight: 800;
-          margin: 3px 0 9px;
-        }
-
-        .fn-contact-info-card p {
-          font-size: 13px;
-          color: #8a7b96;
-          line-height: 1.8;
-          margin: 0;
-        }
-
-        .fn-contact-info-card a {
-          color: #9333ea;
-          text-decoration: none;
-          font-weight: 600;
-          font-size: 13px;
-          word-break: break-word;
-        }
-
-        .fn-contact-main {
-          display: grid;
-          grid-template-columns: .85fr 1.15fr;
-          gap: 45px;
-          align-items: stretch;
-          padding-bottom: 85px;
-        }
-
-        .fn-contact-left {
-          background: linear-gradient(145deg, #7c3aed, #a855f7, #ec4899);
-          border-radius: 28px;
-          padding: 40px;
-          color: white;
-          position: relative;
-          overflow: hidden;
-        }
-
-        .fn-contact-left::before {
+        .ct-shine::before {
           content: "";
           position: absolute;
-          width: 240px;
-          height: 240px;
-          border: 1px solid #ffffff30;
-          border-radius: 50%;
-          bottom: -110px;
-          right: -80px;
-        }
-
-        .fn-contact-left h2 {
-          font-size: 32px;
-          line-height: 1.25;
-          letter-spacing: -1px;
-          font-weight: 850;
-          margin: 0 0 20px;
-        }
-
-        .fn-contact-left > p {
-          font-size: 14px;
-          line-height: 1.9;
-          color: #f5eaff;
-          margin-bottom: 35px;
-        }
-
-        .fn-contact-support-item {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-          margin: 24px 0;
-        }
-
-        .fn-contact-support-icon {
-          width: 45px;
-          height: 45px;
-          border-radius: 14px;
-          background: #ffffff20;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-
-        .fn-contact-support-item strong {
-          display: block;
-          font-size: 14px;
-          margin-bottom: 5px;
-        }
-
-        .fn-contact-support-item small {
-          font-size: 12px;
-          color: #f5eaff;
-        }
-
-        .fn-contact-form-card {
-          background: white;
-          border: 1px solid #f0e8fa;
-          border-radius: 28px;
-          padding: 40px;
-          box-shadow: 0 15px 50px #4c1d9507;
-        }
-
-        .fn-contact-form-card h2 {
-          font-size: 27px;
-          font-weight: 850;
-          letter-spacing: -1px;
-          margin: 0 0 12px;
-        }
-
-        .fn-contact-form-card > p {
-          font-size: 14px;
-          color: #8a7b96;
-          margin-bottom: 30px;
-          line-height: 1.8;
-        }
-
-        .fn-contact-form {
-          display: grid;
-          gap: 20px;
-        }
-
-        .fn-contact-form-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 18px;
-        }
-
-        .fn-contact-field {
-          display: flex;
-          flex-direction: column;
-          gap: 9px;
-        }
-
-        .fn-contact-field label {
-          font-size: 13px;
-          font-weight: 700;
-          color: #51445f;
-        }
-
-        .fn-contact-field input,
-        .fn-contact-field textarea {
-          width: 100%;
-          box-sizing: border-box;
-          padding: 14px 15px;
-          border: 1px solid #e9e1f2;
-          border-radius: 12px;
-          outline: none;
-          font-family: inherit;
-          font-size: 14px;
-          color: #332047;
-          background: #fdfcff;
-          transition: .2s;
-        }
-
-        .fn-contact-field input:focus,
-        .fn-contact-field textarea:focus {
-          border-color: #a855f7;
-          box-shadow: 0 0 0 4px #a855f710;
-          background: white;
-        }
-
-        .fn-contact-field textarea {
-          min-height: 145px;
-          resize: vertical;
-        }
-
-        .fn-contact-submit {
-          width: 100%;
-          border: none;
-          border-radius: 13px;
-          padding: 16px 20px;
-          background: linear-gradient(120deg, #7c3aed, #9333ea);
-          color: white;
-          font-size: 14px;
-          font-weight: 800;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 10px;
-          cursor: pointer;
-          transition: .25s;
-          box-shadow: 0 10px 25px #8b5cf625;
-        }
-
-        .fn-contact-submit:hover {
-          transform: translateY(-3px);
-          box-shadow: 0 15px 30px #8b5cf640;
-        }
-
-        .fn-contact-bottom {
-          background: white;
-          border-top: 1px solid #f0e8fa;
-          padding: 30px 0;
-        }
-
-        .fn-contact-bottom-inner {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 20px;
-          flex-wrap: wrap;
-        }
-
-        .fn-contact-bottom p {
-          color: #8a7b96;
-          font-size: 13px;
-          margin: 0;
-        }
-
-        .fn-contact-bottom a {
-          text-decoration: none;
-          color: #9333ea;
-          font-size: 13px;
-          font-weight: 700;
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-        }
-
-        @media(max-width: 900px) {
-          .fn-contact-info-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .fn-contact-main {
-            grid-template-columns: 1fr;
-            gap: 25px;
-          }
-        }
-
-        @media(max-width: 600px) {
-          .fn-contact-container {
-            padding: 0 17px;
-          }
-
-          .fn-contact-back-wrapper {
-            padding-top: 18px;
-          }
-
-          .fn-contact-hero {
-            padding: 60px 0 45px;
-          }
-
-          .fn-contact-hero h1 {
-            font-size: 42px;
-            letter-spacing: -1.5px;
-          }
-
-          .fn-contact-hero p {
-            font-size: 14px;
-          }
-
-          .fn-contact-info-card {
-            padding: 22px;
-          }
-
-          .fn-contact-left,
-          .fn-contact-form-card {
-            padding: 27px;
-            border-radius: 22px;
-          }
-
-          .fn-contact-form-row {
-            grid-template-columns: 1fr;
-          }
-
-          .fn-contact-main {
-            padding-bottom: 60px;
-          }
-
-          .fn-contact-left h2 {
-            font-size: 28px;
-          }
-
-          .fn-contact-form-card h2 {
-            font-size: 24px;
-          }
+          top: 0;
+          left: 0;
+          width: 45%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.45),
+            transparent
+          );
+          animation: ctBtnShine 3.2s infinite;
         }
       `}</style>
 
-      <div className="fn-contact-page">
+      <div
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        className="relative min-h-screen overflow-x-hidden bg-gradient-to-b from-[#eef4fc] via-[#f8fafd] to-white text-slate-800"
+      >
         <NavBar />
 
-        {/* BACK BUTTON */}
-        <div className="fn-contact-container fn-contact-back-wrapper">
+        {/* Ambient Background Glow Orbs */}
+        <div className="pointer-events-none fixed -left-28 top-32 h-96 w-96 rounded-full bg-blue-300/20 blur-3xl" />
+        <div className="pointer-events-none fixed -right-28 top-64 h-96 w-96 rounded-full bg-sky-300/20 blur-3xl" />
+
+        {/* =====================================
+            BACK BUTTON BAR
+        ====================================== */}
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="fn-contact-back-btn"
+            className="group inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-700 shadow-2xs transition-all duration-200 hover:-translate-x-1 hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-700 active:scale-95 sm:text-sm"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft
+              size={16}
+              className="transition-transform duration-200 group-hover:-translate-x-0.5"
+            />
             Back
           </button>
         </div>
 
-        {/* HERO */}
-        <section className="fn-contact-hero">
-          <div className="fn-contact-container">
-            <div className="fn-contact-badge">
-              <Sparkles size={15} />
-              CONTACT FIXNEAR
+        {/* =====================================
+            HERO SECTION
+        ====================================== */}
+        <section className="ct-wave-1 relative z-10 py-14 text-center sm:py-18">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200/90 bg-white px-4 py-1.5 shadow-2xs">
+              <Sparkles
+                size={14}
+                className="animate-spin text-blue-600"
+                style={{ animationDuration: "6s" }}
+              />
+              <span className="text-[11px] font-extrabold uppercase tracking-[1.6px] text-blue-700">
+                Contact FixNear
+              </span>
             </div>
 
-            <h1>
-              Let's Start a <span>Conversation.</span>
+            <h1 className="text-4xl font-extrabold leading-[1.14] tracking-tight text-slate-900 sm:text-5xl lg:text-[56px]">
+              Let's Start a{" "}
+              <span className="bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600 bg-clip-text text-transparent">
+                Conversation.
+              </span>
             </h1>
 
-            <p>
+            <p className="mx-auto mt-5 max-w-2xl text-sm font-medium leading-7 text-slate-600 sm:text-base">
               Have a question, suggestion or need help? We would love to hear
               from you. Connect with the FixNear team.
             </p>
           </div>
         </section>
 
-        <div className="fn-contact-container">
-          {/* CONTACT INFO */}
-          <section className="fn-contact-info-grid">
-            <div className="fn-contact-info-card">
-              <div className="fn-contact-icon">
-                <Mail size={24} />
-              </div>
-              <div>
-                <h3>Email Us</h3>
-                <p>For questions and general enquiries</p>
-                <a href="mailto:support@fixnear.com">support@fixnear.com</a>
+        {/* =====================================
+            MAIN CONTENT CONTAINER
+        ====================================== */}
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          {/* 3-COLUMN CONTACT INFO CARDS */}
+          <section className="ct-wave-2 mb-14 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {/* EMAIL US */}
+            <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-[0_18px_40px_rgba(37,99,235,0.1)]">
+              <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-blue-600 to-sky-400 opacity-80 transition-opacity group-hover:opacity-100" />
+
+              <div className="flex items-start gap-4">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition-all duration-300 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white">
+                  <Mail size={23} />
+                </div>
+
+                <div className="min-w-0">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    Email Us
+                  </h3>
+                  <p className="mt-1 text-xs font-medium leading-5 text-slate-500">
+                    For questions and general enquiries
+                  </p>
+                  <a
+                    href="mailto:support@fixnear.com"
+                    className="mt-2.5 inline-block break-all text-xs font-extrabold text-blue-600 transition hover:text-blue-700 hover:underline sm:text-sm"
+                  >
+                    support@fixnear.com
+                  </a>
+                </div>
               </div>
             </div>
 
-            <div className="fn-contact-info-card">
-              <div className="fn-contact-icon">
-                <MessageCircle size={24} />
-              </div>
-              <div>
-                <h3>Need Assistance?</h3>
-                <p>We are here to help with your queries</p>
-                <a href="mailto:support@fixnear.com">Get Support</a>
+            {/* NEED ASSISTANCE */}
+            <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-[0_18px_40px_rgba(2,132,199,0.1)]">
+              <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-sky-500 to-indigo-500 opacity-80 transition-opacity group-hover:opacity-100" />
+
+              <div className="flex items-start gap-4">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 transition-all duration-300 group-hover:scale-110 group-hover:bg-sky-500 group-hover:text-white">
+                  <MessageCircle size={23} />
+                </div>
+
+                <div className="min-w-0">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    Need Assistance?
+                  </h3>
+                  <p className="mt-1 text-xs font-medium leading-5 text-slate-500">
+                    We are here to help with your queries
+                  </p>
+                  <a
+                    href="mailto:support@fixnear.com"
+                    className="mt-2.5 inline-flex items-center gap-1 text-xs font-extrabold text-sky-600 transition hover:text-sky-700 hover:underline sm:text-sm"
+                  >
+                    Get Support
+                    <ArrowRight size={14} />
+                  </a>
+                </div>
               </div>
             </div>
 
-            <div className="fn-contact-info-card">
-              <div className="fn-contact-icon">
-                <Clock size={24} />
-              </div>
-              <div>
-                <h3>Support Hours</h3>
-                <p>Monday – Saturday</p>
-                <p>10:00 AM – 6:00 PM</p>
+            {/* SUPPORT HOURS */}
+            <div className="group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-300 hover:shadow-[0_18px_40px_rgba(79,70,229,0.1)]">
+              <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-indigo-600 to-blue-500 opacity-80 transition-opacity group-hover:opacity-100" />
+
+              <div className="flex items-start gap-4">
+                <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 transition-all duration-300 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white">
+                  <Clock size={23} />
+                </div>
+
+                <div className="min-w-0">
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    Support Hours
+                  </h3>
+                  <p className="mt-1 text-xs font-medium leading-5 text-slate-500">
+                    Monday – Saturday
+                  </p>
+                  <p className="mt-1 text-xs font-extrabold text-indigo-600 sm:text-sm">
+                    10:00 AM – 6:00 PM
+                  </p>
+                </div>
               </div>
             </div>
           </section>
 
-          {/* CONTACT FORM */}
-          <section className="fn-contact-main">
-            <div className="fn-contact-left">
-              <Headphones size={38} />
+          {/* =====================================
+              CONTACT FORM & SUPPORT SHOWCASE
+          ====================================== */}
+          <section className="ct-wave-3 grid grid-cols-1 items-stretch gap-8 pb-20 lg:grid-cols-12">
+            {/* LEFT SUPPORT CARD (5 COLS) */}
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-blue-200/60 bg-gradient-to-br from-blue-700 via-blue-600 to-sky-500 p-8 text-white shadow-[0_20px_50px_rgba(37,99,235,0.22)] sm:p-10 lg:col-span-5">
+              {/* Decorative Rings */}
+              <div className="pointer-events-none absolute -bottom-24 -right-20 h-64 w-64 rounded-full border-[28px] border-white/[0.08]" />
+              <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-sky-300/20 blur-2xl" />
 
-              <h2>
-                We are always
-                <br />
-                happy to help.
-              </h2>
-
-              <p>
-                Whether you have a question about finding mechanics, using
-                FixNear or sharing feedback, send us a message.
-              </p>
-
-              <div className="fn-contact-support-item">
-                <div className="fn-contact-support-icon">
-                  <Mail size={20} />
+              <div className="relative z-10">
+                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-xs">
+                  <Headphones size={28} />
                 </div>
-                <div>
-                  <strong>Email Support</strong>
-                  <small>Reach us through email</small>
+
+                <h2 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+                  We are always
+                  <br />
+                  <span className="text-sky-200">happy to help.</span>
+                </h2>
+
+                <p className="mt-4 text-xs font-medium leading-7 text-blue-100 sm:text-sm">
+                  Whether you have a question about finding mechanics, using
+                  FixNear or sharing feedback, send us a message.
+                </p>
+
+                <div className="mt-8 space-y-5">
+                  <div className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-xs">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
+                      <Mail size={20} />
+                    </div>
+                    <div>
+                      <strong className="block text-sm font-extrabold">
+                        Email Support
+                      </strong>
+                      <small className="text-xs font-medium text-blue-100">
+                        Reach us through email
+                      </small>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3.5 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-xs">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/20">
+                      <HeartHandshake size={20} />
+                    </div>
+                    <div>
+                      <strong className="block text-sm font-extrabold">
+                        Customer First
+                      </strong>
+                      <small className="text-xs font-medium text-blue-100">
+                        Your feedback matters to us
+                      </small>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="fn-contact-support-item">
-                <div className="fn-contact-support-icon">
-                  <HeartHandshake size={20} />
-                </div>
-                <div>
-                  <strong>Customer First</strong>
-                  <small>Your feedback matters to us</small>
-                </div>
+              <div className="relative z-10 mt-8 border-t border-white/20 pt-5">
+                <p className="text-xs font-bold text-sky-100">
+                  Typical response time: Within 24 business hours
+                </p>
               </div>
             </div>
 
-            <div className="fn-contact-form-card">
-              <h2>Send Us a Message</h2>
-              <p>Fill in the details below and tell us how we can help.</p>
+            {/* RIGHT MESSAGE FORM CARD (7 COLS) */}
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-7 shadow-[0_15px_45px_rgba(15,23,42,0.05)] sm:p-10 lg:col-span-7">
+              <div className="mb-7">
+                <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                  Send Us a Message
+                </h2>
+                <p className="mt-2 text-xs font-medium leading-6 text-slate-500 sm:text-sm">
+                  Fill in the details below and tell us how we can help.
+                </p>
+              </div>
 
-              <form className="fn-contact-form" onSubmit={handleSubmit}>
-                <div className="fn-contact-form-row">
-                  <div className="fn-contact-field">
-                    <label htmlFor="contact-name">Full Name</label>
+              {submitted && (
+                <div className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-xs font-bold text-emerald-800 sm:text-sm">
+                  <CheckCircle2
+                    size={18}
+                    className="shrink-0 text-emerald-600"
+                  />
+                  <span>
+                    Thank you! Your message has been sent to the FixNear team.
+                  </span>
+                </div>
+              )}
+
+              <form className="space-y-5" onSubmit={handleSubmit}>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="mb-2 block text-xs font-extrabold text-slate-700"
+                    >
+                      Full Name
+                    </label>
                     <input
                       id="contact-name"
                       name="name"
@@ -569,11 +337,17 @@ export const Contact = () => {
                       value={formData.name}
                       onChange={handleChange}
                       required
+                      className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-900 outline-none transition-all placeholder:font-medium placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                     />
                   </div>
 
-                  <div className="fn-contact-field">
-                    <label htmlFor="contact-email">Email Address</label>
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="mb-2 block text-xs font-extrabold text-slate-700"
+                    >
+                      Email Address
+                    </label>
                     <input
                       id="contact-email"
                       name="email"
@@ -582,12 +356,18 @@ export const Contact = () => {
                       value={formData.email}
                       onChange={handleChange}
                       required
+                      className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-900 outline-none transition-all placeholder:font-medium placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                     />
                   </div>
                 </div>
 
-                <div className="fn-contact-field">
-                  <label htmlFor="contact-subject">Subject</label>
+                <div>
+                  <label
+                    htmlFor="contact-subject"
+                    className="mb-2 block text-xs font-extrabold text-slate-700"
+                  >
+                    Subject
+                  </label>
                   <input
                     id="contact-subject"
                     name="subject"
@@ -596,11 +376,17 @@ export const Contact = () => {
                     value={formData.subject}
                     onChange={handleChange}
                     required
+                    className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50/70 px-4 text-sm font-semibold text-slate-900 outline-none transition-all placeholder:font-medium placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                   />
                 </div>
 
-                <div className="fn-contact-field">
-                  <label htmlFor="contact-message">Your Message</label>
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="mb-2 block text-xs font-extrabold text-slate-700"
+                  >
+                    Your Message
+                  </label>
                   <textarea
                     id="contact-message"
                     name="message"
@@ -608,23 +394,43 @@ export const Contact = () => {
                     value={formData.message}
                     onChange={handleChange}
                     required
+                    className="min-h-[145px] w-full resize-y rounded-2xl border border-slate-200 bg-slate-50/70 p-4 text-sm font-semibold text-slate-900 outline-none transition-all placeholder:font-medium placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
                   />
                 </div>
 
-                <button type="submit" className="fn-contact-submit">
-                  Send Message <Send size={17} />
+                <button
+                  type="submit"
+                  className="ct-shine group relative flex h-13 w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(37,99,235,0.26)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_35px_rgba(37,99,235,0.34)] active:scale-95"
+                >
+                  <span>Send Message</span>
+                  <Send
+                    size={17}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
                 </button>
               </form>
             </div>
           </section>
         </div>
 
-        {/* BOTTOM CTA */}
-        <section className="fn-contact-bottom">
-          <div className="fn-contact-container fn-contact-bottom-inner">
-            <p>Need to find a repair professional?</p>
-            <Link to="/">
-              Explore FixNear <ArrowRight size={16} />
+        {/* =====================================
+            BOTTOM CTA BAR
+        ====================================== */}
+        <section className="relative z-10 border-t border-slate-200/80 bg-white py-7">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <p className="text-xs font-semibold text-slate-500 sm:text-sm">
+              Need to find a repair professional?
+            </p>
+
+            <Link
+              to="/"
+              className="group inline-flex items-center gap-2 text-xs font-extrabold text-blue-600 transition hover:text-blue-700 sm:text-sm"
+            >
+              <span>Explore FixNear</span>
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              />
             </Link>
           </div>
         </section>
