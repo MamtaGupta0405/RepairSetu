@@ -1,9 +1,15 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { AlertTriangle, X, XCircle, LoaderCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  X,
+  XCircle,
+  LoaderCircle,
+  Hash,
+  ShieldAlert,
+} from "lucide-react";
 
 import { rejectBookingThunk } from "../../../Store/Booking/MechanicBooking/MechanicBookingApi";
-
 import { closeRejectBookingPopup } from "../../../Store/Booking/MechanicBooking/MechanicBookingSlice";
 
 export const RejectPopup = () => {
@@ -19,6 +25,17 @@ export const RejectPopup = () => {
     }
   };
 
+  // CLOSE ON ESCAPE KEY
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && !actionLoading) {
+        dispatch(closeRejectBookingPopup());
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [dispatch, actionLoading]);
+
   const handleReject = async () => {
     if (!selectedBookingId || actionLoading) return;
 
@@ -28,243 +45,131 @@ export const RejectPopup = () => {
   return (
     <>
       <style>{`
-        .reject-popup-overlay {
-          position: fixed;
-          inset: 0;
-          z-index: 9999;
-          background: rgba(28, 18, 43, 0.55);
-          backdrop-filter: blur(5px);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 18px;
-          animation: rejectFadeIn 0.2s ease;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-        .reject-popup-box {
-          width: 100%;
-          max-width: 420px;
-          background: #ffffff;
-          border-radius: 20px;
-          padding: 30px;
-          text-align: center;
-          position: relative;
-          box-shadow: 0 20px 70px rgba(0, 0, 0, 0.18);
-          animation: rejectSlideUp 0.25s ease;
-        }
-
-        .reject-close-btn {
-          position: absolute;
-          top: 15px;
-          right: 15px;
-          width: 34px;
-          height: 34px;
-          border: none;
-          border-radius: 9px;
-          background: #f5f2f8;
-          color: #777080;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-        }
-
-        .reject-close-btn:hover {
-          background: #eee8f5;
-          color: #332443;
-        }
-
-        .reject-icon-wrapper {
-          width: 68px;
-          height: 68px;
-          background: #fff0f0;
-          color: #e34b4b;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin: 0 auto 20px;
-        }
-
-        .reject-popup-box h2 {
-          color: #271b35;
-          font-size: 21px;
-          font-weight: 750;
-          margin: 0 0 10px;
-        }
-
-        .reject-popup-description {
-          color: #898193;
-          font-size: 14px;
-          line-height: 1.7;
-          margin: 0 0 20px;
-        }
-
-        .reject-booking-id {
-          background: #f8f5fc;
-          border: 1px solid #eee7f7;
-          border-radius: 10px;
-          padding: 12px;
-          margin-bottom: 24px;
-          text-align: left;
-        }
-
-        .reject-booking-id small {
-          display: block;
-          color: #93899f;
-          font-size: 11px;
-          margin-bottom: 5px;
-        }
-
-        .reject-booking-id strong {
-          display: block;
-          color: #7137c9;
-          font-size: 12px;
-          overflow-wrap: anywhere;
-        }
-
-        .reject-popup-actions {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 12px;
-        }
-
-        .reject-popup-btn {
-          border: none;
-          border-radius: 10px;
-          padding: 13px 10px;
-          font-size: 13px;
-          font-weight: 700;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 7px;
-          transition: 0.2s ease;
-        }
-
-        .reject-cancel-btn {
-          background: #f3eff8;
-          color: #655875;
-        }
-
-        .reject-cancel-btn:hover {
-          background: #eae3f2;
-        }
-
-        .reject-confirm-btn {
-          background: #e54848;
-          color: #ffffff;
-        }
-
-        .reject-confirm-btn:hover {
-          background: #cc3434;
-        }
-
-        .reject-popup-btn:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
-
-        @keyframes rejectFadeIn {
+        @keyframes rpBackdropIn {
           from { opacity: 0; }
           to { opacity: 1; }
         }
 
-        @keyframes rejectSlideUp {
-          from {
+        @keyframes rpModalPop {
+          0% {
             opacity: 0;
-            transform: translateY(15px) scale(0.97);
+            transform: translateY(18px) scale(0.95);
           }
-          to {
+          100% {
             opacity: 1;
             transform: translateY(0) scale(1);
           }
         }
 
-        @media (max-width: 420px) {
-          .reject-popup-box {
-            padding: 25px 18px;
-          }
+        .rp-backdrop {
+          animation: rpBackdropIn 0.22s ease-out forwards;
+        }
 
-          .reject-popup-box h2 {
-            font-size: 19px;
-          }
-
-          .reject-popup-btn {
-            font-size: 12px;
-          }
+        .rp-modal {
+          animation: rpModalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
       `}</style>
 
       <div
-        className="reject-popup-overlay"
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        className="rp-backdrop fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
         onMouseDown={(e) => {
           if (e.target === e.currentTarget) handleClose();
         }}
       >
         <div
-          className="reject-popup-box"
           role="dialog"
           aria-modal="true"
           aria-labelledby="reject-popup-title"
+          className="rp-modal relative w-full max-w-[430px] overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_25px_70px_rgba(15,23,42,0.22)]"
         >
+          {/* Top Warning Accent Bar */}
+          <div className="h-1.5 w-full bg-gradient-to-r from-rose-500 via-red-500 to-amber-500" />
+
           {/* Close Button */}
           <button
-            className="reject-close-btn"
+            type="button"
             onClick={handleClose}
             disabled={actionLoading}
             aria-label="Close popup"
+            className="absolute right-4 top-5 flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-slate-500 transition-all duration-200 hover:rotate-90 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <X size={19} />
+            <X size={17} />
           </button>
 
-          {/* Warning Icon */}
-          <div className="reject-icon-wrapper">
-            <AlertTriangle size={32} />
-          </div>
+          <div className="px-6 pb-7 pt-8 text-center sm:px-8">
+            {/* Animated Warning Icon */}
+            <div className="relative mx-auto mb-5 flex h-18 w-18 items-center justify-center">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-200/60" />
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-red-100/80 text-rose-600 shadow-xs">
+                <AlertTriangle size={30} strokeWidth={2.2} />
+              </div>
+            </div>
 
-          {/* Heading */}
-          <h2 id="reject-popup-title">Reject Booking?</h2>
+            {/* Eyebrow Pill */}
+            <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[1.4px] text-rose-600">
+              <ShieldAlert size={12} />
+              Confirm Action
+            </div>
 
-          <p className="reject-popup-description">
-            Are you sure you want to reject this booking request? Once rejected,
-            this request will be removed from your pending bookings.
-          </p>
-
-          {/* Booking ID */}
-          <div className="reject-booking-id">
-            <small>Booking ID</small>
-            <strong>{selectedBookingId || "Not available"}</strong>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="reject-popup-actions">
-            <button
-              className="reject-popup-btn reject-cancel-btn"
-              onClick={handleClose}
-              disabled={actionLoading}
+            {/* Heading */}
+            <h2
+              id="reject-popup-title"
+              className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl"
             >
-              Cancel
-            </button>
+              Reject Booking?
+            </h2>
 
-            <button
-              className="reject-popup-btn reject-confirm-btn"
-              onClick={handleReject}
-              disabled={actionLoading || !selectedBookingId}
-            >
-              {actionLoading ? (
-                <>
-                  <LoaderCircle size={16} />
-                  Rejecting...
-                </>
-              ) : (
-                <>
-                  <XCircle size={16} />
-                  Yes, Reject
-                </>
-              )}
-            </button>
+            {/* Description */}
+            <p className="mt-2.5 text-xs font-medium leading-6 text-slate-500 sm:text-sm">
+              Are you sure you want to reject this booking request? Once
+              rejected, it will be permanently removed from your pending queue.
+            </p>
+
+            {/* Booking ID Reference Card */}
+            <div className="mt-5 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50/80 via-sky-50/50 to-slate-50 p-3.5 text-left">
+              <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                <Hash size={12} className="text-blue-600" />
+                Booking Reference ID
+              </div>
+
+              <p className="mt-1 break-all font-mono text-xs font-extrabold text-blue-700 sm:text-[13px]">
+                {selectedBookingId || "Not available"}
+              </p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={handleClose}
+                disabled={actionLoading}
+                className="flex h-11.5 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50/90 px-4 text-xs font-extrabold text-slate-700 transition-all duration-200 hover:border-blue-300 hover:bg-blue-50/70 hover:text-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-55 sm:text-sm"
+              >
+                Keep Request
+              </button>
+
+              <button
+                type="button"
+                onClick={handleReject}
+                disabled={actionLoading || !selectedBookingId}
+                className="flex h-11.5 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-rose-600 to-red-500 px-4 text-xs font-extrabold text-white shadow-[0_8px_20px_rgba(225,29,72,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_25px_rgba(225,29,72,0.36)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55 sm:text-sm"
+              >
+                {actionLoading ? (
+                  <>
+                    <LoaderCircle size={16} className="animate-spin" />
+                    <span>Rejecting...</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle size={16} />
+                    <span>Yes, Reject</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>

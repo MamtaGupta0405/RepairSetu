@@ -13,6 +13,8 @@ import {
   LoaderCircle,
   MessageCircle,
   Send,
+  Sparkles,
+  ArrowUpRight,
 } from "lucide-react";
 
 import toast from "react-hot-toast";
@@ -23,7 +25,6 @@ import {
 } from "../../../Store/Booking/MechanicBooking/MechanicBookingApi";
 
 import { getChatByBookingThunk } from "../../../Store/Chat/ChatApi";
-
 import { openRejectBookingPopup } from "../../../Store/Booking/MechanicBooking/MechanicBookingSlice";
 
 export const BookingCard = ({ booking }) => {
@@ -44,7 +45,6 @@ export const BookingCard = ({ booking }) => {
 
   const customer = booking.user || {};
   const address = booking.userAddress || {};
-
   const location = [address.city, address.state].filter(Boolean).join(", ");
 
   const formattedDate = booking.createdAt
@@ -55,34 +55,45 @@ export const BookingCard = ({ booking }) => {
       })
     : "N/A";
 
-  // ======================================
   // GET UNREAD MESSAGE COUNT
-  // ======================================
-
   const currentChat = chats.find(
     (item) => String(item.booking?._id || item.booking) === String(booking._id),
   );
-
   const unreadCount = currentChat?.unreadCount || 0;
 
-  // ======================================
-  // ACCEPT CUSTOMER'S OFFER
-  // ======================================
+  // STATUS BADGE STYLING
+  const statusStyles = {
+    pending: {
+      badge: "border-amber-200/90 bg-amber-50 text-amber-700",
+      dot: "bg-amber-500 animate-ping",
+      solidDot: "bg-amber-500",
+    },
+    accepted: {
+      badge: "border-emerald-200/90 bg-emerald-50 text-emerald-700",
+      dot: "bg-emerald-500",
+      solidDot: "bg-emerald-500",
+    },
+    rejected: {
+      badge: "border-rose-200/90 bg-rose-50 text-rose-700",
+      dot: "bg-rose-500",
+      solidDot: "bg-rose-500",
+    },
+  };
 
+  const currentStatus =
+    statusStyles[booking.status?.toLowerCase()] || statusStyles.pending;
+
+  // ACCEPT CUSTOMER'S OFFER
   const handleAcceptUserOffer = async () => {
     try {
       await dispatch(acceptUserOfferThunk(booking._id)).unwrap();
-
       toast.success("Customer's offer accepted successfully");
     } catch (error) {
       toast.error(error?.message || "Failed to accept customer's offer");
     }
   };
 
-  // ======================================
   // SEND COUNTER OFFER
-  // ======================================
-
   const handleCounterOffer = async () => {
     const mechanicPrice = Number(price);
 
@@ -106,26 +117,17 @@ export const BookingCard = ({ booking }) => {
     }
   };
 
-  // ======================================
   // REJECT BOOKING
-  // ======================================
-
   const handleRejectBooking = () => {
     dispatch(openRejectBookingPopup(booking._id));
   };
 
-  // ======================================
   // VIEW BOOKING DETAILS
-  // ======================================
-
   const handleViewDetails = () => {
     navigate(`/mechanic/Booking/${booking._id}`);
   };
 
-  // ======================================
   // OPEN CHAT
-  // ======================================
-
   const handleMessage = async () => {
     try {
       setMessageLoading(true);
@@ -149,419 +151,275 @@ export const BookingCard = ({ booking }) => {
     }
   };
 
+  const baseOffer = Number(booking.userOffer) || 0;
+
   return (
     <>
       <style>{`
-        .fn-small-card {
-          background: #ffffff;
-          border: 1px solid #eee8f6;
-          border-radius: 16px;
-          padding: 19px;
-          box-shadow: 0 4px 15px rgba(48, 25, 75, 0.04);
-          transition: 0.2s ease;
-          min-width: 0;
+        @keyframes bcShineSweep {
+          0% { transform: translateX(-140%) skewX(-18deg); }
+          55%, 100% { transform: translateX(260%) skewX(-18deg); }
         }
 
-        .fn-small-card:hover {
-          border-color: #d9c7f8;
-          box-shadow: 0 8px 22px rgba(90, 45, 140, 0.08);
-          transform: translateY(-2px);
-        }
-
-        .fn-small-header {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 17px;
-        }
-
-        .fn-small-label {
-          display: flex;
-          align-items: center;
-          gap: 7px;
-          color: #7c3aed;
-          font-size: 12px;
-          font-weight: 700;
-        }
-
-        .fn-small-status {
-          background: #fff5df;
-          color: #b77913;
-          padding: 6px 11px;
-          border-radius: 20px;
-          font-size: 10px;
-          font-weight: 700;
-          text-transform: capitalize;
-        }
-
-        .fn-small-customer {
-          display: flex;
-          align-items: center;
-          gap: 11px;
-          margin-bottom: 17px;
-        }
-
-        .fn-small-avatar {
-          height: 43px;
-          width: 43px;
-          border-radius: 12px;
-          background: #eee5ff;
-          color: #7c3aed;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 17px;
-          font-weight: 700;
-          overflow: hidden;
-          flex-shrink: 0;
-        }
-
-        .fn-small-avatar img {
+        .bc-shine::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 45%;
           height: 100%;
-          width: 100%;
-          object-fit: cover;
-        }
-
-        .fn-small-customer h3 {
-          margin: 0 0 4px;
-          color: #302044;
-          font-size: 14px;
-          font-weight: 700;
-        }
-
-        .fn-small-customer p {
-          margin: 0;
-          color: #93899f;
-          font-size: 11px;
-          overflow-wrap: anywhere;
-        }
-
-        .fn-small-details {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 14px 10px;
-          padding: 15px 0;
-          border-top: 1px solid #f0edf4;
-          border-bottom: 1px solid #f0edf4;
-        }
-
-        .fn-small-detail {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          min-width: 0;
-        }
-
-        .fn-small-detail svg {
-          color: #9465db;
-          flex-shrink: 0;
-        }
-
-        .fn-small-detail small {
-          display: block;
-          color: #9a93a5;
-          font-size: 10px;
-          margin-bottom: 3px;
-        }
-
-        .fn-small-detail strong {
-          display: block;
-          color: #40334e;
-          font-size: 11px;
-          font-weight: 650;
-          overflow-wrap: anywhere;
-        }
-
-        .fn-small-price-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          margin: 15px 0;
-        }
-
-        .fn-small-price-row span {
-          color: #82798f;
-          font-size: 12px;
-        }
-
-        .fn-small-price-row strong {
-          color: #7c3aed;
-          font-size: 19px;
-          font-weight: 750;
-        }
-
-        .fn-small-price-input {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          height: 42px;
-          padding: 0 11px;
-          border: 1px solid #e9e1f3;
-          border-radius: 9px;
-          color: #7c3aed;
-          margin-bottom: 12px;
-        }
-
-        .fn-small-price-input:focus-within {
-          border-color: #9862e0;
-          box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.07);
-        }
-
-        .fn-small-price-input input {
-          width: 100%;
-          border: none;
-          outline: none;
-          background: transparent;
-          font-size: 13px;
-          color: #302044;
-        }
-
-        .fn-small-actions {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 9px;
-        }
-
-        .fn-small-btn {
-          border: none;
-          border-radius: 9px;
-          min-height: 39px;
-          padding: 9px 6px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 6px;
-          font-size: 11px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: 0.2s;
-        }
-
-        .fn-small-btn:disabled {
-          opacity: 0.55;
-          cursor: not-allowed;
-        }
-
-        .fn-small-view {
-          grid-column: 1 / -1;
-          background: #f1eaff;
-          color: #7c3aed;
-        }
-
-        .fn-small-view:hover {
-          background: #e8dcff;
-        }
-
-        .fn-small-message {
-          grid-column: 1 / -1;
-          background: #eaf4ff;
-          color: #2563eb;
-        }
-
-        .fn-small-message:hover {
-          background: #dbeafe;
-        }
-
-        .fn-small-accept {
-          background: #7c3aed;
-          color: white;
-        }
-
-        .fn-small-accept:hover {
-          background: #682bc7;
-        }
-
-        .fn-small-counter {
-          background: #e9f7ef;
-          color: #16834b;
-        }
-
-        .fn-small-counter:hover {
-          background: #d7f1e1;
-        }
-
-        .fn-small-reject {
-          background: #fff0f0;
-          color: #dc4545;
-        }
-
-        .fn-small-reject:hover {
-          background: #ffe2e2;
-        }
-
-        @media(max-width: 400px) {
-          .fn-small-card {
-            padding: 15px;
-          }
-
-          .fn-small-details {
-            gap: 13px 7px;
-          }
-
-          .fn-small-detail {
-            gap: 6px;
-          }
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.42),
+            transparent
+          );
+          animation: bcShineSweep 3.2s infinite;
         }
       `}</style>
 
-      <div className="fn-small-card">
-        {/* HEADER */}
+      <div
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        className="group relative min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-[0_18px_40px_rgba(37,99,235,0.1)] sm:p-6"
+      >
+        {/* Top Subtle Hover Accent Line */}
+        <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-500 opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
 
-        <div className="fn-small-header">
-          <div className="fn-small-label">
-            <Wrench size={15} />
-            Booking Request
+        {/* =====================================
+            HEADER: REQUEST LABEL + STATUS BADGE
+        ====================================== */}
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50/90 px-3 py-1.5 text-xs font-extrabold text-blue-700">
+            <Wrench
+              size={14}
+              className="transition-transform duration-300 group-hover:rotate-12"
+            />
+            <span>Booking Request</span>
           </div>
 
-          <span className="fn-small-status">{booking.status}</span>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-extrabold capitalize ${currentStatus.badge}`}
+          >
+            <span className="relative flex h-2 w-2">
+              {booking.status?.toLowerCase() === "pending" && (
+                <span
+                  className={`absolute inline-flex h-full w-full rounded-full opacity-75 ${currentStatus.dot}`}
+                />
+              )}
+              <span
+                className={`relative inline-flex h-2 w-2 rounded-full ${currentStatus.solidDot}`}
+              />
+            </span>
+            {booking.status || "Pending"}
+          </span>
         </div>
 
-        {/* CUSTOMER */}
+        {/* =====================================
+            CUSTOMER IDENTITY ROW
+        ====================================== */}
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-base font-extrabold text-white shadow-xs">
+              {customer.profilePhoto ? (
+                <img
+                  src={customer.profilePhoto}
+                  alt={customer.name || "Customer"}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center">
+                  {customer.name?.charAt(0)?.toUpperCase() || "U"}
+                </div>
+              )}
+            </div>
 
-        <div className="fn-small-customer">
-          <div className="fn-small-avatar">
-            {customer.profilePhoto ? (
-              <img src={customer.profilePhoto} alt="Customer" />
-            ) : (
-              customer.name?.charAt(0)?.toUpperCase() || "U"
-            )}
-          </div>
-
-          <div>
-            <h3>{customer.name || "Customer"}</h3>
-            <p>{customer.email || "Email not available"}</p>
-          </div>
-        </div>
-
-        {/* MAIN DETAILS */}
-
-        <div className="fn-small-details">
-          <div className="fn-small-detail">
-            <Wrench size={15} />
-            <div>
-              <small>Service</small>
-              <strong>{booking.service || "N/A"}</strong>
+            <div className="min-w-0">
+              <h3 className="truncate text-sm font-extrabold text-slate-900">
+                {customer.name || "Customer"}
+              </h3>
+              <p className="truncate text-xs font-medium text-slate-500">
+                {customer.email || "Email not available"}
+              </p>
             </div>
           </div>
-
-          <div className="fn-small-detail">
-            <CalendarDays size={15} />
-            <div>
-              <small>Booking Date</small>
-              <strong>{formattedDate}</strong>
-            </div>
-          </div>
-
-          <div className="fn-small-detail">
-            <MapPin size={15} />
-            <div>
-              <small>Location</small>
-              <strong>{location || "N/A"}</strong>
-            </div>
-          </div>
-
-          <div className="fn-small-detail">
-            <IndianRupee size={15} />
-            <div>
-              <small>Customer Offer</small>
-              <strong>₹{booking.userOffer ?? 0}</strong>
-            </div>
-          </div>
-        </div>
-
-        {/* CUSTOMER OFFER */}
-
-        <div className="fn-small-price-row">
-          <span>Customer's Offered Price</span>
-          <strong>₹{booking.userOffer ?? 0}</strong>
-        </div>
-
-        {/* COUNTER OFFER INPUT */}
-
-        <div className="fn-small-price-input">
-          <IndianRupee size={16} />
-
-          <input
-            type="number"
-            min="1"
-            placeholder="Enter your counter offer"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            disabled={actionLoading}
-          />
-        </div>
-
-        {/* ACTIONS */}
-
-        <div className="fn-small-actions">
-          {/* VIEW DETAILS */}
 
           <button
-            className="fn-small-btn fn-small-view"
+            type="button"
             onClick={handleViewDetails}
+            className="group/view inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 shadow-2xs transition-all duration-200 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95"
           >
-            <Eye size={15} />
-            View Details
+            <Eye size={14} className="text-blue-600" />
+            <span>Details</span>
+            <ArrowUpRight
+              size={13}
+              className="text-slate-400 transition-transform group-hover/view:translate-x-0.5 group-hover/view:-translate-y-0.5 group-hover/view:text-blue-600"
+            />
+          </button>
+        </div>
+
+        {/* =====================================
+            2x2 SERVICE & LOCATION INFO TILES
+        ====================================== */}
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {/* Service */}
+          <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/70 bg-white p-3 transition-colors hover:border-blue-200">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <Wrench size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Service
+              </p>
+              <p className="truncate text-xs font-extrabold text-slate-800">
+                {booking.service || "N/A"}
+              </p>
+            </div>
+          </div>
+
+          {/* Booking Date */}
+          <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/70 bg-white p-3 transition-colors hover:border-sky-200">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+              <CalendarDays size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Booking Date
+              </p>
+              <p className="truncate text-xs font-extrabold text-slate-800">
+                {formattedDate}
+              </p>
+            </div>
+          </div>
+
+          {/* Location */}
+          <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/70 bg-white p-3 transition-colors hover:border-indigo-200 sm:col-span-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <MapPin size={16} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Service Location
+              </p>
+              <p className="truncate text-xs font-extrabold text-slate-800">
+                {location || "N/A"}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* =====================================
+            CUSTOMER OFFER HIGHLIGHT + COUNTER INPUT
+        ====================================== */}
+        <div className="mt-4 rounded-2xl border border-blue-100/90 bg-gradient-to-r from-blue-50/80 via-sky-50/50 to-white p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles size={15} className="text-blue-600" />
+              <span className="text-xs font-extrabold text-slate-700">
+                Customer's Offered Price
+              </span>
+            </div>
+
+            <span className="text-xl font-extrabold tracking-tight text-blue-700">
+              ₹{booking.userOffer ?? 0}
+            </span>
+          </div>
+
+          {/* Counter Offer Input + Quick Bump Chips */}
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex h-10 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 transition-all focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
+              <IndianRupee size={15} className="shrink-0 text-blue-600" />
+              <input
+                type="number"
+                min="1"
+                placeholder="Enter counter offer..."
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                disabled={actionLoading}
+                className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-400"
+              />
+            </div>
+
+            {/* Quick Increment Pills */}
+            <div className="flex items-center gap-1.5">
+              {[50, 100, 200].map((bump) => (
+                <button
+                  key={bump}
+                  type="button"
+                  disabled={actionLoading}
+                  onClick={() => setPrice(String(baseOffer + bump))}
+                  className="rounded-xl border border-blue-200/80 bg-white px-2.5 py-2 text-[11px] font-extrabold text-blue-700 transition-all hover:border-blue-400 hover:bg-blue-600 hover:text-white active:scale-95 disabled:opacity-50"
+                >
+                  +₹{bump}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* =====================================
+            ACTION BUTTONS GRID
+        ====================================== */}
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {/* ACCEPT CUSTOMER OFFER */}
+          <button
+            type="button"
+            onClick={handleAcceptUserOffer}
+            disabled={actionLoading || messageLoading}
+            className="bc-shine group/btn relative flex h-10.5 items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(37,99,235,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(37,99,235,0.34)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+          >
+            {actionLoading ? (
+              <LoaderCircle size={15} className="animate-spin" />
+            ) : (
+              <CheckCircle2 size={15} />
+            )}
+            <span>Accept Offer</span>
+          </button>
+
+          {/* SEND COUNTER OFFER */}
+          <button
+            type="button"
+            onClick={handleCounterOffer}
+            disabled={actionLoading || messageLoading}
+            className="flex h-10.5 items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 text-xs font-extrabold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-600 hover:text-white hover:shadow-[0_8px_18px_rgba(16,185,129,0.22)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+          >
+            {actionLoading ? (
+              <LoaderCircle size={15} className="animate-spin" />
+            ) : (
+              <Send size={15} />
+            )}
+            <span>Send Counter</span>
           </button>
 
           {/* MESSAGE WITH UNREAD COUNT */}
-
           <button
-            className="fn-small-btn fn-small-message relative"
+            type="button"
             onClick={handleMessage}
             disabled={messageLoading || actionLoading}
+            className="relative flex h-10.5 items-center justify-center gap-2 rounded-2xl border border-sky-200 bg-sky-50/80 px-4 text-xs font-extrabold text-sky-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-600 hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
           >
             {messageLoading ? (
               <LoaderCircle size={15} className="animate-spin" />
             ) : (
               <MessageCircle size={15} />
             )}
-
-            {messageLoading ? "Opening Chat..." : "Message"}
+            <span>{messageLoading ? "Opening Chat..." : "Message"}</span>
 
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[9px] font-black text-white">
+              <span className="absolute -right-1 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-rose-500 px-1.5 text-[10px] font-extrabold text-white shadow-xs">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}
           </button>
 
-          {/* ACCEPT USER OFFER */}
-
+          {/* REJECT BOOKING */}
           <button
-            className="fn-small-btn fn-small-accept"
-            onClick={handleAcceptUserOffer}
-            disabled={actionLoading || messageLoading}
-          >
-            {actionLoading ? (
-              <LoaderCircle size={15} />
-            ) : (
-              <CheckCircle2 size={15} />
-            )}
-            Accept Offer
-          </button>
-
-          {/* SEND COUNTER OFFER */}
-
-          <button
-            className="fn-small-btn fn-small-counter"
-            onClick={handleCounterOffer}
-            disabled={actionLoading || messageLoading}
-          >
-            {actionLoading ? <LoaderCircle size={15} /> : <Send size={15} />}
-            Send Counter
-          </button>
-
-          {/* REJECT */}
-
-          <button
-            className="fn-small-btn fn-small-reject"
+            type="button"
             onClick={handleRejectBooking}
             disabled={actionLoading || messageLoading}
+            className="flex h-10.5 items-center justify-center gap-2 rounded-2xl border border-rose-200/90 bg-rose-50/80 px-4 text-xs font-extrabold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-600 hover:text-white hover:shadow-[0_8px_18px_rgba(225,29,72,0.2)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
           >
             <XCircle size={15} />
-            Reject
+            <span>Reject</span>
           </button>
         </div>
       </div>

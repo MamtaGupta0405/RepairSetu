@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -12,7 +11,6 @@ import {
 } from "../../../Store/Booking/MechanicBooking/MechanicBookingApi";
 
 import { openRejectBookingPopup } from "../../../Store/Booking/MechanicBooking/MechanicBookingSlice";
-
 import { getChatByBookingThunk } from "../../../Store/Chat/ChatApi";
 
 import {
@@ -32,6 +30,12 @@ import {
   RefreshCw,
   ClipboardList,
   MessageCircle,
+  Sparkles,
+  Send,
+  Copy,
+  Check,
+  ShieldCheck,
+  AlertTriangle,
 } from "lucide-react";
 
 import { RejectPopup } from "./RejectPopup";
@@ -42,16 +46,13 @@ export const BookingDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const {
-    booking,
-    loading,
-    actionLoading,
-    isRejectBookingPopupOpen,
-  } = useSelector((state) => state.mechanicBookingReducer);
+  const { booking, loading, actionLoading, isRejectBookingPopupOpen } =
+    useSelector((state) => state.mechanicBookingReducer);
 
   const [price, setPrice] = useState("");
   const [messageLoading, setMessageLoading] = useState(false);
   const [offerLoading, setOfferLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
 
   // FETCH BOOKING DETAILS
   useEffect(() => {
@@ -67,30 +68,35 @@ export const BookingDetail = () => {
   }, [booking?.mechanicPrice]);
 
   // BOOKING STATUS
-  const isPending = booking?.status === "pending";
-  const isAccepted = booking?.status === "accepted";
-  const isInProgress = booking?.status === "in-progress";
-  const isCompleted = booking?.status === "completed";
+  const normalizedStatus = booking?.status?.toLowerCase();
+  const isPending = normalizedStatus === "pending";
+  const isAccepted = normalizedStatus === "accepted";
+  const isInProgress = normalizedStatus === "in-progress";
+  const isCompleted = normalizedStatus === "completed";
+  const isRejectedOrCancelled =
+    normalizedStatus === "rejected" || normalizedStatus === "cancelled";
 
   const isPriceAccepted =
-    booking?.finalPrice !== null &&
-    booking?.finalPrice !== undefined;
+    booking?.finalPrice !== null && booking?.finalPrice !== undefined;
 
-  // ======================================
+  // COPY BOOKING ID
+  const handleCopyId = () => {
+    if (!booking?._id) return;
+    navigator.clipboard?.writeText(booking._id);
+    setCopiedId(true);
+    toast.success("Booking ID copied!");
+    setTimeout(() => setCopiedId(false), 2000);
+  };
+
   // DIRECTLY ACCEPT CUSTOMER'S OFFER
-  // ======================================
-
   const handleAcceptUserOffer = async () => {
     try {
       setOfferLoading(true);
 
-      const response = await dispatch(
-        acceptUserOfferThunk(BookingId)
-      ).unwrap();
+      const response = await dispatch(acceptUserOfferThunk(BookingId)).unwrap();
 
       toast.success(
-        response?.message ||
-          "Customer's offer accepted successfully!"
+        response?.message || "Customer's offer accepted successfully!",
       );
 
       await dispatch(getBookingDetailsThunk(BookingId));
@@ -99,23 +105,16 @@ export const BookingDetail = () => {
         error?.message ||
           (typeof error === "string"
             ? error
-            : "Unable to accept customer's offer")
+            : "Unable to accept customer's offer"),
       );
     } finally {
       setOfferLoading(false);
     }
   };
 
-  // ======================================
   // SEND MECHANIC'S COUNTER OFFER
-  // ======================================
-
   const handleAccept = async () => {
-    if (
-      !price ||
-      !Number.isFinite(Number(price)) ||
-      Number(price) <= 0
-    ) {
+    if (!price || !Number.isFinite(Number(price)) || Number(price) <= 0) {
       toast.error("Please enter a valid service price");
       return;
     }
@@ -125,40 +124,32 @@ export const BookingDetail = () => {
         acceptBookingThunk({
           bookingId: BookingId,
           price: Number(price),
-        })
+        }),
       ).unwrap();
 
-      toast.success(
-        response?.message || "Counter offer sent successfully!"
-      );
+      toast.success(response?.message || "Counter offer sent successfully!");
 
       await dispatch(getBookingDetailsThunk(BookingId));
     } catch (error) {
       toast.error(
         error?.message ||
-          (typeof error === "string"
-            ? error
-            : "Unable to send counter offer")
+          (typeof error === "string" ? error : "Unable to send counter offer"),
       );
     }
   };
 
-  // ======================================
   // UPDATE BOOKING STATUS
-  // ======================================
-
   const handleStatusUpdate = async (status) => {
     try {
       const response = await dispatch(
         updateBookingStatusThunk({
           bookingId: BookingId,
           status,
-        })
+        }),
       ).unwrap();
 
       toast.success(
-        response?.message ||
-          "Booking status updated successfully!"
+        response?.message || "Booking status updated successfully!",
       );
 
       await dispatch(getBookingDetailsThunk(BookingId));
@@ -167,22 +158,17 @@ export const BookingDetail = () => {
         error?.message ||
           (typeof error === "string"
             ? error
-            : "Unable to update booking status")
+            : "Unable to update booking status"),
       );
     }
   };
 
-  // ======================================
   // OPEN CUSTOMER CHAT
-  // ======================================
-
   const handleMessage = async () => {
     try {
       setMessageLoading(true);
 
-      const result = await dispatch(
-        getChatByBookingThunk(BookingId)
-      ).unwrap();
+      const result = await dispatch(getChatByBookingThunk(BookingId)).unwrap();
 
       const chatId = result?.chat?._id;
 
@@ -195,16 +181,14 @@ export const BookingDetail = () => {
     } catch (error) {
       toast.error(
         error?.message ||
-          (typeof error === "string"
-            ? error
-            : "Unable to open chat")
+          (typeof error === "string" ? error : "Unable to open chat"),
       );
     } finally {
       setMessageLoading(false);
     }
   };
 
-  // DATE FORMAT
+  // DATE & TIME FORMAT
   const formatDate = (date) => {
     if (!date) return "Not available";
 
@@ -224,942 +208,877 @@ export const BookingDetail = () => {
     });
   };
 
-  // STATUS CLASS
-  const statusClass = (status) => {
-    const value = status?.toLowerCase();
-
-    if (value === "completed") return "completed";
-    if (value === "accepted") return "accepted";
-    if (value === "in-progress") return "accepted";
-    if (value === "rejected") return "rejected";
-    if (value === "cancelled") return "cancelled";
-
-    return "pending";
+  // STATUS PILL CONFIG
+  const getStatusMeta = (status) => {
+    const val = status?.toLowerCase();
+    if (val === "completed") {
+      return {
+        pill: "border-emerald-200 bg-emerald-50 text-emerald-700",
+        dot: "bg-emerald-500",
+        pulse: false,
+      };
+    }
+    if (val === "accepted" || val === "in-progress") {
+      return {
+        pill: "border-sky-200 bg-sky-50 text-sky-700",
+        dot: "bg-sky-500",
+        pulse: true,
+      };
+    }
+    if (val === "rejected" || val === "cancelled") {
+      return {
+        pill: "border-rose-200 bg-rose-50 text-rose-700",
+        dot: "bg-rose-500",
+        pulse: false,
+      };
+    }
+    return {
+      pill: "border-amber-200 bg-amber-50 text-amber-700",
+      dot: "bg-amber-500",
+      pulse: true,
+    };
   };
 
-  // ADDRESS CARD
-  const AddressCard = ({ title, address }) => (
-    <div className="bd-address-card">
-      <div className="bd-address-heading">
-        <div className="bd-icon-box">
-          <MapPin size={19} />
+  // PROGRESS STEPPER INDEX
+  const stepOrder = ["pending", "accepted", "in-progress", "completed"];
+  const currentStepIndex = stepOrder.indexOf(normalizedStatus);
+
+  // ADDRESS CARD COMPONENT
+  const AddressCard = ({ title, subtitle, address, accent }) => (
+    <div className="group rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-white hover:shadow-sm">
+      <div className="mb-3 flex items-center gap-3">
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${accent}`}
+        >
+          <MapPin size={18} />
         </div>
 
-        <h3>{title}</h3>
+        <div>
+          <h3 className="text-sm font-extrabold text-slate-900">{title}</h3>
+          <p className="text-[11px] font-medium text-slate-400">{subtitle}</p>
+        </div>
       </div>
 
       {address ? (
-        <>
-          <p className="bd-address-line">
+        <div className="space-y-1 pl-1">
+          <p className="text-sm font-bold leading-6 text-slate-800">
             {address.addressLine || "Address not available"}
           </p>
 
           {address.landmark && (
-            <p className="bd-muted">
+            <p className="text-xs font-semibold text-blue-600">
               Landmark: {address.landmark}
             </p>
           )}
 
-          <p className="bd-muted">
+          <p className="text-xs font-medium text-slate-500">
             {[address.city, address.state, address.pincode]
               .filter(Boolean)
               .join(", ")}
           </p>
-        </>
+        </div>
       ) : (
-        <p className="bd-muted">Address not available</p>
+        <p className="pl-1 text-xs font-medium text-slate-400">
+          Address not available
+        </p>
       )}
     </div>
   );
 
-  // LOADING
+  // LOADING STATE
   if (loading && !booking) {
     return (
-      <div className="bd-center">
-        <LoaderCircle className="bd-spinner" size={38} />
-        <p>Loading booking details...</p>
+      <div
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        className="flex min-h-screen flex-col items-center justify-center bg-[#f4f7fb] p-6 text-slate-600"
+      >
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-100 bg-white shadow-sm">
+          <LoaderCircle className="animate-spin text-blue-600" size={30} />
+        </div>
+        <p className="mt-4 text-sm font-extrabold text-slate-800">
+          Loading booking details...
+        </p>
+        <p className="mt-1 text-xs font-medium text-slate-400">
+          Fetching customer and service records
+        </p>
       </div>
     );
   }
 
-  // BOOKING NOT FOUND
+  // BOOKING NOT FOUND STATE
   if (!booking) {
     return (
-      <div className="bd-center">
-        <ClipboardList size={45} />
-        <h2>Booking not found</h2>
+      <div
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        className="flex min-h-screen flex-col items-center justify-center bg-[#f4f7fb] p-6 text-center"
+      >
+        <div className="w-full max-w-sm rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+            <ClipboardList size={32} />
+          </div>
 
-        <button
-          onClick={() => navigate(-1)}
-          className="bd-back-btn"
-        >
-          Go Back
-        </button>
+          <h2 className="text-xl font-extrabold text-slate-900">
+            Booking Not Found
+          </h2>
+
+          <p className="mt-2 text-xs font-medium leading-6 text-slate-500 sm:text-sm">
+            This booking may have been removed or the link is invalid.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 py-3 text-sm font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 active:scale-95"
+          >
+            <ArrowLeft size={16} />
+            Go Back
+          </button>
+        </div>
       </div>
     );
   }
 
+  const statusMeta = getStatusMeta(booking.status);
+  const baseOffer = Number(booking.userOffer) || 0;
+
   return (
-    <div className="bd-page">
+    <>
       <style>{`
-        .bd-page {
-          min-height: 100vh;
-          background: #f7f7fc;
-          padding: 28px;
-          color: #25233a;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
-        .bd-container {
-          max-width: 1200px;
-          margin: auto;
-        }
-
-        .bd-topbar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 15px;
-          margin-bottom: 25px;
-        }
-
-        .bd-back-btn {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          border: 1px solid #e5e2f0;
-          background: white;
-          color: #5140a0;
-          border-radius: 11px;
-          padding: 11px 16px;
-          font-weight: 600;
-          cursor: pointer;
-        }
-
-        .bd-id {
-          font-size: 13px;
-          color: #77748b;
-          word-break: break-all;
-        }
-
-        .bd-hero {
-          background: linear-gradient(120deg, #5141a5, #8b5cf6);
-          border-radius: 20px;
-          padding: 28px;
-          color: white;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 20px;
-          margin-bottom: 23px;
-          box-shadow: 0 12px 30px #6552b326;
-        }
-
-        .bd-hero h1 {
-          font-size: 27px;
-          font-weight: 800;
-          margin: 8px 0;
-        }
-
-        .bd-hero p {
-          color: #e9e4ff;
-          font-size: 14px;
-        }
-
-        .bd-status {
-          display: inline-flex;
-          padding: 8px 14px;
-          border-radius: 30px;
-          font-size: 12px;
-          font-weight: 800;
-          text-transform: capitalize;
-        }
-
-        .bd-status.pending {
-          background: #fff3d7;
-          color: #a66a00;
-        }
-
-        .bd-status.accepted {
-          background: #dff8e9;
-          color: #168348;
-        }
-
-        .bd-status.completed {
-          background: #dceaff;
-          color: #2459a6;
-        }
-
-        .bd-status.rejected,
-        .bd-status.cancelled {
-          background: #ffe2e5;
-          color: #c33248;
-        }
-
-        .bd-layout {
-          display: grid;
-          grid-template-columns: 1.5fr 1fr;
-          gap: 22px;
-          align-items: start;
-        }
-
-        .bd-main,
-        .bd-side {
-          display: grid;
-          gap: 20px;
-        }
-
-        .bd-card {
-          background: white;
-          border: 1px solid #eeecf5;
-          border-radius: 17px;
-          padding: 22px;
-          box-shadow: 0 5px 20px #25233a08;
-        }
-
-        .bd-card-title {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-size: 17px;
-          font-weight: 800;
-          margin-bottom: 20px;
-        }
-
-        .bd-card-title svg {
-          color: #7659d8;
-        }
-
-        .bd-customer {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-        }
-
-        .bd-avatar {
-          width: 58px;
-          height: 58px;
-          border-radius: 16px;
-          object-fit: cover;
-          background: #eee9ff;
-        }
-
-        .bd-avatar-fallback {
-          display: grid;
-          place-items: center;
-          font-size: 23px;
-          font-weight: 800;
-          color: #684cc4;
-        }
-
-        .bd-customer h3 {
-          font-size: 17px;
-          font-weight: 800;
-          margin-bottom: 4px;
-        }
-
-        .bd-customer p,
-        .bd-muted {
-          color: #858296;
-          font-size: 13px;
-          margin-top: 5px;
-          word-break: break-word;
-        }
-
-        .bd-info-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 18px;
-          margin-top: 23px;
-        }
-
-        .bd-info-item span {
-          display: block;
-          font-size: 12px;
-          color: #9290a2;
-          margin-bottom: 6px;
-        }
-
-        .bd-info-item strong {
-          font-size: 14px;
-          font-weight: 700;
-          word-break: break-word;
-        }
-
-        .bd-address-card {
-          padding: 17px;
-          border: 1px solid #eeecf5;
-          border-radius: 13px;
-          background: #fcfbff;
-        }
-
-        .bd-address-heading {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin-bottom: 13px;
-        }
-
-        .bd-address-heading h3 {
-          font-size: 14px;
-          font-weight: 800;
-        }
-
-        .bd-icon-box {
-          width: 35px;
-          height: 35px;
-          display: grid;
-          place-items: center;
-          border-radius: 10px;
-          color: #7659d8;
-          background: #f0ebff;
-        }
-
-        .bd-address-line {
-          font-size: 14px;
-          font-weight: 700;
-          line-height: 1.6;
-        }
-
-        .bd-description {
-          color: #77748b;
-          font-size: 14px;
-          line-height: 1.7;
-          background: #faf9ff;
-          padding: 14px;
-          border-radius: 11px;
-        }
-
-        .bd-offer {
-          background: #f5f1ff;
-          padding: 17px;
-          border-radius: 13px;
-          margin-bottom: 18px;
-        }
-
-        .bd-offer span {
-          color: #77718d;
-          font-size: 12px;
-        }
-
-        .bd-offer strong {
-          display: block;
-          color: #6548bd;
-          font-size: 26px;
-          margin-top: 5px;
-        }
-
-        .bd-price-input {
-          width: 100%;
-          border: 1px solid #e5e1f0;
-          outline: none;
-          border-radius: 11px;
-          padding: 13px;
-          margin: 9px 0 15px;
-          font-size: 15px;
-          box-sizing: border-box;
-        }
-
-        .bd-price-input:focus {
-          border-color: #8064dd;
-          box-shadow: 0 0 0 3px #8064dd18;
-        }
-
-        .bd-actions {
-          display: grid;
-          gap: 10px;
-        }
-
-        .bd-action-btn {
-          width: 100%;
-          border: none;
-          border-radius: 11px;
-          padding: 13px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          gap: 8px;
-          font-weight: 700;
-          cursor: pointer;
-          transition: .2s;
-        }
-
-        .bd-action-btn:disabled {
-          opacity: .55;
-          cursor: not-allowed;
-        }
-
-        .bd-accept {
-          background: #654bc1;
-          color: white;
-        }
-
-        .bd-accept:hover:not(:disabled) {
-          background: #5038a5;
-        }
-
-        .bd-direct-accept {
-          background: #dcfce7;
-          color: #15803d;
-        }
-
-        .bd-direct-accept:hover:not(:disabled) {
-          background: #bbf7d0;
-        }
-
-        .bd-reject {
-          background: #fff0f1;
-          color: #d14355;
-        }
-
-        .bd-status-btn {
-          background: #f0ebff;
-          color: #654bc1;
-        }
-
-        .bd-message {
-          background: #eaf2ff;
-          color: #2563eb;
-        }
-
-        .bd-message:hover:not(:disabled) {
-          background: #dbeafe;
-        }
-
-        .bd-center {
-          min-height: 65vh;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 13px;
-          color: #77748b;
-        }
-
-        .bd-spinner {
-          animation: bd-spin 1s linear infinite;
-        }
-
-        @keyframes bd-spin {
-          to { transform: rotate(360deg); }
-        }
-
-        @media(max-width: 800px) {
-          .bd-layout {
-            grid-template-columns: 1fr;
+        @keyframes bdWaveUp {
+          0% {
+            opacity: 0;
+            transform: translateY(20px) scale(0.985);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
           }
         }
 
-        @media(max-width: 550px) {
-          .bd-page {
-            padding: 15px;
-          }
+        @keyframes bdBtnShine {
+          0% { transform: translateX(-140%) skewX(-18deg); }
+          55%, 100% { transform: translateX(260%) skewX(-18deg); }
+        }
 
-          .bd-hero {
-            padding: 21px;
-            align-items: flex-start;
-            flex-direction: column;
-          }
+        @keyframes bdOrbFloat {
+          0%, 100% { transform: translateY(0px) scale(1); }
+          50% { transform: translateY(-9px) scale(1.04); }
+        }
 
-          .bd-hero h1 {
-            font-size: 23px;
-          }
+        .bd-wave-1 { opacity: 0; animation: bdWaveUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards; }
+        .bd-wave-2 { opacity: 0; animation: bdWaveUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards; }
+        .bd-wave-3 { opacity: 0; animation: bdWaveUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards; }
+        .bd-wave-4 { opacity: 0; animation: bdWaveUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards; }
 
-          .bd-card {
-            padding: 17px;
-          }
+        .bd-shine::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 45%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.45),
+            transparent
+          );
+          animation: bdBtnShine 3.2s infinite;
+        }
 
-          .bd-info-grid {
-            gap: 15px 10px;
-          }
-
-          .bd-topbar {
-            align-items: flex-start;
-          }
-
-          .bd-id {
-            font-size: 11px;
-          }
+        .bd-orb {
+          animation: bdOrbFloat 6s ease-in-out infinite;
         }
       `}</style>
 
-      <div className="bd-container">
-        {/* TOP BAR */}
+      <div
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#eef4fc] via-[#f8fafd] to-[#eef5ff] px-4 py-6 text-slate-800 sm:px-6 sm:py-8 lg:px-8"
+      >
+        {/* Subtle Ambient Background Orbs */}
+        <div className="bd-orb pointer-events-none fixed -left-24 top-20 h-80 w-80 rounded-full bg-blue-300/20 blur-3xl" />
+        <div
+          className="bd-orb pointer-events-none fixed -bottom-24 -right-24 h-80 w-80 rounded-full bg-sky-300/20 blur-3xl"
+          style={{ animationDelay: "2s" }}
+        />
 
-        <div className="bd-topbar">
-          <button
-            className="bd-back-btn"
-            onClick={() => navigate(-1)}
-          >
-            <ArrowLeft size={17} />
-            Back
-          </button>
+        <div className="relative z-10 mx-auto max-w-6xl">
+          {/* =====================================
+              TOP BAR
+          ====================================== */}
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="group inline-flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-4 py-2.5 text-xs font-extrabold text-slate-700 shadow-2xs transition-all duration-200 hover:-translate-x-1 hover:border-blue-300 hover:text-blue-600 active:scale-95 sm:text-sm"
+            >
+              <ArrowLeft
+                size={16}
+                className="transition-transform duration-200 group-hover:-translate-x-0.5"
+              />
+              Back to Bookings
+            </button>
 
-          <span className="bd-id">
-            Booking ID: #{booking._id}
-          </span>
-        </div>
-
-        {/* HERO */}
-
-        <div className="bd-hero">
-          <div>
-            <p>MECHANIC DASHBOARD / BOOKING DETAILS</p>
-
-            <h1>Booking Overview</h1>
-
-            <p>
-              View customer information and manage this service request.
-            </p>
+            <button
+              type="button"
+              onClick={handleCopyId}
+              title="Click to copy Booking ID"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-600 shadow-2xs transition hover:border-blue-300 hover:text-blue-700"
+            >
+              <span className="text-slate-400">ID:</span>
+              <span className="font-mono font-extrabold text-slate-800">
+                #{booking._id}
+              </span>
+              {copiedId ? (
+                <Check size={14} className="text-emerald-600" />
+              ) : (
+                <Copy size={13} className="text-blue-600" />
+              )}
+            </button>
           </div>
 
-          <span className={`bd-status ${statusClass(booking.status)}`}>
-            {booking.status}
-          </span>
-        </div>
+          {/* =====================================
+              HERO HEADER BANNER
+          ====================================== */}
+          <section className="bd-wave-1 relative mb-6 overflow-hidden rounded-3xl border border-blue-200/60 bg-gradient-to-r from-blue-700 via-blue-600 to-sky-500 p-6 text-white shadow-[0_20px_50px_rgba(37,99,235,0.22)] sm:p-8">
+            <div className="pointer-events-none absolute -right-12 -top-20 h-60 w-60 rounded-full border-[32px] border-white/[0.08]" />
+            <div className="pointer-events-none absolute -bottom-20 right-[30%] h-48 w-48 rounded-full bg-sky-300/20 blur-2xl" />
 
-        <div className="bd-layout">
-          {/* LEFT SIDE */}
-
-          <div className="bd-main">
-            {/* CUSTOMER DETAILS */}
-
-            <div className="bd-card">
-              <div className="bd-card-title">
-                <UserRound size={20} />
-                Customer Information
-              </div>
-
-              <div className="bd-customer">
-                {booking.user?.profilePhoto ? (
-                  <img
-                    src={booking.user.profilePhoto}
-                    alt="Customer"
-                    className="bd-avatar"
-                  />
-                ) : (
-                  <div className="bd-avatar bd-avatar-fallback">
-                    {booking.user?.name?.charAt(0)?.toUpperCase() || "U"}
-                  </div>
-                )}
-
-                <div>
-                  <h3>{booking.user?.name || "Customer"}</h3>
-                  <p>Customer</p>
-                </div>
-              </div>
-
-              <div className="bd-info-grid">
-                <div className="bd-info-item">
-                  <span>
-                    <Mail size={13} /> Email
-                  </span>
-
-                  <strong>
-                    {booking.user?.email || "N/A"}
-                  </strong>
-                </div>
-
-                <div className="bd-info-item">
-                  <span>
-                    <Phone size={13} /> Phone
-                  </span>
-
-                  <strong>
-                    {booking.user?.phone || "N/A"}
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            {/* SERVICE DETAILS */}
-
-            <div className="bd-card">
-              <div className="bd-card-title">
-                <Wrench size={20} />
-                Service Information
-              </div>
-
-              <div className="bd-info-grid">
-                <div className="bd-info-item">
-                  <span>Service Category</span>
-                  <strong>{booking.service || "N/A"}</strong>
-                </div>
-
-                <div className="bd-info-item">
-                  <span>Booking Status</span>
-
-                  <strong style={{ textTransform: "capitalize" }}>
-                    {booking.status || "N/A"}
-                  </strong>
-                </div>
-
-                <div className="bd-info-item">
-                  <span>
-                    <CalendarDays size={13} /> Booking Date
-                  </span>
-
-                  <strong>{formatDate(booking.createdAt)}</strong>
-                </div>
-
-                <div className="bd-info-item">
-                  <span>
-                    <Clock size={13} /> Booking Time
-                  </span>
-
-                  <strong>{formatTime(booking.createdAt)}</strong>
-                </div>
-              </div>
-
-              <div style={{ marginTop: 22 }}>
-                <div className="bd-info-item">
-                  <span>
-                    <FileText size={13} /> Problem Description
+            <div className="relative z-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+              <div>
+                <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 backdrop-blur-xs">
+                  <Sparkles size={12} className="text-sky-200" />
+                  <span className="text-[10px] font-extrabold uppercase tracking-[1.6px] text-white">
+                    Mechanic Dashboard • Booking Details
                   </span>
                 </div>
 
-                <p className="bd-description">
-                  {booking.description || "No description provided."}
+                <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                  {booking.service || "Service Request"}{" "}
+                  <span className="text-sky-200">Overview</span>
+                </h1>
+
+                <p className="mt-1.5 max-w-xl text-xs font-medium leading-6 text-blue-50 sm:text-sm">
+                  Review customer details, negotiate or accept service pricing,
+                  and manage real-time job progress.
                 </p>
               </div>
-            </div>
 
-            {/* ADDRESSES */}
-
-            <div className="bd-card">
-              <div className="bd-card-title">
-                <MapPin size={20} />
-                Location Information
-              </div>
-
-              <div style={{ display: "grid", gap: 14 }}>
-                <AddressCard
-                  title="Customer Service Location"
-                  address={booking.userAddress}
-                />
-
-                <AddressCard
-                  title="Mechanic / Shop Address"
-                  address={booking.mechanicAddress}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT SIDE */}
-
-          <div className="bd-side">
-            {/* PRICE */}
-
-            <div className="bd-card">
-              <div className="bd-card-title">
-                <IndianRupee size={20} />
-                Booking Price
-              </div>
-
-              <div className="bd-offer">
-                <span>Customer Offered Price</span>
-
-                <strong>₹{booking.userOffer ?? 0}</strong>
-              </div>
-
-              {/* PENDING BOOKING */}
-
-              {isPending && (
-                <>
-                  <div
-                    style={{
-                      background: "#ecfdf5",
-                      border: "1px solid #bbf7d0",
-                      borderRadius: 11,
-                      padding: 14,
-                      marginBottom: 18,
-                    }}
-                  >
-                    <p
-                      style={{
-                        color: "#166534",
-                        fontSize: 13,
-                        lineHeight: 1.6,
-                      }}
-                    >
-                      If you agree with the customer's offered price,
-                      accept it directly. No further price approval
-                      will be required from the customer.
-                    </p>
-                  </div>
-
-                  {/* DIRECT ACCEPT CUSTOMER OFFER */}
-
-                  <button
-                    className="bd-action-btn bd-direct-accept"
-                    onClick={handleAcceptUserOffer}
-                    disabled={actionLoading || offerLoading}
-                  >
-                    {offerLoading ? (
-                      <LoaderCircle
-                        className="bd-spinner"
-                        size={18}
-                      />
-                    ) : (
-                      <CheckCircle2 size={18} />
-                    )}
-
-                    {offerLoading
-                      ? "Accepting Offer..."
-                      : `Accept Customer Offer ₹${booking.userOffer ?? 0}`}
-                  </button>
-
-                  {/* COUNTER OFFER OPTION */}
-
-                  <div
-                    style={{
-                      textAlign: "center",
-                      margin: "20px 0",
-                      color: "#9290a2",
-                      fontSize: 12,
-                    }}
-                  >
-                    OR SEND YOUR OWN PRICE
-                  </div>
-
-                  <div className="bd-info-item">
-                    <span>Your Counter Offer (₹)</span>
-                  </div>
-
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="Enter your service price"
-                    className="bd-price-input"
-                    value={price}
-                    onChange={(e) => setPrice(e.target.value)}
-                    disabled={actionLoading || offerLoading}
-                  />
-
-                  <div className="bd-actions">
-                    <button
-                      className="bd-action-btn bd-accept"
-                      onClick={handleAccept}
-                      disabled={actionLoading || offerLoading}
-                    >
-                      {actionLoading ? (
-                        <LoaderCircle
-                          className="bd-spinner"
-                          size={18}
-                        />
-                      ) : (
-                        <IndianRupee size={18} />
-                      )}
-
-                      Send Counter Offer
-                    </button>
-
-                    <button
-                      className="bd-action-btn bd-reject"
-                      onClick={() =>
-                        dispatch(openRejectBookingPopup(BookingId))
-                      }
-                      disabled={actionLoading || offerLoading}
-                    >
-                      <XCircle size={18} />
-                      Reject Booking
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {/* ACCEPTED BOOKING */}
-
-              {isAccepted && (
-                <div className="bd-info-item">
-                  <span>Confirmed Service Price</span>
-
-                  <strong>
-                    ₹{booking.finalPrice ?? booking.mechanicPrice ?? 0}
-                  </strong>
-
-                  {isPriceAccepted && (
-                    <p
-                      style={{
-                        color: "#15803d",
-                        fontSize: 12,
-                        marginTop: 8,
-                      }}
-                    >
-                      <CheckCircle2
-                        size={14}
-                        style={{
-                          display: "inline",
-                          verticalAlign: "middle",
-                          marginRight: 5,
-                        }}
-                      />
-                      Final price confirmed
-                    </p>
-                  )}
-
-                  {!isPriceAccepted && (
-                    <p
-                      style={{
-                        color: "#b45309",
-                        fontSize: 12,
-                        marginTop: 8,
-                      }}
-                    >
-                      Waiting for customer to accept your counter offer.
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* MESSAGE CUSTOMER */}
-
-            <div className="bd-card">
-              <div className="bd-card-title">
-                <MessageCircle size={20} />
-                Customer Communication
-              </div>
-
-              <p
-                className="bd-muted"
-                style={{ marginBottom: 15 }}
-              >
-                Discuss the service issue and share updates with your customer.
-              </p>
-
-              <button
-                className="bd-action-btn bd-message"
-                onClick={handleMessage}
-                disabled={messageLoading}
-              >
-                {messageLoading ? (
-                  <LoaderCircle
-                    className="bd-spinner"
-                    size={18}
-                  />
-                ) : (
-                  <MessageCircle size={18} />
-                )}
-
-                {messageLoading
-                  ? "Opening Chat..."
-                  : "Message Customer"}
-              </button>
-            </div>
-
-            {/* STATUS MANAGEMENT */}
-
-            {(isAccepted || isInProgress) && (
-              <div className="bd-card">
-                <div className="bd-card-title">
-                  <RefreshCw size={20} />
-                  Update Booking Status
-                </div>
-
-                <p
-                  className="bd-muted"
-                  style={{ marginBottom: 15 }}
+              <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                <span
+                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold capitalize shadow-sm ${statusMeta.pill}`}
                 >
-                  Update the progress of this service request.
-                </p>
+                  <span className="relative flex h-2.5 w-2.5">
+                    {statusMeta.pulse && (
+                      <span
+                        className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${statusMeta.dot}`}
+                      />
+                    )}
+                    <span
+                      className={`relative inline-flex h-2.5 w-2.5 rounded-full ${statusMeta.dot}`}
+                    />
+                  </span>
+                  {booking.status}
+                </span>
 
-                <div className="bd-actions">
-                  {/* START SERVICE */}
+                <span className="text-[11px] font-semibold text-blue-100">
+                  Requested on {formatDate(booking.createdAt)}
+                </span>
+              </div>
+            </div>
+          </section>
 
-                  {isAccepted && (
-                    <>
-                      {!isPriceAccepted && (
-                        <div
-                          style={{
-                            background: "#fffbeb",
-                            border: "1px solid #fde68a",
-                            borderRadius: 11,
-                            padding: 13,
-                            marginBottom: 5,
-                          }}
-                        >
-                          <p
-                            style={{
-                              fontSize: 12,
-                              color: "#92400e",
-                              lineHeight: 1.6,
-                            }}
-                          >
-                            Customer must accept your counter offer
-                            before you can start the service.
-                          </p>
-                        </div>
-                      )}
+          {/* =====================================
+              4-STEP SERVICE PROGRESS TRACKER
+          ====================================== */}
+          {!isRejectedOrCancelled ? (
+            <section className="bd-wave-2 mb-6 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_8px_25px_rgba(15,23,42,0.03)] sm:px-8">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {[
+                  {
+                    key: "pending",
+                    label: "Request Sent",
+                    desc: "Awaiting review",
+                  },
+                  {
+                    key: "accepted",
+                    label: "Accepted",
+                    desc: "Price & slot confirmed",
+                  },
+                  {
+                    key: "in-progress",
+                    label: "In Progress",
+                    desc: "Technician working",
+                  },
+                  {
+                    key: "completed",
+                    label: "Completed",
+                    desc: "Service finished",
+                  },
+                ].map((step, index) => {
+                  const isDone = currentStepIndex >= index;
+                  const isCurrent = currentStepIndex === index;
 
-                      <button
-                        className="bd-action-btn bd-status-btn"
-                        onClick={() =>
-                          handleStatusUpdate("in-progress")
-                        }
-                        disabled={actionLoading || !isPriceAccepted}
+                  return (
+                    <div
+                      key={step.key}
+                      className={`flex items-center gap-3 rounded-2xl border p-3 transition-all ${
+                        isCurrent
+                          ? "border-blue-300 bg-blue-50/70 shadow-2xs"
+                          : isDone
+                            ? "border-emerald-200/80 bg-emerald-50/40"
+                            : "border-slate-100 bg-slate-50/50 opacity-60"
+                      }`}
+                    >
+                      <div
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${
+                          isCurrent
+                            ? "bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-xs"
+                            : isDone
+                              ? "bg-emerald-500 text-white"
+                              : "bg-slate-200 text-slate-500"
+                        }`}
                       >
-                        {actionLoading ? (
-                          <LoaderCircle
-                            className="bd-spinner"
-                            size={18}
-                          />
-                        ) : (
-                          <Wrench size={17} />
-                        )}
+                        {isDone && !isCurrent ? <Check size={15} /> : index + 1}
+                      </div>
 
-                        Mark In Progress
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-extrabold text-slate-900">
+                          {step.label}
+                        </p>
+                        <p className="truncate text-[10px] font-medium text-slate-500">
+                          {step.desc}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ) : (
+            <section className="bd-wave-2 mb-6 flex items-center gap-3.5 rounded-3xl border border-rose-200 bg-rose-50/90 p-5 text-rose-800">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-white">
+                <AlertTriangle size={20} />
+              </div>
+              <div>
+                <h3 className="text-sm font-extrabold capitalize">
+                  Booking {booking.status}
+                </h3>
+                <p className="mt-0.5 text-xs font-medium text-rose-700">
+                  This service request has been {normalizedStatus} and requires
+                  no further action.
+                </p>
+              </div>
+            </section>
+          )}
+
+          {/* =====================================
+              MAIN 2-COLUMN LAYOUT
+          ====================================== */}
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+            {/* =====================================
+                LEFT COLUMN (7 COLS): CUSTOMER, SERVICE, ADDRESSES
+            ====================================== */}
+            <div className="bd-wave-3 space-y-6 lg:col-span-7">
+              {/* CUSTOMER INFORMATION CARD */}
+              <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+                <div className="mb-5 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                      <UserRound size={20} />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                        Customer Information
+                      </h2>
+                      <p className="text-xs font-medium text-slate-400">
+                        Verified FixNear customer details
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">
+                    <ShieldCheck size={13} />
+                    Verified
+                  </span>
+                </div>
+
+                {/* Avatar & Name Header */}
+                <div className="flex items-center gap-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+                  {booking.user?.profilePhoto ? (
+                    <img
+                      src={booking.user.profilePhoto}
+                      alt="Customer"
+                      className="h-15 w-15 rounded-2xl object-cover ring-2 ring-blue-100 shadow-xs"
+                    />
+                  ) : (
+                    <div className="flex h-15 w-15 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-2xl font-extrabold text-white shadow-sm">
+                      {booking.user?.name?.charAt(0)?.toUpperCase() || "U"}
+                    </div>
+                  )}
+
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-extrabold text-slate-900 sm:text-lg">
+                      {booking.user?.name || "Customer"}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-bold text-blue-600">
+                      Customer Account
+                    </p>
+                  </div>
+                </div>
+
+                {/* Email & Phone Grid */}
+                <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                  <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                      <Mail size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Email Address
+                      </p>
+                      <p className="mt-0.5 break-all text-xs font-extrabold text-slate-800 sm:text-sm">
+                        {booking.user?.email || "N/A"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                      <Phone size={18} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Phone Number
+                      </p>
+                      <p className="mt-0.5 text-xs font-extrabold text-slate-800 sm:text-sm">
+                        {booking.user?.phone || "N/A"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* SERVICE INFORMATION CARD */}
+              <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+                <div className="mb-5 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+                    <Wrench size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                      Service Information
+                    </h2>
+                    <p className="text-xs font-medium text-slate-400">
+                      Category, schedule, and problem summary
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-slate-200/70 bg-slate-50/60 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Service Category
+                    </p>
+                    <p className="mt-1 text-sm font-extrabold text-slate-900">
+                      {booking.service || "N/A"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-slate-200/70 bg-slate-50/60 p-3.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Booking Status
+                    </p>
+                    <p className="mt-1 text-sm font-extrabold capitalize text-blue-700">
+                      {booking.status || "N/A"}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3 rounded-2xl border border-slate-200/70 bg-slate-50/60 p-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                      <CalendarDays size={17} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Booking Date
+                      </p>
+                      <p className="mt-0.5 text-xs font-extrabold text-slate-800 sm:text-sm">
+                        {formatDate(booking.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 rounded-2xl border border-slate-200/70 bg-slate-50/60 p-3.5">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                      <Clock size={17} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Booking Time
+                      </p>
+                      <p className="mt-0.5 text-xs font-extrabold text-slate-800 sm:text-sm">
+                        {formatTime(booking.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Problem Description */}
+                <div className="mt-4">
+                  <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
+                    <FileText size={14} className="text-blue-600" />
+                    Problem Description
+                  </div>
+
+                  <div className="rounded-2xl border border-blue-100/80 bg-blue-50/40 p-4 text-xs font-medium leading-6 text-slate-700 sm:text-sm">
+                    {booking.description || "No description provided."}
+                  </div>
+                </div>
+              </div>
+
+              {/* LOCATION INFORMATION CARD */}
+              <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+                <div className="mb-5 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                    <MapPin size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                      Location Information
+                    </h2>
+                    <p className="text-xs font-medium text-slate-400">
+                      Customer doorstep & workshop addresses
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4">
+                  <AddressCard
+                    title="Customer Service Location"
+                    subtitle="Where the repair is requested"
+                    address={booking.userAddress}
+                    accent="bg-blue-50 text-blue-600"
+                  />
+
+                  <AddressCard
+                    title="Mechanic / Shop Address"
+                    subtitle="Your registered workshop location"
+                    address={booking.mechanicAddress}
+                    accent="bg-sky-50 text-sky-600"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* =====================================
+                RIGHT COLUMN (5 COLS): PRICING, CHAT, STATUS
+            ====================================== */}
+            <div className="bd-wave-4 space-y-6 lg:col-span-5">
+              {/* BOOKING PRICE & NEGOTIATION CARD */}
+              <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_12px_35px_rgba(15,23,42,0.05)]">
+                <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-500" />
+
+                <div className="p-6">
+                  <div className="mb-5 flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                      <IndianRupee size={20} />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                        Booking Price
+                      </h2>
+                      <p className="text-xs font-medium text-slate-400">
+                        Offer negotiation & service fee
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Customer Offer Banner */}
+                  <div className="mb-5 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50/90 via-sky-50/60 to-white p-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-600">
+                        Customer Offered Price
+                      </span>
+                      <span className="rounded-full bg-blue-100/80 px-2.5 py-0.5 text-[10px] font-extrabold text-blue-700">
+                        Initial Offer
+                      </span>
+                    </div>
+
+                    <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-blue-700">
+                      ₹{booking.userOffer ?? 0}
+                    </p>
+                  </div>
+
+                  {/* PENDING STATE ACTIONS */}
+                  {isPending && (
+                    <>
+                      <div className="mb-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/80 p-3.5">
+                        <p className="text-xs font-medium leading-5 text-emerald-800">
+                          If you agree with the customer's offered price, accept
+                          it directly — no extra customer approval will be
+                          needed.
+                        </p>
+                      </div>
+
+                      {/* DIRECT ACCEPT CUSTOMER OFFER */}
+                      <button
+                        type="button"
+                        onClick={handleAcceptUserOffer}
+                        disabled={actionLoading || offerLoading}
+                        className="bd-shine relative flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 px-4 text-sm font-extrabold text-white shadow-[0_10px_22px_rgba(16,185,129,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+                      >
+                        {offerLoading ? (
+                          <LoaderCircle className="animate-spin" size={18} />
+                        ) : (
+                          <CheckCircle2 size={18} />
+                        )}
+                        <span>
+                          {offerLoading
+                            ? "Accepting Offer..."
+                            : `Accept Customer Offer ₹${booking.userOffer ?? 0}`}
+                        </span>
                       </button>
+
+                      {/* DIVIDER */}
+                      <div className="my-5 flex items-center gap-3">
+                        <div className="h-px flex-1 bg-slate-200" />
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                          Or Send Counter Offer
+                        </span>
+                        <div className="h-px flex-1 bg-slate-200" />
+                      </div>
+
+                      {/* COUNTER OFFER INPUT */}
+                      <div>
+                        <div className="mb-2 flex items-center justify-between">
+                          <label className="text-xs font-extrabold text-slate-700">
+                            Your Counter Offer (₹)
+                          </label>
+
+                          <div className="flex items-center gap-1">
+                            {[50, 100, 200].map((bump) => (
+                              <button
+                                key={bump}
+                                type="button"
+                                disabled={actionLoading || offerLoading}
+                                onClick={() => setPrice(baseOffer + bump)}
+                                className="rounded-lg border border-blue-200 bg-blue-50/70 px-2 py-0.5 text-[10px] font-extrabold text-blue-700 transition hover:bg-blue-600 hover:text-white"
+                              >
+                                +₹{bump}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="mb-4 flex h-12 items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 transition-all focus-within:border-blue-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-500/10">
+                          <IndianRupee
+                            size={17}
+                            className="shrink-0 text-blue-600"
+                          />
+                          <input
+                            type="number"
+                            min="1"
+                            placeholder="Enter your service price"
+                            value={price}
+                            onChange={(e) => setPrice(e.target.value)}
+                            disabled={actionLoading || offerLoading}
+                            className="w-full bg-transparent text-sm font-extrabold text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-400"
+                          />
+                        </div>
+
+                        <div className="space-y-2.5">
+                          <button
+                            type="button"
+                            onClick={handleAccept}
+                            disabled={actionLoading || offerLoading}
+                            className="bd-shine relative flex h-11.5 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(37,99,235,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+                          >
+                            {actionLoading ? (
+                              <LoaderCircle
+                                className="animate-spin"
+                                size={18}
+                              />
+                            ) : (
+                              <Send size={17} />
+                            )}
+                            <span>Send Counter Offer</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              dispatch(openRejectBookingPopup(BookingId))
+                            }
+                            disabled={actionLoading || offerLoading}
+                            className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/80 px-4 text-sm font-extrabold text-rose-600 transition-all duration-200 hover:border-rose-300 hover:bg-rose-600 hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+                          >
+                            <XCircle size={17} />
+                            <span>Reject Booking</span>
+                          </button>
+                        </div>
+                      </div>
                     </>
                   )}
 
-                  {/* COMPLETE SERVICE */}
+                  {/* ACCEPTED / ONGOING / COMPLETED PRICE DISPLAY */}
+                  {!isPending && (
+                    <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+                      <span className="text-xs font-bold text-slate-500">
+                        Confirmed Service Price
+                      </span>
 
-                  {isInProgress && (
-                    <button
-                      className="bd-action-btn bd-accept"
-                      onClick={() =>
-                        handleStatusUpdate("completed")
-                      }
-                      disabled={actionLoading}
-                    >
-                      {actionLoading ? (
-                        <LoaderCircle
-                          className="bd-spinner"
-                          size={18}
-                        />
+                      <p className="mt-1 text-2xl font-extrabold text-slate-900">
+                        ₹{booking.finalPrice ?? booking.mechanicPrice ?? 0}
+                      </p>
+
+                      {isPriceAccepted ? (
+                        <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-700">
+                          <CheckCircle2 size={14} />
+                          Final price confirmed
+                        </div>
                       ) : (
-                        <CheckCircle2 size={17} />
+                        <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">
+                          <Clock size={14} />
+                          Waiting for customer to accept your counter offer
+                        </div>
                       )}
-
-                      Mark Completed
-                    </button>
+                    </div>
                   )}
                 </div>
               </div>
-            )}
 
-            {/* COMPLETED MESSAGE */}
-
-            {isCompleted && (
-              <div className="bd-card">
-                <div className="bd-card-title">
-                  <CheckCircle2 size={20} />
-                  Service Completed
+              {/* MESSAGE CUSTOMER CARD */}
+              <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+                <div className="mb-3 flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+                    <MessageCircle size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-extrabold text-slate-900">
+                      Customer Communication
+                    </h2>
+                    <p className="text-xs font-medium text-slate-400">
+                      Direct real-time chat
+                    </p>
+                  </div>
                 </div>
 
-                <p className="bd-muted">
-                  This booking has been marked as completed successfully.
+                <p className="mb-4 text-xs font-medium leading-6 text-slate-500">
+                  Discuss the appliance issue, clarify spare parts, and share
+                  arrival updates with your customer.
                 </p>
+
+                <button
+                  type="button"
+                  onClick={handleMessage}
+                  disabled={messageLoading}
+                  className="flex h-11.5 w-full items-center justify-center gap-2 rounded-2xl border border-sky-200 bg-sky-50/90 px-4 text-sm font-extrabold text-sky-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-600 hover:text-white hover:shadow-[0_8px_18px_rgba(2,132,199,0.22)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+                >
+                  {messageLoading ? (
+                    <LoaderCircle className="animate-spin" size={18} />
+                  ) : (
+                    <MessageCircle size={18} />
+                  )}
+                  <span>
+                    {messageLoading ? "Opening Chat..." : "Message Customer"}
+                  </span>
+                </button>
               </div>
-            )}
+
+              {/* STATUS MANAGEMENT CARD */}
+              {(isAccepted || isInProgress) && (
+                <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)]">
+                  <div className="mb-3 flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                      <RefreshCw size={20} />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-extrabold text-slate-900">
+                        Update Booking Status
+                      </h2>
+                      <p className="text-xs font-medium text-slate-400">
+                        Move this job to the next stage
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="mb-4 text-xs font-medium leading-6 text-slate-500">
+                    Keep your customer informed by updating the live status of
+                    this service request.
+                  </p>
+
+                  <div className="space-y-3">
+                    {isAccepted && (
+                      <>
+                        {!isPriceAccepted && (
+                          <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs font-medium leading-5 text-amber-800">
+                            Customer must accept your counter offer before you
+                            can start the service.
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => handleStatusUpdate("in-progress")}
+                          disabled={actionLoading || !isPriceAccepted}
+                          className="bd-shine relative flex h-11.5 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(37,99,235,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {actionLoading ? (
+                            <LoaderCircle className="animate-spin" size={18} />
+                          ) : (
+                            <Wrench size={17} />
+                          )}
+                          <span>Mark In Progress</span>
+                        </button>
+                      </>
+                    )}
+
+                    {isInProgress && (
+                      <button
+                        type="button"
+                        onClick={() => handleStatusUpdate("completed")}
+                        disabled={actionLoading}
+                        className="bd-shine relative flex h-11.5 w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 px-4 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(16,185,129,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+                      >
+                        {actionLoading ? (
+                          <LoaderCircle className="animate-spin" size={18} />
+                        ) : (
+                          <CheckCircle2 size={17} />
+                        )}
+                        <span>Mark Completed</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* COMPLETED BANNER CARD */}
+              {isCompleted && (
+                <div className="rounded-3xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50 via-teal-50/50 to-white p-6 shadow-2xs">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-xs">
+                      <CheckCircle2 size={22} />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-extrabold text-emerald-950">
+                        Service Completed
+                      </h2>
+                      <p className="mt-0.5 text-xs font-medium text-emerald-700">
+                        This booking has been marked as completed successfully.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
+
+        {/* REJECT POPUP */}
+        {isRejectBookingPopupOpen && <RejectPopup />}
       </div>
-
-      {/* REJECT POPUP */}
-
-      {isRejectBookingPopupOpen && <RejectPopup />}
-    </div>
+    </>
   );
 };
