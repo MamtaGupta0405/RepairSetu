@@ -18,42 +18,50 @@ const services = [
   {
     name: "Refrigerator Repair",
     icon: Refrigerator,
-    color: "bg-blue-50 text-blue-600",
+    color:
+      "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white",
   },
   {
     name: "Washing Machine Repair",
     icon: WashingMachine,
-    color: "bg-violet-50 text-violet-600",
+    color:
+      "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white",
   },
   {
     name: "AC Repair",
     icon: Snowflake,
-    color: "bg-cyan-50 text-cyan-600",
+    color:
+      "bg-cyan-50 text-cyan-600 group-hover:bg-cyan-600 group-hover:text-white",
   },
   {
     name: "TV Repair",
     icon: Tv,
-    color: "bg-pink-50 text-pink-600",
+    color:
+      "bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white",
   },
   {
     name: "Microwave Repair",
     icon: Microwave,
-    color: "bg-orange-50 text-orange-600",
+    color:
+      "bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white",
   },
   {
     name: "Water Purifier Repair",
     icon: Droplets,
-    color: "bg-sky-50 text-sky-600",
+    color:
+      "bg-teal-50 text-teal-600 group-hover:bg-teal-600 group-hover:text-white",
   },
   {
     name: "Electrician",
     icon: Zap,
-    color: "bg-amber-50 text-amber-600",
+    color:
+      "bg-yellow-50 text-yellow-600 group-hover:bg-yellow-500 group-hover:text-white",
   },
   {
     name: "Other Electronics Repair",
     icon: Wrench,
-    color: "bg-emerald-50 text-emerald-600",
+    color:
+      "bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white",
   },
 ];
 
@@ -74,55 +82,72 @@ export const AllRepairServices = () => {
   const isAllServicesActive = !service;
 
   return (
-    <section className="border-b border-slate-100 bg-white">
-      <div className="mx-auto max-w-[1350px] px-4 py-5 sm:px-6 lg:px-8">
+    <section
+      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+      className="relative border-y border-slate-200/80 bg-white/85 backdrop-blur-md"
+    >
+      <div className="mx-auto max-w-[1350px] px-4 py-6 sm:px-6 lg:px-8">
         {/* Heading */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="h-5 w-1 rounded-full bg-purple-600" />
-
-              <h2 className="text-lg font-extrabold text-slate-800">
+            <div className="flex items-center gap-2.5">
+              <span className="h-6 w-1.5 rounded-full bg-gradient-to-b from-blue-600 to-sky-500" />
+              <h2 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
                 All Repair Services
               </h2>
             </div>
 
-            <p className="ml-3 mt-1 text-xs text-slate-500 sm:text-sm">
-              Choose a service to find nearby professionals
+            <p className="ml-4 mt-1 text-xs font-medium text-slate-500 sm:text-sm">
+              Select a category to discover verified technicians near your
+              doorstep
             </p>
           </div>
 
-          <span className="rounded-full bg-purple-50 px-3 py-1.5 text-xs font-bold text-purple-700">
-            08 Services
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/90 px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-xs">
+            <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+            08 Categories
           </span>
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 sm:gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 sm:gap-3.5">
           {/* All Services Option */}
           <button
+            type="button"
             onClick={() => navigate("/")}
-            className={`group flex min-h-[68px] items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all duration-200 sm:gap-3 sm:p-3 ${
+            className={`group relative flex min-h-[72px] items-center gap-3 rounded-2xl border p-3 text-left transition-all duration-250 sm:p-3.5 ${
               isAllServicesActive
-                ? "border-purple-300 bg-purple-50 shadow-sm"
-                : "border-slate-100 bg-white hover:border-purple-200 hover:bg-purple-50/50 hover:shadow-sm"
+                ? "border-blue-400 bg-gradient-to-br from-blue-50 via-sky-50/70 to-white shadow-[0_8px_22px_rgba(37,99,235,0.12)]"
+                : "border-slate-200/80 bg-slate-50/50 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-white hover:shadow-[0_10px_25px_rgba(37,99,235,0.09)]"
             }`}
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
-              <Grid2X2 size={21} strokeWidth={1.9} />
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-250 ${
+                isAllServicesActive
+                  ? "bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-sm"
+                  : "bg-blue-100/80 text-blue-600 group-hover:bg-blue-600 group-hover:text-white"
+              }`}
+            >
+              <Grid2X2 size={21} strokeWidth={2} />
             </div>
 
             <span
               className={`min-w-0 flex-1 text-xs font-bold leading-5 sm:text-sm ${
-                isAllServicesActive ? "text-purple-700" : "text-slate-700"
+                isAllServicesActive
+                  ? "text-blue-700"
+                  : "text-slate-700 group-hover:text-slate-900"
               }`}
             >
               All Services
             </span>
 
             <ArrowUpRight
-              size={15}
-              className="shrink-0 text-purple-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              size={16}
+              className={`shrink-0 transition-transform duration-250 ${
+                isAllServicesActive
+                  ? "text-blue-600"
+                  : "text-slate-400 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600"
+              }`}
             />
           </button>
 
@@ -133,34 +158,41 @@ export const AllRepairServices = () => {
 
             return (
               <button
+                type="button"
                 key={item.name}
                 onClick={() => handleServiceClick(item.name)}
-                className={`group flex min-h-[68px] items-center gap-2.5 rounded-xl border p-2.5 text-left transition-all duration-200 sm:gap-3 sm:p-3 ${
+                className={`group relative flex min-h-[72px] items-center gap-3 rounded-2xl border p-3 text-left transition-all duration-250 sm:p-3.5 ${
                   isActive
-                    ? "border-purple-300 bg-purple-50 shadow-sm"
-                    : "border-slate-100 bg-white hover:border-purple-200 hover:bg-purple-50/50 hover:shadow-sm"
+                    ? "border-blue-400 bg-gradient-to-br from-blue-50 via-sky-50/70 to-white shadow-[0_8px_22px_rgba(37,99,235,0.12)]"
+                    : "border-slate-200/80 bg-slate-50/50 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-white hover:shadow-[0_10px_25px_rgba(37,99,235,0.09)]"
                 }`}
               >
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${item.color}`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-all duration-250 ${
+                    isActive
+                      ? "bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-sm"
+                      : item.color
+                  }`}
                 >
-                  <Icon size={21} strokeWidth={1.9} />
+                  <Icon size={21} strokeWidth={2} />
                 </div>
 
                 <span
                   className={`min-w-0 flex-1 text-xs font-bold leading-5 sm:text-sm ${
-                    isActive ? "text-purple-700" : "text-slate-700"
+                    isActive
+                      ? "text-blue-700"
+                      : "text-slate-700 group-hover:text-slate-900"
                   }`}
                 >
                   {item.name}
                 </span>
 
                 <ArrowUpRight
-                  size={15}
-                  className={`shrink-0 transition ${
+                  size={16}
+                  className={`shrink-0 transition-transform duration-250 ${
                     isActive
-                      ? "text-purple-600"
-                      : "text-slate-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-purple-600"
+                      ? "text-blue-600"
+                      : "text-slate-400 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600"
                   }`}
                 />
               </button>
