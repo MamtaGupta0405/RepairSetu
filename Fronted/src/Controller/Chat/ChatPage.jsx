@@ -36,6 +36,8 @@ import {
   Image as ImageIcon,
   Check,
   CheckCheck,
+  ZoomIn,
+  ExternalLink,
 } from "lucide-react";
 
 import toast from "react-hot-toast";
@@ -56,7 +58,24 @@ export const ChatPage = () => {
       state.auth?.user ||
       state.user?.user;
 
-    return possibleUser?._id || possibleUser?.id || null;
+    if (possibleUser?._id || possibleUser?.id) {
+      return possibleUser._id || possibleUser.id;
+    }
+
+    // Refresh ke time Redux hydrate hone se pehle localStorage se ID lo
+    try {
+      for (const key of ["user", "userInfo", "authUser", "currentUser"]) {
+        const raw = localStorage.getItem(key);
+        if (!raw) continue;
+        const parsed = JSON.parse(raw);
+        const u = parsed?.user || parsed;
+        if (u?._id || u?.id) return u._id || u?.id;
+      }
+    } catch {
+      // ignore parse errors
+    }
+
+    return null;
   });
 
   // Latest user id ko ref mein rakha hai taaki socket effect dobara na chale
@@ -73,8 +92,37 @@ export const ChatPage = () => {
   const [replyingTo, setReplyingTo] = useState(null);
   const [contextMenu, setContextMenu] = useState(null);
 
-  // CUSTOM DELETE POPUP
+  // CUSTOM DELETE POPUP & LIGHTBOX
   const [deleteDialog, setDeleteDialog] = useState(null);
+  const [lightboxImage, setLightboxImage] = useState(null);
+
+  // LIVE MOBILE SWIPE FEEDBACK
+  const [swipingMsgId, setSwipingMsgId] = useState(null);
+  const [swipeOffset, setSwipeOffset] = useState(0);
+
+  // CACHED PEER DETAILS (Refresh par 0ms mein naam dikhane ke liye)
+  const [cachedPeer, setCachedPeer] = useState(() => {
+    if (!chatId) return null;
+    try {
+      return JSON.parse(
+        localStorage.getItem(`fixnear_chat_peer_${chatId}`) || "null",
+      );
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    if (!chatId) return;
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(`fixnear_chat_peer_${chatId}`) || "null",
+      );
+      setCachedPeer(saved);
+    } catch {
+      setCachedPeer(null);
+    }
+  }, [chatId]);
 
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -85,6 +133,21 @@ export const ChatPage = () => {
   const touchStartY = useRef(0);
   const longPressTimer = useRef(null);
   const longPressTriggered = useRef(false);
+
+  // ======================================
+  // ESCAPE KEY FOR POPUPS & LIGHTBOX
+  // ======================================
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        if (lightboxImage) setLightboxImage(null);
+        if (contextMenu) setContextMenu(null);
+        if (deleteDialog && !actionLoading) setDeleteDialog(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lightboxImage, contextMenu, deleteDialog, actionLoading]);
 
   // ======================================
   // FETCH MESSAGES + SOCKET + READ RECEIPTS
@@ -314,11 +377,14 @@ export const ChatPage = () => {
       block: "center",
     });
 
-    element.classList.add("ring-2", "ring-rose-400");
+    element.classList.remove("fx-flash");
+    // reflow so the animation can restart on repeated clicks
+    void element.offsetWidth;
+    element.classList.add("fx-flash");
 
     setTimeout(() => {
-      element.classList.remove("ring-2", "ring-rose-400");
-    }, 1500);
+      element.classList.remove("fx-flash");
+    }, 1600);
   };
 
   // ======================================
@@ -328,8 +394,8 @@ export const ChatPage = () => {
   const openMessageMenu = (msg, x, y) => {
     if (!msg || msg.isDeletedForEveryone) return;
 
-    const menuWidth = 190;
-    const menuHeight = 170;
+    const menuWidth = 195;
+    const menuHeight = 175;
 
     const left = Math.max(10, Math.min(x, window.innerWidth - menuWidth - 10));
 
@@ -348,19 +414,25 @@ export const ChatPage = () => {
   };
 
   // ======================================
-  // MOBILE LONG PRESS + SWIPE
+  // MOBILE LONG PRESS + LIVE SWIPE
   // ======================================
 
   const handleTouchStart = (e, msg) => {
+    if (msg?.isDeletedForEveryone) return;
+
     touchStartX.current = e.touches[0].clientX;
     touchStartY.current = e.touches[0].clientY;
 
     longPressTriggered.current = false;
+    setSwipingMsgId(msg._id);
+    setSwipeOffset(0);
 
     clearTimeout(longPressTimer.current);
 
     longPressTimer.current = setTimeout(() => {
       longPressTriggered.current = true;
+      setSwipingMsgId(null);
+      setSwipeOffset(0);
 
       openMessageMenu(msg, touchStartX.current, touchStartY.current);
     }, 550);
@@ -370,16 +442,23 @@ export const ChatPage = () => {
     const currentX = e.touches[0].clientX;
     const currentY = e.touches[0].clientY;
 
-    const movedX = Math.abs(currentX - touchStartX.current);
+    const deltaX = currentX - touchStartX.current;
+    const movedX = Math.abs(deltaX);
     const movedY = Math.abs(currentY - touchStartY.current);
 
     if (movedX > 10 || movedY > 10) {
       clearTimeout(longPressTimer.current);
     }
+
+    if (deltaX > 0 && movedY < 35) {
+      setSwipeOffset(Math.min(deltaX * 0.65, 68));
+    }
   };
 
   const handleTouchEnd = (e, msg) => {
     clearTimeout(longPressTimer.current);
+    setSwipingMsgId(null);
+    setSwipeOffset(0);
 
     if (longPressTriggered.current) {
       longPressTriggered.current = false;
@@ -396,6 +475,8 @@ export const ChatPage = () => {
 
   const handleTouchCancel = () => {
     clearTimeout(longPressTimer.current);
+    setSwipingMsgId(null);
+    setSwipeOffset(0);
   };
 
   // ======================================
@@ -481,31 +562,107 @@ export const ChatPage = () => {
   };
 
   // ======================================
-  // HEADER DETAILS
+  // HEADER DETAILS (REFRESH-SAFE)
   // ======================================
 
   const booking = chat?.booking;
-  const serviceName = booking?.service || "Repair Service";
   const participants = chat?.participants || [];
 
-  const otherParticipant = participants.find((participant) => {
-    const participantId =
-      typeof participant === "object" ? participant?._id : participant;
+  // 1. Populated participants mein se doosra user dhoondho (sirf jab currentUserId pata ho)
+  const otherParticipant =
+    currentUserId && participants.length > 0
+      ? participants.find((participant) => {
+          const participantId =
+            typeof participant === "object" ? participant?._id : participant;
 
-    return String(participantId) !== String(currentUserId);
-  });
-
-  const participantName =
-    typeof otherParticipant === "object"
-      ? otherParticipant?.name || "FixNear Member"
-      : "FixNear Member";
-
-  const participantPhoto =
-    typeof otherParticipant === "object"
-      ? otherParticipant?.profilePhoto || null
+          return (
+            participantId && String(participantId) !== String(currentUserId)
+          );
+        })
       : null;
 
+  // 2. Fallback: Messages mein doosre sender ka naam/photo dhoondho
+  const otherMessageSender =
+    currentUserId && Array.isArray(messages)
+      ? messages.find((m) => {
+          const sId =
+            typeof m?.sender === "object" ? m?.sender?._id : m?.sender;
+          return (
+            sId &&
+            String(sId) !== String(currentUserId) &&
+            typeof m?.sender === "object" &&
+            m?.sender?.name
+          );
+        })?.sender
+      : null;
+
+  // 3. Cached peer fallback ke saath final naam, photo aur service resolve karo
+  const participantName =
+    (typeof otherParticipant === "object" && otherParticipant?.name) ||
+    otherMessageSender?.name ||
+    cachedPeer?.name ||
+    "FixNear Member";
+
+  const participantPhoto =
+    (typeof otherParticipant === "object" && otherParticipant?.profilePhoto) ||
+    otherMessageSender?.profilePhoto ||
+    cachedPeer?.profilePhoto ||
+    null;
+
+  const serviceName =
+    booking?.service || cachedPeer?.service || "Repair Service";
+
+  // Jab bhi fresh name/photo/service mile, localStorage mein save karo taaki refresh par turant mile
+  useEffect(() => {
+    if (!chatId) return;
+
+    const freshName =
+      (typeof otherParticipant === "object" && otherParticipant?.name) ||
+      otherMessageSender?.name ||
+      null;
+
+    const freshPhoto =
+      (typeof otherParticipant === "object" &&
+        otherParticipant?.profilePhoto) ||
+      otherMessageSender?.profilePhoto ||
+      null;
+
+    const freshService = booking?.service || null;
+
+    if (freshName || freshService) {
+      const updated = {
+        name: freshName || cachedPeer?.name || null,
+        profilePhoto: freshPhoto || cachedPeer?.profilePhoto || null,
+        service: freshService || cachedPeer?.service || null,
+      };
+
+      if (
+        updated.name !== cachedPeer?.name ||
+        updated.profilePhoto !== cachedPeer?.profilePhoto ||
+        updated.service !== cachedPeer?.service
+      ) {
+        setCachedPeer(updated);
+        try {
+          localStorage.setItem(
+            `fixnear_chat_peer_${chatId}`,
+            JSON.stringify(updated),
+          );
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+    }
+  }, [
+    chatId,
+    otherParticipant,
+    otherMessageSender,
+    booking?.service,
+    cachedPeer,
+  ]);
+
   const participantInitial = participantName.charAt(0).toUpperCase();
+
+  const canSend = !actionLoading && (message.trim() || selectedImage);
 
   // ======================================
   // DATE FORMATTING
@@ -535,670 +692,952 @@ export const ChatPage = () => {
   // ======================================
 
   return (
-    <div className="min-h-screen bg-[#f4f3f8] p-2 sm:p-5 lg:p-7">
-      {/* MAIN CHAT CONTAINER */}
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
-      <div className="mx-auto flex h-[calc(100dvh-16px)] max-w-7xl flex-col overflow-hidden rounded-[24px] border border-white bg-white shadow-[0_20px_80px_rgba(49,46,129,0.10)] sm:h-[calc(100dvh-40px)] sm:rounded-[30px]">
-        {/* ================= HEADER ================= */}
+        .fx-display { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; }
 
-        <header className="relative z-10 border-b border-slate-100 bg-white">
-          <div className="flex items-center justify-between gap-3 px-3 py-3.5 sm:px-7 sm:py-4">
-            <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-              <button
-                type="button"
-                onClick={() => navigate(-1)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-600 transition hover:bg-rose-50 hover:text-rose-600"
-              >
-                <ArrowLeft size={20} />
-              </button>
+        /* ---------- KEYFRAMES ---------- */
+        @keyframes fxShellIn {
+          0%   { opacity: 0; transform: translateY(26px) scale(0.98); }
+          70%  { opacity: 1; transform: translateY(-3px) scale(1.002); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes fxHeaderIn {
+          from { opacity: 0; transform: translateY(-16px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fxFooterIn {
+          from { opacity: 0; transform: translateY(16px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fxMsgRight {
+          0%   { opacity: 0; transform: translateX(22px) scale(0.94); }
+          100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes fxMsgLeft {
+          0%   { opacity: 0; transform: translateX(-22px) scale(0.94); }
+          100% { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes fxDateIn {
+          from { opacity: 0; transform: scaleX(0.6); }
+          to   { opacity: 1; transform: scaleX(1); }
+        }
+        @keyframes fxSlideDown {
+          from { opacity: 0; transform: translateY(-12px); max-height: 0; }
+          to   { opacity: 1; transform: translateY(0); max-height: 120px; }
+        }
+        @keyframes fxPop {
+          0%   { opacity: 0; transform: scale(0.6); }
+          70%  { opacity: 1; transform: scale(1.08); }
+          100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fxTick {
+          0%   { transform: scale(0.4) rotate(-20deg); opacity: 0; }
+          70%  { transform: scale(1.25) rotate(4deg); opacity: 1; }
+          100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        @keyframes fxMenuIn {
+          0%   { opacity: 0; transform: scale(0.82); }
+          100% { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fxItemIn {
+          from { opacity: 0; transform: translateX(-8px); }
+          to   { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fxFade {
+          from { opacity: 0; }
+          to   { opacity: 1; }
+        }
+        @keyframes fxDialogIn {
+          0%   { opacity: 0; transform: translateY(26px) scale(0.92); }
+          65%  { opacity: 1; transform: translateY(-4px) scale(1.01); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes fxShake {
+          0%, 100% { transform: rotate(0); }
+          20% { transform: rotate(-12deg); }
+          40% { transform: rotate(10deg); }
+          60% { transform: rotate(-6deg); }
+          80% { transform: rotate(4deg); }
+        }
+        @keyframes fxFloat {
+          0%, 100% { transform: translateY(0); }
+          50%      { transform: translateY(-10px); }
+        }
+        @keyframes fxSpin {
+          to { transform: rotate(360deg); }
+        }
+        @keyframes fxTwinkle {
+          0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+          50%      { transform: scale(1.25) rotate(14deg); opacity: 0.75; }
+        }
+        @keyframes fxDot {
+          0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+          40%           { transform: translateY(-9px); opacity: 1; }
+        }
+        @keyframes fxPing {
+          0%   { transform: scale(1); opacity: 0.7; }
+          80%, 100% { transform: scale(2.4); opacity: 0; }
+        }
+        @keyframes fxSend {
+          0%   { box-shadow: 0 8px 20px rgba(37,99,235,0.30), 0 0 0 0 rgba(37,99,235,0.45); }
+          70%  { box-shadow: 0 8px 20px rgba(37,99,235,0.30), 0 0 0 12px rgba(37,99,235,0); }
+          100% { box-shadow: 0 8px 20px rgba(37,99,235,0.30), 0 0 0 0 rgba(37,99,235,0); }
+        }
+        @keyframes fxShimmer {
+          0%   { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+        @keyframes fxFlash {
+          0%   { box-shadow: 0 0 0 0 rgba(37,99,235,0.55); background: rgba(37,99,235,0.14); }
+          100% { box-shadow: 0 0 0 14px rgba(37,99,235,0); background: rgba(37,99,235,0); }
+        }
 
-              {/* PROFILE */}
+        /* ---------- ANIMATION CLASSES ---------- */
+        .fx-shell    { animation: fxShellIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fx-header   { animation: fxHeaderIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+        .fx-footer   { animation: fxFooterIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+        .fx-msg-r    { animation: fxMsgRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fx-msg-l    { animation: fxMsgLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fx-date     { animation: fxDateIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fx-reply-in { animation: fxSlideDown 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; overflow: hidden; }
+        .fx-pop      { animation: fxPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fx-tick     { animation: fxTick 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fx-menu     { animation: fxMenuIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top left; }
+        .fx-item     { animation: fxItemIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fx-backdrop { animation: fxFade 0.25s ease both; }
+        .fx-dialog   { animation: fxDialogIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .fx-shake    { animation: fxShake 0.6s ease 0.35s both; }
+        .fx-float    { animation: fxFloat 4.5s ease-in-out infinite; }
+        .fx-orbit    { animation: fxSpin 18s linear infinite; }
+        .fx-twinkle  { animation: fxTwinkle 2.4s ease-in-out infinite; }
+        .fx-dot      { animation: fxDot 1.2s ease-in-out infinite; }
+        .fx-ping     { animation: fxPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+        .fx-send-on  { animation: fxSend 1.6s ease-out infinite; }
+        .fx-flash    { animation: fxFlash 1.5s ease-out both; }
 
-              <div className="relative shrink-0">
-                <div className="h-[50px] w-[50px] overflow-hidden rounded-full bg-gradient-to-br from-rose-400 to-pink-500 p-[2px] shadow-sm">
-                  <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-rose-50">
-                    {participantPhoto ? (
-                      <img
-                        src={participantPhoto}
-                        alt={participantName}
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-                    ) : (
-                      <span className="text-lg font-bold text-rose-600">
-                        {participantInitial}
-                      </span>
-                    )}
+        .fx-shimmer-line {
+          background: linear-gradient(90deg, #1D4ED8, #38BDF8, #E0F2FE, #38BDF8, #1D4ED8);
+          background-size: 200% 100%;
+          animation: fxShimmer 4s linear infinite;
+        }
+
+        .fx-header-bg {
+          background:
+            radial-gradient(circle at 90% 0%, rgba(125, 211, 252, 0.45), transparent 45%),
+            linear-gradient(120deg, #1D4ED8 0%, #2563EB 55%, #0EA5E9 100%);
+        }
+        .fx-dots {
+          background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.2px);
+          background-size: 18px 18px;
+        }
+        .fx-chat-bg {
+          background-color: #EEF4FF;
+          background-image: radial-gradient(rgba(37, 99, 235, 0.09) 1.2px, transparent 1.2px);
+          background-size: 22px 22px;
+        }
+
+        .fx-scroll::-webkit-scrollbar { width: 6px; }
+        .fx-scroll::-webkit-scrollbar-thumb { background: rgba(37, 99, 235, 0.25); border-radius: 999px; }
+        .fx-scroll::-webkit-scrollbar-thumb:hover { background: rgba(37, 99, 235, 0.45); }
+
+        @media (prefers-reduced-motion: reduce) {
+          [class*="fx-"] { animation: none !important; }
+        }
+      `}</style>
+
+      <div
+        style={{ fontFamily: "'DM Sans', sans-serif" }}
+        className="min-h-screen bg-gradient-to-b from-[#EAF2FF] to-[#F6F9FF] p-2 sm:p-5 lg:p-7"
+      >
+        {/* MAIN CHAT CONTAINER */}
+        <div className="fx-shell mx-auto flex h-[calc(100dvh-16px)] max-w-6xl flex-col overflow-hidden rounded-[26px] bg-white shadow-[0_28px_80px_rgba(37,99,235,0.20)] sm:h-[calc(100dvh-40px)] sm:rounded-[30px]">
+          {/* ================= HEADER ================= */}
+          <header className="fx-header fx-header-bg relative z-10 overflow-hidden text-white">
+            <div className="fx-dots pointer-events-none absolute inset-0" />
+
+            <div className="relative flex items-center justify-between gap-3 px-3 py-3.5 sm:px-7 sm:py-4">
+              <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={() => navigate(-1)}
+                  aria-label="Go back"
+                  className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white backdrop-blur-sm transition-all duration-200 hover:-translate-x-0.5 hover:bg-white hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+                >
+                  <ArrowLeft size={19} />
+                </button>
+
+                {/* PROFILE AVATAR */}
+                <div className="relative shrink-0">
+                  <div className="h-[52px] w-[52px] overflow-hidden rounded-full bg-white p-[2.5px] shadow-[0_8px_20px_rgba(15,23,80,0.30)]">
+                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#DBEAFE]">
+                      {participantPhoto ? (
+                        <img
+                          src={participantPhoto}
+                          alt={participantName}
+                          className="h-full w-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      ) : (
+                        <span className="fx-display text-xl font-extrabold text-[#2563EB]">
+                          {participantInitial}
+                        </span>
+                      )}
+                    </div>
                   </div>
+
+                  <span className="absolute bottom-0 right-0 flex h-3.5 w-3.5">
+                    <span className="fx-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300" />
+                    <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-[2.5px] border-[#1D4ED8] bg-emerald-400" />
+                  </span>
                 </div>
 
-                <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-[2.5px] border-white bg-emerald-500" />
+                {/* USER & SERVICE DETAILS */}
+                <div className="min-w-0">
+                  <h2 className="fx-display truncate text-base font-extrabold tracking-tight sm:text-xl">
+                    {participantName}
+                  </h2>
+
+                  <div className="mt-1 flex items-center gap-2">
+                    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+                      <Wrench size={11} className="shrink-0" />
+                      <span className="truncate">{serviceName}</span>
+                    </span>
+
+                    <span className="hidden text-[11px] font-medium text-white/75 sm:block">
+                      FixNear Chat
+                    </span>
+                  </div>
+                </div>
               </div>
 
-              {/* USER DETAILS */}
+              {/* HEADER RIGHT */}
+              <div className="flex shrink-0 items-center gap-2">
+                <div className="hidden items-center gap-2 rounded-xl bg-white/15 px-3.5 py-2 backdrop-blur-sm sm:flex">
+                  <ShieldCheck size={16} className="text-[#86EFAC]" />
+                  <span className="text-xs font-bold">Secure chat</span>
+                </div>
 
-              <div className="min-w-0">
-                <h2 className="truncate text-[15px] font-extrabold tracking-tight text-slate-800 sm:text-lg">
-                  {participantName}
-                </h2>
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white sm:hidden">
+                  <MessageCircle size={18} />
+                </div>
+              </div>
+            </div>
 
-                <div className="mt-1 flex items-center gap-1.5">
-                  <Wrench size={12} className="shrink-0 text-rose-500" />
+            <div className="fx-shimmer-line h-[3px]" />
+          </header>
 
-                  <p className="truncate text-xs font-medium text-slate-500">
-                    {serviceName}
+          {/* ================= CHAT BODY ================= */}
+          <main className="fx-chat-bg fx-scroll relative flex-1 overflow-y-auto px-3 py-5 sm:px-8 sm:py-7">
+            <div className="relative z-[1] mx-auto max-w-4xl">
+              {loading ? (
+                <div className="flex min-h-[360px] flex-col items-center justify-center">
+                  <div className="relative flex h-20 w-20 items-center justify-center">
+                    <span className="fx-orbit absolute inset-0 rounded-full border-2 border-dashed border-[#93C5FD]" />
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-[0_12px_28px_rgba(37,99,235,0.22)]">
+                      <Loader2
+                        className="animate-spin text-[#2563EB]"
+                        size={26}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex items-center gap-1.5">
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className="fx-dot h-2.5 w-2.5 rounded-full bg-[#2563EB]"
+                        style={{ animationDelay: `${i * 0.16}s` }}
+                      />
+                    ))}
+                  </div>
+
+                  <p className="mt-3 text-sm font-semibold text-[#506386]">
+                    Loading your conversation
+                  </p>
+                </div>
+              ) : messages?.length === 0 ? (
+                <div className="flex min-h-[360px] flex-col items-center justify-center px-4 text-center">
+                  <div className="fx-float relative">
+                    <span className="fx-orbit absolute -inset-4 rounded-full border-2 border-dashed border-[#BFDBFE]" />
+
+                    <div className="relative flex h-24 w-24 items-center justify-center rounded-[30px] bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white shadow-[0_18px_40px_rgba(37,99,235,0.35)]">
+                      <MessageCircle size={40} strokeWidth={1.7} />
+                    </div>
+
+                    <span className="fx-twinkle absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-xl border-2 border-white bg-[#FEF3C7] text-[#F59E0B] shadow-md">
+                      <Sparkles size={17} />
+                    </span>
+                  </div>
+
+                  <h3 className="fx-display mt-9 text-2xl font-extrabold tracking-tight text-[#0B1B3A]">
+                    Start the conversation
+                  </h3>
+
+                  <p className="mt-2 max-w-sm text-sm leading-6 text-[#506386]">
+                    Ask about your repair, share a photo of the problem, or
+                    confirm the details with {participantName}.
                   </p>
 
-                  <span className="hidden h-1 w-1 rounded-full bg-slate-300 sm:block" />
-
-                  <span className="hidden text-[10px] font-semibold text-emerald-600 sm:block">
-                    FixNear Chat
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* HEADER RIGHT */}
-
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="hidden items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2 sm:flex">
-                <ShieldCheck size={17} className="text-emerald-600" />
-
-                <span className="text-xs font-bold text-emerald-700">
-                  Secure Chat
-                </span>
-              </div>
-
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-500 sm:hidden">
-                <MessageCircle size={19} />
-              </div>
-            </div>
-          </div>
-
-          <div className="h-[3px] bg-gradient-to-r from-rose-100 via-rose-500 to-purple-200" />
-        </header>
-
-        {/* ================= CHAT BODY ================= */}
-
-        <main className="relative flex-1 overflow-y-auto bg-[#f8f8fc] px-3 py-5 sm:px-8 sm:py-7">
-          <div className="pointer-events-none absolute -left-20 top-10 h-64 w-64 rounded-full bg-rose-200/20 blur-3xl" />
-
-          <div className="pointer-events-none absolute -bottom-20 -right-10 h-72 w-72 rounded-full bg-purple-200/20 blur-3xl" />
-
-          <div className="relative z-[1] mx-auto max-w-4xl">
-            {loading ? (
-              <div className="flex min-h-[350px] flex-col items-center justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-lg shadow-rose-100">
-                  <Loader2 className="animate-spin text-rose-500" size={29} />
-                </div>
-
-                <p className="mt-4 text-sm font-semibold text-slate-500">
-                  Loading your conversation...
-                </p>
-              </div>
-            ) : messages?.length === 0 ? (
-              <div className="flex min-h-[350px] flex-col items-center justify-center px-4 text-center">
-                <div className="relative">
-                  <div className="flex h-24 w-24 items-center justify-center rounded-[32px] bg-gradient-to-br from-rose-100 to-purple-100 text-rose-500 shadow-lg shadow-rose-100/60">
-                    <MessageCircle size={42} strokeWidth={1.7} />
+                  <div className="mt-6 flex items-center gap-2 rounded-full bg-white px-4 py-2.5 shadow-[0_6px_18px_rgba(37,99,235,0.12)]">
+                    <span className="relative flex h-2 w-2">
+                      <span className="fx-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                    </span>
+                    <span className="text-xs font-semibold text-[#1D4ED8]">
+                      Your messages will show up here
+                    </span>
                   </div>
-
-                  <span className="absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-xl border-2 border-white bg-white text-amber-500 shadow-md">
-                    <Sparkles size={18} />
-                  </span>
                 </div>
+              ) : (
+                <div className="space-y-4">
+                  {messages.map((msg, index) => {
+                    const senderId =
+                      typeof msg.sender === "object"
+                        ? msg.sender?._id
+                        : msg.sender;
 
-                <h3 className="mt-6 text-xl font-extrabold tracking-tight text-slate-800">
-                  Start a Conversation
-                </h3>
+                    const isOwnMessage =
+                      currentUserId &&
+                      String(senderId) === String(currentUserId);
 
-                <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-                  Have questions about your repair? Start chatting and share
-                  images with the other participant.
-                </p>
+                    const isDeleted = msg.isDeletedForEveryone;
 
-                <div className="mt-6 flex items-center gap-2 rounded-full border border-rose-100 bg-white px-4 py-2.5 shadow-sm">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-xs font-semibold text-slate-600">
-                    Your conversation starts here
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-5">
-                {messages.map((msg, index) => {
-                  const senderId =
-                    typeof msg.sender === "object"
-                      ? msg.sender?._id
-                      : msg.sender;
+                    const hasImage = Boolean(msg.image) && !isDeleted;
 
-                  const isOwnMessage =
-                    currentUserId && String(senderId) === String(currentUserId);
+                    const repliedMessage =
+                      typeof msg.replyTo === "object" ? msg.replyTo : null;
 
-                  const isDeleted = msg.isDeletedForEveryone;
+                    const showDate =
+                      index === 0 ||
+                      formatDate(messages[index - 1]?.createdAt) !==
+                        formatDate(msg.createdAt);
 
-                  const hasImage = Boolean(msg.image) && !isDeleted;
+                    const isSwipingThis = swipingMsgId === msg._id;
 
-                  const repliedMessage =
-                    typeof msg.replyTo === "object" ? msg.replyTo : null;
+                    return (
+                      <React.Fragment key={msg._id || index}>
+                        {/* DATE DIVIDER */}
+                        {showDate && (
+                          <div className="fx-date flex items-center gap-3 py-3">
+                            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#BFDBFE]" />
 
-                  const showDate =
-                    index === 0 ||
-                    formatDate(messages[index - 1]?.createdAt) !==
-                      formatDate(msg.createdAt);
+                            <span className="rounded-full bg-white px-4 py-1 text-[11px] font-bold text-[#1D4ED8] shadow-[0_4px_12px_rgba(37,99,235,0.12)]">
+                              {formatDate(msg.createdAt)}
+                            </span>
 
-                  return (
-                    <React.Fragment key={msg._id || index}>
-                      {/* DATE */}
+                            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#BFDBFE]" />
+                          </div>
+                        )}
 
-                      {showDate && (
-                        <div className="flex items-center gap-3 py-3">
-                          <div className="h-px flex-1 bg-slate-200" />
-
-                          <span className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 shadow-sm">
-                            {formatDate(msg.createdAt)}
-                          </span>
-
-                          <div className="h-px flex-1 bg-slate-200" />
-                        </div>
-                      )}
-
-                      {/* MESSAGE ROW */}
-
-                      <div
-                        ref={(element) => {
-                          if (element && msg._id) {
-                            messageRefs.current[msg._id] = element;
-                          }
-                        }}
-                        onContextMenu={(e) => handleContextMenu(e, msg)}
-                        onTouchStart={(e) => handleTouchStart(e, msg)}
-                        onTouchMove={handleTouchMove}
-                        onTouchEnd={(e) => handleTouchEnd(e, msg)}
-                        onTouchCancel={handleTouchCancel}
-                        className={`flex rounded-2xl transition-all duration-300 ${
-                          isOwnMessage ? "justify-end" : "justify-start"
-                        }`}
-                      >
-                        {/* MESSAGE BUBBLE */}
-
+                        {/* MESSAGE ROW */}
                         <div
-                          className={`group relative max-w-[90%] sm:max-w-[68%] ${
-                            isDeleted
-                              ? "rounded-2xl border border-slate-200 bg-slate-100"
-                              : hasImage
-                                ? "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_6px_25px_rgba(15,23,42,0.06)]"
-                                : isOwnMessage
-                                  ? "rounded-2xl rounded-br-[5px] bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-[0_6px_22px_rgba(225,29,72,0.16)]"
-                                  : "rounded-2xl rounded-bl-[5px] border border-slate-100 bg-white text-slate-800 shadow-[0_6px_22px_rgba(15,23,42,0.05)]"
+                          ref={(element) => {
+                            if (element && msg._id) {
+                              messageRefs.current[msg._id] = element;
+                            }
+                          }}
+                          onContextMenu={(e) => handleContextMenu(e, msg)}
+                          onTouchStart={(e) => handleTouchStart(e, msg)}
+                          onTouchMove={handleTouchMove}
+                          onTouchEnd={(e) => handleTouchEnd(e, msg)}
+                          onTouchCancel={handleTouchCancel}
+                          style={
+                            isSwipingThis && swipeOffset > 0
+                              ? {
+                                  transform: `translateX(${swipeOffset}px)`,
+                                  transition: "none",
+                                }
+                              : {
+                                  transition:
+                                    "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)",
+                                }
+                          }
+                          className={`${
+                            isOwnMessage ? "fx-msg-r" : "fx-msg-l"
+                          } group/row relative flex items-end gap-2 rounded-2xl ${
+                            isOwnMessage ? "justify-end" : "justify-start"
                           }`}
                         >
-                          {/* SENDER */}
-
-                          {!isOwnMessage && !isDeleted && (
-                            <p className="px-4 pt-3 text-[11px] font-extrabold tracking-wide text-rose-500">
-                              {msg.sender?.name || "Participant"}
-                            </p>
+                          {/* MOBILE SWIPE REPLY INDICATOR */}
+                          {isSwipingThis && swipeOffset > 12 && (
+                            <div
+                              style={{
+                                opacity: Math.min(swipeOffset / 45, 1),
+                                transform: `scale(${Math.min(0.75 + swipeOffset / 180, 1.1)})`,
+                              }}
+                              className="pointer-events-none absolute -left-10 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-md"
+                            >
+                              <Reply size={15} />
+                            </div>
                           )}
 
-                          {/* REPLY PREVIEW */}
-
-                          {repliedMessage && (
+                          {/* DESKTOP QUICK REPLY BUTTON (OWN MESSAGE) */}
+                          {isOwnMessage && !isDeleted && (
                             <button
                               type="button"
-                              onClick={() =>
-                                scrollToMessage(repliedMessage._id)
-                              }
-                              className={`mx-2 mt-2 block w-[calc(100%-16px)] rounded-xl border-l-[3px] px-3 py-2.5 text-left transition ${
-                                isOwnMessage
-                                  ? "border-rose-200 bg-white/15 hover:bg-white/25"
-                                  : "border-rose-400 bg-rose-50 hover:bg-rose-100"
-                              }`}
+                              onClick={() => handleReply(msg)}
+                              title="Reply"
+                              aria-label="Reply"
+                              className="mb-2 hidden h-8 w-8 translate-x-2 items-center justify-center rounded-full bg-white text-[#6B7C99] opacity-0 shadow-[0_4px_12px_rgba(37,99,235,0.15)] transition-all duration-200 hover:scale-110 hover:bg-[#2563EB] hover:text-white group-hover/row:translate-x-0 group-hover/row:opacity-100 sm:flex"
                             >
-                              <div className="flex items-center gap-1.5">
-                                <Reply
-                                  size={11}
-                                  className={
-                                    isOwnMessage
-                                      ? "text-rose-100"
-                                      : "text-rose-500"
-                                  }
-                                />
-
-                                <p
-                                  className={`text-[10px] font-extrabold ${
-                                    isOwnMessage
-                                      ? "text-rose-100"
-                                      : "text-rose-600"
-                                  }`}
-                                >
-                                  {repliedMessage.sender?.name || "Participant"}
-                                </p>
-                              </div>
-
-                              <p
-                                className={`mt-1 line-clamp-2 text-xs ${
-                                  isOwnMessage
-                                    ? "text-white/90"
-                                    : "text-slate-600"
-                                }`}
-                              >
-                                {getMessagePreview(repliedMessage)}
-                              </p>
+                              <Reply size={14} />
                             </button>
                           )}
 
-                          {/* DELETED MESSAGE */}
-
-                          {isDeleted ? (
-                            <div className="flex items-center gap-2 px-4 py-3.5">
-                              <Trash2 size={14} className="text-slate-400" />
-
-                              <p className="text-xs italic text-slate-400">
-                                This message was deleted
-                              </p>
-                            </div>
-                          ) : (
-                            <>
-                              {/* IMAGE */}
-
-                              {msg.image && (
-                                <a
-                                  href={msg.image}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="block p-2"
-                                >
-                                  <img
-                                    src={msg.image}
-                                    alt="Chat attachment"
-                                    className="max-h-80 w-full rounded-xl bg-slate-50 object-contain"
-                                    onError={(e) => {
-                                      e.currentTarget.style.display = "none";
-                                    }}
-                                  />
-                                </a>
-                              )}
-
-                              {/* TEXT */}
-
-                              {msg.message && (
-                                <p
-                                  className={`whitespace-pre-wrap break-words px-4 text-[13px] leading-6 sm:text-sm ${
-                                    hasImage
-                                      ? "pb-1 pt-1 text-slate-700"
-                                      : "py-3.5"
-                                  }`}
-                                >
-                                  {msg.message}
-                                </p>
-                              )}
-                            </>
-                          )}
-
-                          {/* TIME + READ RECEIPT */}
-
+                          {/* MESSAGE BUBBLE */}
                           <div
-                            className={`flex items-center justify-end gap-1.5 px-4 pb-3 pt-1 text-[10px] font-medium ${
-                              isDeleted || hasImage
-                                ? "text-slate-400"
-                                : isOwnMessage
-                                  ? "text-rose-100"
-                                  : "text-slate-400"
+                            style={
+                              isOwnMessage && !isDeleted && !hasImage
+                                ? {
+                                    boxShadow:
+                                      "0 10px 26px rgba(37,99,235,0.28), inset 0 1px 0 rgba(255,255,255,0.28)",
+                                  }
+                                : undefined
+                            }
+                            className={`relative max-w-[88%] transition-transform duration-200 hover:-translate-y-0.5 sm:max-w-[66%] ${
+                              isDeleted
+                                ? "rounded-2xl border border-dashed border-[#C7D6EE] bg-white/70"
+                                : hasImage
+                                  ? "overflow-hidden rounded-2xl bg-white shadow-[0_10px_28px_rgba(37,99,235,0.14)]"
+                                  : isOwnMessage
+                                    ? "rounded-2xl rounded-br-[5px] bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white"
+                                    : "rounded-2xl rounded-bl-[5px] bg-white text-[#0B1B3A] shadow-[0_8px_22px_rgba(37,99,235,0.10)]"
                             }`}
                           >
-                            <span>{formatTime(msg.createdAt)}</span>
+                            {/* SENDER NAME (INCOMING) */}
+                            {!isOwnMessage && !isDeleted && (
+                              <p className="px-4 pt-3 text-[11px] font-bold text-[#2563EB]">
+                                {msg.sender?.name || "Participant"}
+                              </p>
+                            )}
 
-                            {isOwnMessage &&
-                              !isDeleted &&
-                              (msg.isRead ? (
-                                <CheckCheck
-                                  size={15}
-                                  className="text-sky-300"
-                                  strokeWidth={2.5}
-                                />
-                              ) : (
-                                <Check
-                                  size={14}
-                                  className="text-rose-100"
-                                  strokeWidth={2.5}
-                                />
-                              ))}
+                            {/* REPLY PREVIEW */}
+                            {repliedMessage && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  scrollToMessage(repliedMessage._id)
+                                }
+                                className={`mx-2 mt-2 block w-[calc(100%-16px)] rounded-xl border-l-[3px] px-3 py-2 text-left transition ${
+                                  isOwnMessage && !hasImage
+                                    ? "border-white/80 bg-white/15 hover:bg-white/25"
+                                    : "border-[#2563EB] bg-[#EAF2FF] hover:bg-[#DBEAFE]"
+                                }`}
+                              >
+                                <div className="flex items-center gap-1.5">
+                                  <Reply
+                                    size={11}
+                                    className={
+                                      isOwnMessage && !hasImage
+                                        ? "text-white/90"
+                                        : "text-[#2563EB]"
+                                    }
+                                  />
+
+                                  <p
+                                    className={`text-[11px] font-bold ${
+                                      isOwnMessage && !hasImage
+                                        ? "text-white/95"
+                                        : "text-[#1D4ED8]"
+                                    }`}
+                                  >
+                                    {repliedMessage.sender?.name ||
+                                      "Participant"}
+                                  </p>
+                                </div>
+
+                                <p
+                                  className={`mt-1 line-clamp-2 text-xs font-medium ${
+                                    isOwnMessage && !hasImage
+                                      ? "text-white/95"
+                                      : "text-[#506386]"
+                                  }`}
+                                >
+                                  {getMessagePreview(repliedMessage)}
+                                </p>
+                              </button>
+                            )}
+
+                            {/* DELETED MESSAGE */}
+                            {isDeleted ? (
+                              <div className="flex items-center gap-2 px-4 py-3">
+                                <Trash2 size={14} className="text-[#9BA9C2]" />
+                                <p className="text-xs font-medium italic text-[#9BA9C2]">
+                                  This message was deleted
+                                </p>
+                              </div>
+                            ) : (
+                              <>
+                                {/* IMAGE WITH LIGHTBOX */}
+                                {msg.image && (
+                                  <div
+                                    onClick={() => setLightboxImage(msg.image)}
+                                    className="group/img relative block cursor-zoom-in overflow-hidden p-2"
+                                  >
+                                    <img
+                                      src={msg.image}
+                                      alt="Chat attachment"
+                                      className="max-h-80 w-full rounded-xl bg-[#EAF2FF] object-contain transition-transform duration-300 group-hover/img:scale-[1.03]"
+                                      onError={(e) => {
+                                        e.currentTarget.style.display = "none";
+                                      }}
+                                    />
+                                    <div className="pointer-events-none absolute bottom-4 right-4 flex h-8 w-8 items-center justify-center rounded-xl bg-[#0B1B3A]/70 text-white opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover/img:opacity-100">
+                                      <ZoomIn size={15} />
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* TEXT */}
+                                {msg.message && (
+                                  <p
+                                    className={`whitespace-pre-wrap break-words px-4 text-[13px] font-medium leading-6 sm:text-sm ${
+                                      hasImage
+                                        ? "pb-1 pt-1 text-[#0B1B3A]"
+                                        : "py-3"
+                                    }`}
+                                  >
+                                    {msg.message}
+                                  </p>
+                                )}
+                              </>
+                            )}
+
+                            {/* TIME + READ RECEIPT */}
+                            <div
+                              className={`flex items-center justify-end gap-1.5 px-4 pb-2.5 pt-0.5 text-[10px] font-semibold ${
+                                isDeleted || hasImage
+                                  ? "text-[#9BA9C2]"
+                                  : isOwnMessage
+                                    ? "text-white/80"
+                                    : "text-[#9BA9C2]"
+                              }`}
+                            >
+                              <span>{formatTime(msg.createdAt)}</span>
+
+                              {isOwnMessage &&
+                                !isDeleted &&
+                                (msg.isRead ? (
+                                  <CheckCheck
+                                    key="read"
+                                    size={15}
+                                    className={`fx-tick ${
+                                      hasImage
+                                        ? "text-[#2563EB]"
+                                        : "text-[#A7F3D0]"
+                                    }`}
+                                    strokeWidth={2.6}
+                                  />
+                                ) : (
+                                  <Check
+                                    key="sent"
+                                    size={14}
+                                    className={
+                                      hasImage
+                                        ? "text-[#9BA9C2]"
+                                        : "text-white/80"
+                                    }
+                                    strokeWidth={2.5}
+                                  />
+                                ))}
+                            </div>
                           </div>
+
+                          {/* DESKTOP QUICK REPLY BUTTON (INCOMING MESSAGE) */}
+                          {!isOwnMessage && !isDeleted && (
+                            <button
+                              type="button"
+                              onClick={() => handleReply(msg)}
+                              title="Reply"
+                              aria-label="Reply"
+                              className="mb-2 hidden h-8 w-8 -translate-x-2 items-center justify-center rounded-full bg-white text-[#6B7C99] opacity-0 shadow-[0_4px_12px_rgba(37,99,235,0.15)] transition-all duration-200 hover:scale-110 hover:bg-[#2563EB] hover:text-white group-hover/row:translate-x-0 group-hover/row:opacity-100 sm:flex"
+                            >
+                              <Reply size={14} />
+                            </button>
+                          )}
                         </div>
-                      </div>
-                    </React.Fragment>
-                  );
-                })}
+                      </React.Fragment>
+                    );
+                  })}
 
-                <div ref={messagesEndRef} />
-              </div>
-            )}
-          </div>
-        </main>
-
-        {/* ================= IMAGE PREVIEW ================= */}
-
-        {imagePreview && (
-          <div className="border-t border-slate-100 bg-white px-4 py-3 sm:px-7">
-            <div className="mx-auto flex max-w-4xl items-center gap-3">
-              <div className="relative shrink-0">
-                <img
-                  src={imagePreview}
-                  alt="Selected image"
-                  className="h-[68px] w-[68px] rounded-2xl border border-slate-200 bg-slate-50 object-cover"
-                />
-
-                <button
-                  type="button"
-                  onClick={removeSelectedImage}
-                  className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-slate-800 text-white shadow-md transition hover:bg-red-500"
-                >
-                  <X size={13} />
-                </button>
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-slate-700">
-                  Image attached
-                </p>
-
-                <p className="mt-0.5 truncate text-xs text-slate-400">
-                  {selectedImage?.name || "Ready to send"}
-                </p>
-              </div>
-
-              <span className="rounded-lg bg-emerald-50 px-3 py-1.5 text-[10px] font-bold text-emerald-600">
-                Ready
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* ================= REPLY PREVIEW ================= */}
-
-        {replyingTo && (
-          <div className="border-t border-rose-100 bg-gradient-to-r from-rose-50 to-purple-50 px-4 py-3 sm:px-7">
-            <div className="mx-auto flex max-w-4xl items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-rose-500 shadow-sm">
-                <CornerUpLeft size={19} />
-              </div>
-
-              <div className="min-w-0 flex-1 border-l-[3px] border-rose-400 pl-3">
-                <p className="text-xs font-extrabold text-rose-600">
-                  Replying to {replyingTo.sender?.name || "message"}
-                </p>
-
-                <p className="mt-0.5 truncate text-xs text-slate-600">
-                  {getMessagePreview(replyingTo)}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={cancelReply}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-white hover:text-rose-600"
-              >
-                <X size={18} />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ================= COMPOSER ================= */}
-
-        <footer className="border-t border-slate-100 bg-white px-3 py-3.5 sm:px-7 sm:py-4">
-          <form onSubmit={handleSendMessage} className="mx-auto max-w-4xl">
-            <div className="flex items-end gap-2.5 sm:gap-3">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleImageSelect}
-                className="hidden"
-              />
-
-              {/* ATTACH */}
-
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-500 active:scale-95"
-                title="Attach image"
-              >
-                <Paperclip size={20} />
-              </button>
-
-              {/* INPUT */}
-
-              <div className="flex min-h-12 flex-1 items-center rounded-2xl border border-slate-200 bg-[#f7f7fa] px-4 transition-all focus-within:border-rose-300 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(244,63,94,0.07)]">
-                <textarea
-                  id="message-input"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (
-                      e.key === "Enter" &&
-                      !e.shiftKey &&
-                      !e.nativeEvent.isComposing
-                    ) {
-                      e.preventDefault();
-                      handleSendMessage(e);
-                    }
-                  }}
-                  placeholder="Write a message..."
-                  rows={1}
-                  className="max-h-28 min-h-11 w-full resize-none bg-transparent py-3 text-sm text-slate-700 outline-none placeholder:text-slate-400"
-                />
-              </div>
-
-              {/* SEND */}
-
-              <button
-                type="submit"
-                disabled={actionLoading || (!message.trim() && !selectedImage)}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-[0_6px_18px_rgba(225,29,72,0.25)] transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
-                title="Send message"
-              >
-                {actionLoading ? (
-                  <Loader2 size={20} className="animate-spin" />
-                ) : (
-                  <Send size={19} />
-                )}
-              </button>
-            </div>
-
-            <div className="mt-2.5 flex items-center justify-between px-1">
-              <p className="text-[10px] font-medium text-slate-400">
-                Enter to send · Shift + Enter for new line
-              </p>
-
-              <p className="hidden items-center gap-1.5 text-[10px] text-slate-400 sm:flex">
-                <ImagePlus size={12} />
-                JPG, PNG, WEBP · 2 MB max
-              </p>
-            </div>
-          </form>
-        </footer>
-      </div>
-
-      {/* ================= CONTEXT MENU ================= */}
-
-      {contextMenu && (
-        <div
-          className="fixed inset-0 z-[100]"
-          onClick={() => setContextMenu(null)}
-        >
-          <div
-            className="fixed min-w-[195px] overflow-hidden rounded-2xl border border-slate-100 bg-white p-1.5 shadow-[0_15px_50px_rgba(15,23,42,0.18)]"
-            style={{
-              left: contextMenu.x,
-              top: contextMenu.y,
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => handleReply(contextMenu.message)}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-rose-50 hover:text-rose-600"
-            >
-              <Reply size={17} />
-              Reply
-            </button>
-
-            <div className="my-1 h-px bg-slate-100" />
-
-            <button
-              type="button"
-              onClick={() => handleDeleteMessage(contextMenu.message, "me")}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 transition hover:bg-rose-50 hover:text-rose-600"
-            >
-              <Trash2 size={17} />
-              Delete for Me
-            </button>
-
-            {String(
-              typeof contextMenu.message.sender === "object"
-                ? contextMenu.message.sender?._id
-                : contextMenu.message.sender,
-            ) === String(currentUserId) && (
-              <button
-                type="button"
-                onClick={() =>
-                  handleDeleteMessage(contextMenu.message, "everyone")
-                }
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-red-600 transition hover:bg-red-50"
-              >
-                <Trash2 size={17} />
-                Delete for Everyone
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ================= CUSTOM DELETE POPUP ================= */}
-
-      {deleteDialog && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/50 px-4 py-5 backdrop-blur-sm">
-          <div
-            className="w-full max-w-[420px] overflow-hidden rounded-[28px] border border-white/70 bg-white shadow-[0_25px_90px_rgba(15,23,42,0.25)]"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-dialog-title"
-          >
-            {/* POPUP HEADER */}
-
-            <div className="relative flex flex-col items-center px-6 pb-5 pt-7 text-center">
-              <button
-                type="button"
-                onClick={() => setDeleteDialog(null)}
-                disabled={actionLoading}
-                className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800 disabled:opacity-50"
-              >
-                <X size={17} />
-              </button>
-
-              <div className="flex h-[68px] w-[68px] items-center justify-center rounded-[23px] bg-gradient-to-br from-red-100 to-rose-50 text-red-500 shadow-inner">
-                <AlertTriangle size={31} strokeWidth={1.8} />
-              </div>
-
-              <h3
-                id="delete-dialog-title"
-                className="mt-5 text-xl font-extrabold tracking-tight text-slate-800"
-              >
-                {deleteDialog.scope === "everyone"
-                  ? "Delete for everyone?"
-                  : "Delete this message?"}
-              </h3>
-
-              <p className="mt-2 max-w-[310px] text-sm leading-6 text-slate-500">
-                {deleteDialog.scope === "everyone"
-                  ? "This message will be removed from the conversation for both participants."
-                  : "This message will only disappear from your conversation. The other participant can still see it."}
-              </p>
-            </div>
-
-            {/* MESSAGE PREVIEW */}
-
-            <div className="mx-5 mb-5 rounded-2xl border border-slate-100 bg-slate-50 p-3.5">
-              <div className="mb-2 flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-rose-500 shadow-sm">
-                  {deleteDialog.message.image ? (
-                    <ImageIcon size={14} />
-                  ) : (
-                    <MessageCircle size={14} />
-                  )}
-                </div>
-
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Message preview
-                </p>
-              </div>
-
-              <p className="line-clamp-3 break-words text-sm font-medium text-slate-700">
-                {getMessagePreview(deleteDialog.message)}
-              </p>
-
-              {deleteDialog.message.image && (
-                <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
-                  <ImageIcon size={13} />
-                  Image attachment
+                  <div ref={messagesEndRef} />
                 </div>
               )}
             </div>
+          </main>
 
-            {/* INFO */}
+          {/* ================= IMAGE PREVIEW ================= */}
+          {imagePreview && (
+            <div className="fx-reply-in border-t border-[#DBEAFE] bg-white px-4 py-3 sm:px-7">
+              <div className="mx-auto flex max-w-4xl items-center gap-3">
+                <div className="fx-pop relative shrink-0">
+                  <img
+                    src={imagePreview}
+                    alt="Selected image"
+                    className="h-16 w-16 rounded-2xl border-2 border-[#BFDBFE] bg-[#EAF2FF] object-cover shadow-[0_6px_16px_rgba(37,99,235,0.18)]"
+                  />
 
-            <div className="mx-5 mb-5 flex items-start gap-2.5 rounded-xl bg-amber-50 px-3.5 py-3">
-              <ShieldCheck
-                size={17}
-                className="mt-0.5 shrink-0 text-amber-600"
-              />
+                  <button
+                    type="button"
+                    onClick={removeSelectedImage}
+                    aria-label="Remove image"
+                    className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#0B1B3A] text-white shadow-md transition hover:rotate-90 hover:bg-[#D64545]"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
 
-              <p className="text-[11px] leading-5 text-amber-800">
-                {deleteDialog.scope === "everyone"
-                  ? "Deleting an image for everyone will also request its removal from Cloudinary through your backend."
-                  : "Delete for Me does not delete the original image from Cloudinary."}
-              </p>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-[#0B1B3A]">
+                    Image attached
+                  </p>
+
+                  <p className="mt-0.5 truncate text-xs text-[#6B7C99]">
+                    {selectedImage?.name || "Ready to send"}
+                  </p>
+                </div>
+
+                <span className="rounded-lg bg-[#EAF2FF] px-3 py-1.5 text-[11px] font-bold text-[#1D4ED8]">
+                  Ready to send
+                </span>
+              </div>
             </div>
+          )}
 
-            {/* ACTION BUTTONS */}
+          {/* ================= REPLY PREVIEW ================= */}
+          {replyingTo && (
+            <div
+              key={replyingTo._id}
+              className="fx-reply-in border-t border-[#DBEAFE] bg-gradient-to-r from-[#EAF2FF] to-[#F6FAFF] px-4 py-3 sm:px-7"
+            >
+              <div className="mx-auto flex max-w-4xl items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2563EB] text-white shadow-[0_6px_16px_rgba(37,99,235,0.30)]">
+                  <CornerUpLeft size={18} />
+                </div>
 
-            <div className="flex gap-3 border-t border-slate-100 bg-slate-50/70 px-5 py-4">
-              <button
-                type="button"
-                onClick={() => setDeleteDialog(null)}
-                disabled={actionLoading}
-                className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
-              >
-                Cancel
-              </button>
+                <div className="min-w-0 flex-1 border-l-[3px] border-[#2563EB] pl-3">
+                  <p className="text-xs font-bold text-[#1D4ED8]">
+                    Replying to {replyingTo.sender?.name || "message"}
+                  </p>
 
-              <button
-                type="button"
-                onClick={confirmDeleteMessage}
-                disabled={actionLoading}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-red-200 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
-              >
-                {actionLoading ? (
-                  <>
-                    <Loader2 size={17} className="animate-spin" />
-                    Deleting...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 size={16} />
-                    Delete
-                  </>
-                )}
-              </button>
+                  <p className="mt-0.5 truncate text-xs text-[#506386]">
+                    {getMessagePreview(replyingTo)}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={cancelReply}
+                  aria-label="Cancel reply"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#6B7C99] transition hover:rotate-90 hover:bg-white hover:text-[#1D4ED8]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* ================= COMPOSER ================= */}
+          <footer className="fx-footer border-t border-[#DBEAFE] bg-white px-3 py-3.5 sm:px-7 sm:py-4">
+            <form onSubmit={handleSendMessage} className="mx-auto max-w-4xl">
+              <div className="flex items-end gap-2.5 sm:gap-3">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageSelect}
+                  className="hidden"
+                />
+
+                {/* ATTACH */}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="group flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAF2FF] text-[#2563EB] transition-all duration-200 hover:bg-[#2563EB] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] active:scale-95"
+                  title="Attach image"
+                  aria-label="Attach image"
+                >
+                  <Paperclip
+                    size={19}
+                    className="transition-transform duration-200 group-hover:-rotate-45"
+                  />
+                </button>
+
+                {/* INPUT */}
+                <div className="flex min-h-12 flex-1 items-center rounded-2xl border-2 border-transparent bg-[#EEF4FF] px-4 transition-all duration-200 focus-within:border-[#2563EB] focus-within:bg-white focus-within:shadow-[0_0_0_5px_rgba(37,99,235,0.12)]">
+                  <textarea
+                    id="message-input"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (
+                        e.key === "Enter" &&
+                        !e.shiftKey &&
+                        !e.nativeEvent.isComposing
+                      ) {
+                        e.preventDefault();
+                        handleSendMessage(e);
+                      }
+                    }}
+                    placeholder="Write a message..."
+                    rows={1}
+                    className="max-h-28 min-h-11 w-full resize-none bg-transparent py-3 text-sm font-medium text-[#0B1B3A] outline-none placeholder:text-[#9BA9C2]"
+                  />
+                </div>
+
+                {/* SEND */}
+                <button
+                  type="submit"
+                  disabled={
+                    actionLoading || (!message.trim() && !selectedImage)
+                  }
+                  className={`group flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 ${
+                    canSend ? "fx-send-on" : ""
+                  }`}
+                  title="Send message"
+                  aria-label="Send message"
+                >
+                  {actionLoading ? (
+                    <Loader2 size={19} className="animate-spin" />
+                  ) : (
+                    <Send
+                      size={18}
+                      className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1 group-active:translate-x-3 group-active:-translate-y-2"
+                    />
+                  )}
+                </button>
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between px-1">
+                <p className="text-[10px] font-medium text-[#8A98B3]">
+                  Enter to send, Shift + Enter for a new line, right-click or
+                  swipe a message to reply
+                </p>
+
+                <p className="hidden items-center gap-1.5 text-[10px] font-medium text-[#8A98B3] sm:flex">
+                  <ImagePlus size={12} className="text-[#2563EB]" />
+                  JPG, PNG or WebP, up to 2 MB
+                </p>
+              </div>
+            </form>
+          </footer>
+        </div>
+
+        {/* ================= IMAGE LIGHTBOX MODAL ================= */}
+        {lightboxImage && (
+          <div
+            onClick={() => setLightboxImage(null)}
+            className="fx-backdrop fixed inset-0 z-[220] flex items-center justify-center bg-[#0B1B3A]/80 p-4 backdrop-blur-md"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="fx-dialog relative max-h-[90vh] max-w-4xl overflow-hidden rounded-3xl border border-white/15 bg-[#0B1B3A] p-2 shadow-2xl"
+            >
+              <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+                <a
+                  href={lightboxImage}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Open original"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md transition hover:bg-[#2563EB]"
+                >
+                  <ExternalLink size={17} />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setLightboxImage(null)}
+                  aria-label="Close preview"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md transition hover:bg-[#D64545]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <img
+                src={lightboxImage}
+                alt="Full preview"
+                className="max-h-[84vh] w-auto rounded-2xl object-contain"
+              />
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+
+        {/* ================= CONTEXT MENU ================= */}
+        {contextMenu && (
+          <div
+            className="fixed inset-0 z-[100]"
+            onClick={() => setContextMenu(null)}
+          >
+            <div
+              className="fx-menu fixed min-w-[200px] overflow-hidden rounded-2xl border border-[#DBEAFE] bg-white p-1.5 shadow-[0_20px_55px_rgba(15,27,80,0.25)]"
+              style={{
+                left: contextMenu.x,
+                top: contextMenu.y,
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => handleReply(contextMenu.message)}
+                style={{ animationDelay: "0.04s" }}
+                className="fx-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#0B1B3A] transition hover:bg-[#EAF2FF] hover:text-[#1D4ED8]"
+              >
+                <Reply
+                  size={16}
+                  className="text-[#2563EB] transition-transform group-hover:-translate-x-0.5"
+                />
+                Reply
+              </button>
+
+              <div className="my-1 h-px bg-[#E4ECFA]" />
+
+              <button
+                type="button"
+                onClick={() => handleDeleteMessage(contextMenu.message, "me")}
+                style={{ animationDelay: "0.09s" }}
+                className="fx-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#0B1B3A] transition hover:bg-[#EAF2FF]"
+              >
+                <Trash2
+                  size={16}
+                  className="text-[#6B7C99] transition-transform group-hover:-rotate-12"
+                />
+                Delete for me
+              </button>
+
+              {String(
+                typeof contextMenu.message.sender === "object"
+                  ? contextMenu.message.sender?._id
+                  : contextMenu.message.sender,
+              ) === String(currentUserId) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleDeleteMessage(contextMenu.message, "everyone")
+                  }
+                  style={{ animationDelay: "0.14s" }}
+                  className="fx-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#D64545] transition hover:bg-[#FDECEC]"
+                >
+                  <Trash2
+                    size={16}
+                    className="transition-transform group-hover:-rotate-12"
+                  />
+                  Delete for everyone
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ================= CUSTOM DELETE POPUP ================= */}
+        {deleteDialog && (
+          <div className="fx-backdrop fixed inset-0 z-[200] flex items-center justify-center bg-[#0B1B3A]/55 px-4 py-5 backdrop-blur-sm">
+            <div
+              className="fx-dialog w-full max-w-[420px] overflow-hidden rounded-[28px] bg-white shadow-[0_30px_90px_rgba(11,27,58,0.35)]"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-dialog-title"
+            >
+              <div className="fx-shimmer-line h-1.5 w-full" />
+
+              {/* POPUP HEADER */}
+              <div className="relative flex flex-col items-center px-6 pb-5 pt-7 text-center">
+                <button
+                  type="button"
+                  onClick={() => setDeleteDialog(null)}
+                  disabled={actionLoading}
+                  aria-label="Close"
+                  className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#EAF2FF] text-[#6B7C99] transition hover:rotate-90 hover:bg-[#DBEAFE] hover:text-[#1D4ED8] disabled:opacity-50"
+                >
+                  <X size={17} />
+                </button>
+
+                <div className="fx-shake flex h-[68px] w-[68px] items-center justify-center rounded-[23px] bg-gradient-to-br from-[#FDECEC] to-[#FFD9D9] text-[#D64545]">
+                  <AlertTriangle size={30} strokeWidth={1.8} />
+                </div>
+
+                <h3
+                  id="delete-dialog-title"
+                  className="fx-display mt-5 text-2xl font-extrabold tracking-tight text-[#0B1B3A]"
+                >
+                  {deleteDialog.scope === "everyone"
+                    ? "Delete for everyone?"
+                    : "Delete this message?"}
+                </h3>
+
+                <p className="mt-2 max-w-[320px] text-sm leading-6 text-[#506386]">
+                  {deleteDialog.scope === "everyone"
+                    ? "This message will be removed from the conversation for both of you. If it has a photo, that goes too."
+                    : "This message will only disappear for you. The other person will still see it."}
+                </p>
+              </div>
+
+              {/* MESSAGE PREVIEW */}
+              <div className="mx-5 mb-5 rounded-2xl border border-[#DBEAFE] bg-[#F3F7FF] p-3.5">
+                <div className="mb-2 flex items-center gap-2">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#2563EB] shadow-sm">
+                    {deleteDialog.message.image ? (
+                      <ImageIcon size={14} />
+                    ) : (
+                      <MessageCircle size={14} />
+                    )}
+                  </div>
+
+                  <p className="text-xs font-bold text-[#6B7C99]">
+                    Message preview
+                  </p>
+                </div>
+
+                <p className="line-clamp-3 break-words text-sm font-semibold text-[#0B1B3A]">
+                  {getMessagePreview(deleteDialog.message)}
+                </p>
+
+                {deleteDialog.message.image && (
+                  <div className="mt-2 flex items-center gap-2 text-xs font-medium text-[#6B7C99]">
+                    <ImageIcon size={13} className="text-[#2563EB]" />
+                    Includes a photo
+                  </div>
+                )}
+              </div>
+
+              {/* ACTION BUTTONS */}
+              <div className="flex gap-3 border-t border-[#E4ECFA] bg-[#F8FAFF] px-5 py-4">
+                <button
+                  type="button"
+                  onClick={() => setDeleteDialog(null)}
+                  disabled={actionLoading}
+                  className="flex-1 rounded-xl border border-[#CFE0FB] bg-white px-4 py-3 text-sm font-bold text-[#1D4ED8] transition hover:bg-[#EAF2FF] active:scale-[0.98] disabled:opacity-50"
+                >
+                  Keep message
+                </button>
+
+                <button
+                  type="button"
+                  onClick={confirmDeleteMessage}
+                  disabled={actionLoading}
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#EF4444] to-[#D64545] px-4 py-3 text-sm font-bold text-white shadow-[0_10px_22px_rgba(214,69,69,0.30)] transition hover:-translate-y-0.5 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                >
+                  {actionLoading ? (
+                    <>
+                      <Loader2 size={17} className="animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 size={16} />
+                      Delete
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   );
 };
