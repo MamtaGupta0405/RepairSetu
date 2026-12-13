@@ -10,6 +10,9 @@ import {
   AlertCircle,
   RefreshCw,
   ArrowLeft,
+  ShieldCheck,
+  Sparkles,
+  Wrench,
 } from "lucide-react";
 
 import { NavBar } from "../../Navbar/NavBar";
@@ -178,171 +181,243 @@ export const Search = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div
+      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+      className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#eef6ff] via-white to-[#f0f7ff]"
+    >
+      {/* Soft Ambient Background Blobs */}
+      <div className="pointer-events-none fixed -left-24 -top-24 h-96 w-96 rounded-full bg-blue-400/15 blur-3xl" />
+      <div className="pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 rounded-full bg-sky-400/15 blur-3xl" />
+
       <NavBar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Heading */}
-        <div className="mb-7">
-          {/* Back Button */}
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 px-4 py-2 mb-5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm hover:bg-purple-50 hover:text-purple-700 hover:border-purple-200 transition-all duration-200 shadow-sm"
-          >
-            <ArrowLeft size={18} />
-            Back
-          </button>
+      <main className="relative z-10 mx-auto max-w-[1350px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+        {/* HERO SEARCH HEADER */}
+        <section className="relative mb-7 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 p-5 text-white shadow-[0_20px_50px_rgba(37,99,235,0.22)] sm:p-7">
+          {/* Decorative Orbit Rings */}
+          <div className="pointer-events-none absolute -bottom-24 -right-20 h-64 w-64 rounded-full border border-dashed border-white/25" />
+          <div className="pointer-events-none absolute -bottom-14 -right-10 h-44 w-44 rounded-full border border-white/20" />
 
-          <div className="flex items-center gap-2 text-sm text-purple-600 font-semibold mb-2">
-            <SearchIcon size={16} />
-            <span>Search Results</span>
+          <div className="relative z-10 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            {/* LEFT SIDE */}
+            <div className="flex min-w-0 items-start gap-3.5 sm:items-center sm:gap-4">
+              {/* BACK BUTTON */}
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                title="Go Back"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/30 bg-white/15 text-white backdrop-blur-md transition-all duration-200 hover:-translate-x-1 hover:bg-white hover:text-blue-600 hover:shadow-lg"
+              >
+                <ArrowLeft size={21} strokeWidth={2.5} />
+              </button>
+
+              {/* HEADING */}
+              <div className="min-w-0">
+                <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-bold text-sky-50 backdrop-blur-sm">
+                  <SearchIcon size={13} />
+                  Search Results
+                </div>
+
+                <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">
+                  Mechanics for{" "}
+                  <span className="underline decoration-sky-200/80 decoration-2 underline-offset-4">
+                    {displayKeyword || "Your Search"}
+                  </span>
+                </h1>
+
+                <p className="mt-1.5 text-xs text-sky-100 sm:text-sm">
+                  Find verified repair professionals within 3 KM of your
+                  doorstep location.
+                </p>
+              </div>
+            </div>
+
+            {/* RIGHT BADGES */}
+            <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
+              <div className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-md">
+                <MapPin size={15} className="text-sky-200" />3 KM Search Radius
+              </div>
+
+              {!searchLoading && searchMechanics.length > 0 && (
+                <div className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-extrabold text-blue-700 shadow-sm">
+                  <ShieldCheck size={15} className="text-blue-600" />
+                  {searchMechanics.length} Found
+                </div>
+              )}
+            </div>
           </div>
+        </section>
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-800">
-            Mechanics for{" "}
-            <span className="text-purple-600">
-              {displayKeyword || "Your Search"}
-            </span>
-          </h1>
+        {/* LOCATION PICKER CARD */}
+        <section className="mb-8 rounded-3xl border border-blue-100/90 bg-white/95 p-4 shadow-[0_14px_35px_rgba(37,99,235,0.06)] backdrop-blur-sm sm:p-6">
+          <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <MapPin size={20} />
+              </div>
 
-          <p className="text-slate-500 mt-2 text-sm sm:text-base">
-            Find matching repair professionals within 3 KM of your location.
-          </p>
-        </div>
-
-        {/* Map / Location */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 mb-7 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-            <div>
-              <h2 className="font-bold text-slate-800 flex items-center gap-2">
-                <MapPin size={19} className="text-purple-600" />
-                Your Search Location
-              </h2>
-
-              <p className="text-sm text-slate-500 mt-1">
-                Search mechanics near your selected location.
-              </p>
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
+                  Your Search Location
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+                  Search mechanics near your selected pin on the map.
+                </p>
+              </div>
             </div>
 
             {location && (
               <button
                 type="button"
                 onClick={() => mapRef.current?.openMap?.()}
-                className="px-4 py-2 rounded-xl bg-purple-50 text-purple-700 font-semibold text-sm hover:bg-purple-100 transition"
+                className="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-100 sm:self-center sm:text-sm"
               >
+                <MapPin size={15} />
                 Change Location
               </button>
             )}
           </div>
 
-          <Map
-            ref={mapRef}
-            compact={true}
-            autoFetch={false}
-            autoDetect={false}
-            onLocationSelect={handleLocationSelect}
-          />
-
           {needsLocation && (
-            <div className="mt-4 rounded-xl bg-amber-50 border border-amber-200 p-4">
+            <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50/90 p-4">
               <div className="flex items-start gap-3">
-                <MapPin className="text-amber-600 mt-0.5" size={20} />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                  <MapPin size={18} />
+                </div>
 
                 <div>
-                  <p className="font-semibold text-amber-800">
+                  <p className="text-sm font-extrabold text-amber-900">
                     Select your location
                   </p>
 
-                  <p className="text-sm text-amber-700 mt-1">
-                    Please select your location on the map to find nearby
+                  <p className="mt-0.5 text-xs text-amber-700 sm:text-sm">
+                    Please pick your location on the map to discover nearby
                     mechanics.
                   </p>
                 </div>
               </div>
             </div>
           )}
-        </div>
+        </section>
 
-        {/* Results Heading */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+        {/* RESULTS HEADER */}
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-slate-800">
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-blue-600">
+              <Sparkles size={13} />
+              Matched Professionals
+            </div>
+
+            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Matching Mechanics
             </h2>
 
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="mt-1 text-sm text-slate-500">
               {searchLoading
                 ? "Searching nearby mechanics..."
-                : `${searchMechanics.length} mechanics found`}
+                : `${searchMechanics.length} ${
+                    searchMechanics.length === 1 ? "mechanic" : "mechanics"
+                  } available near you`}
             </p>
           </div>
 
-          {location && (
-            <button
-              type="button"
-              onClick={handleRetry}
-              disabled={searchLoading}
-              className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-purple-200 text-purple-700 font-semibold hover:bg-purple-50 disabled:opacity-50"
-            >
-              <RefreshCw size={16} />
-              Refresh Results
-            </button>
-          )}
+          <div className="flex items-center gap-3">
+            {!searchLoading && searchMechanics.length > 0 && (
+              <div className="hidden items-center gap-3 rounded-2xl border border-blue-100 bg-white px-4 py-2.5 shadow-xs sm:flex">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white">
+                  <Wrench size={17} />
+                </div>
+                <div>
+                  <p className="text-base font-extrabold leading-none text-slate-900">
+                    {searchMechanics.length}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
+                    Verified Results
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {location && (
+              <button
+                type="button"
+                onClick={handleRetry}
+                disabled={searchLoading}
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-xs font-bold text-blue-700 shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 disabled:opacity-50 sm:text-sm"
+              >
+                <RefreshCw
+                  size={15}
+                  className={searchLoading ? "animate-spin" : ""}
+                />
+                Refresh Results
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Loading */}
+        {/* LOADING */}
         {searchLoading && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 flex flex-col items-center justify-center">
-            <Loader2 className="animate-spin text-purple-600" size={38} />
+          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl border border-blue-100 bg-white/95 p-10 text-center shadow-[0_14px_35px_rgba(37,99,235,0.06)]">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-sky-100 text-blue-600 shadow-inner">
+              <Loader2 className="animate-spin" size={32} />
+            </div>
 
-            <p className="font-semibold text-slate-700 mt-4">
-              Finding nearby mechanics
-            </p>
+            <h3 className="text-lg font-extrabold text-slate-900">
+              Finding Nearby Mechanics...
+            </h3>
 
-            <p className="text-sm text-slate-500 mt-1">
-              Please wait while we search for matching services.
+            <p className="mt-1.5 max-w-md text-sm text-slate-500">
+              Please wait while we scan for matching{" "}
+              {displayKeyword ? displayKeyword.toLowerCase() : "repair"} experts
+              around your location.
             </p>
           </div>
         )}
 
-        {/* Error */}
+        {/* ERROR */}
         {!searchLoading && searchError && (
-          <div className="bg-white rounded-2xl border border-red-200 p-8 text-center">
-            <AlertCircle className="text-red-500 mx-auto" size={35} />
+          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl border border-red-100 bg-white p-8 text-center shadow-[0_14px_35px_rgba(239,68,68,0.06)]">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+              <AlertCircle size={34} />
+            </div>
 
-            <h3 className="font-bold text-slate-800 mt-3">
-              Something went wrong
+            <h3 className="text-xl font-extrabold text-slate-900">
+              Something Went Wrong
             </h3>
 
-            <p className="text-sm text-slate-500 mt-2">{searchError}</p>
+            <p className="mt-2 max-w-md text-sm text-red-500">
+              {typeof searchError === "string"
+                ? searchError
+                : searchError?.message || "Unable to fetch search results."}
+            </p>
 
             <button
               type="button"
               onClick={handleRetry}
-              className="mt-5 px-5 py-2.5 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-3 text-sm font-bold text-white shadow-[0_10px_22px_rgba(37,99,235,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(37,99,235,0.36)]"
             >
+              <RefreshCw size={16} />
               Try Again
             </button>
           </div>
         )}
 
-        {/* Empty Results */}
+        {/* EMPTY RESULTS */}
         {!searchLoading &&
           !searchError &&
           !needsLocation &&
           searchQuery &&
           searchMechanics.length === 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
-              <div className="w-16 h-16 bg-purple-50 rounded-full flex items-center justify-center mx-auto">
-                <SearchIcon className="text-purple-600" size={30} />
+            <div className="flex min-h-[310px] flex-col items-center justify-center rounded-3xl border border-slate-200/80 bg-white p-10 text-center shadow-[0_14px_35px_rgba(15,23,42,0.04)]">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                <SearchIcon size={30} />
               </div>
 
-              <h3 className="text-lg font-bold text-slate-800 mt-4">
+              <h3 className="mt-4 text-xl font-extrabold text-slate-900">
                 No Mechanics Found
               </h3>
 
-              <p className="text-sm text-slate-500 max-w-md mx-auto mt-2">
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
                 We couldn't find any matching mechanics within 3 KM. Try another
                 search term or select a different location.
               </p>
@@ -350,35 +425,42 @@ export const Search = () => {
               <button
                 type="button"
                 onClick={() => mapRef.current?.openMap?.()}
-                className="mt-5 px-5 py-2.5 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-3 text-sm font-bold text-white shadow-[0_10px_22px_rgba(37,99,235,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(37,99,235,0.36)]"
               >
+                <MapPin size={16} />
                 Change Location
               </button>
             </div>
           )}
 
-        {/* Nearby Mechanic Cards */}
+        {/* NEARBY MECHANIC CARDS */}
         {!searchLoading && !searchError && searchMechanics.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            {searchMechanics.map((item) => (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {searchMechanics.map((item, index) => (
               <NearbyMechanicCard
-                key={item.mechanic?._id}
+                key={item.mechanic?._id || index}
                 mechanic={item.mechanic}
                 address={item.address}
+                distance={item.distance}
               />
             ))}
           </div>
         )}
 
-        {/* Missing Query */}
+        {/* MISSING QUERY */}
         {!searchQuery && (
-          <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center">
-            <SearchIcon size={35} className="text-purple-600 mx-auto" />
+          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-3xl border border-blue-100 bg-white p-10 text-center shadow-[0_14px_35px_rgba(37,99,235,0.06)]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <SearchIcon size={30} />
+            </div>
 
-            <h3 className="font-bold text-slate-800 mt-3">Search Something</h3>
+            <h3 className="mt-4 text-xl font-extrabold text-slate-900">
+              Search Something
+            </h3>
 
-            <p className="text-sm text-slate-500 mt-2">
-              Please enter a service or repair keyword in the navbar search.
+            <p className="mt-2 max-w-md text-sm text-slate-500">
+              Please enter a service or repair keyword in the navbar search to
+              find nearby experts.
             </p>
           </div>
         )}
