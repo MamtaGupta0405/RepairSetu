@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   RefreshCw,
   MapPin,
+  Sparkles,
 } from "lucide-react";
 
 export const NearbyMechanic = () => {
@@ -91,219 +92,163 @@ export const NearbyMechanic = () => {
   };
 
   return (
-    <div className="nearby-page">
+    <section
+      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+      className="w-full bg-gradient-to-b from-[#f4f9ff] via-white to-[#f8fbff] px-4 py-8 sm:px-6 lg:px-8"
+    >
       <style>{`
-        .nearby-page {
-          width: 100%;
-          background: #f8f7fc;
-          padding: 10px 22px;
-          color: #241638;
-        }
-
-        .nearby-container {
-          width: 100%;
-          max-width: 1250px;
-          margin: 0 auto;
-        }
-
-        .nearby-results-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 15px;
-          flex-wrap: wrap;
-          margin-bottom: 18px;
-        }
-
-        .nearby-results-header h2 {
-          color: #241638;
-          font-size: 25px;
-          font-weight: 800;
-          margin: 0 0 7px;
-        }
-
-        .nearby-results-header p {
-          color: #8a8498;
-          font-size: 13px;
-          margin: 0;
-        }
-
-        .nearby-count {
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-          background: white;
-          color: #7c3aed;
-          border: 1px solid #eee5ff;
-          padding: 10px 14px;
-          border-radius: 30px;
-          font-size: 12px;
-          font-weight: 750;
-        }
-
-        .nearby-mechanics-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 22px;
-        }
-
-        .nearby-loading,
-        .nearby-empty {
-          min-height: 220px;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          text-align: center;
-          background: white;
-          border: 1px solid #eee7ff;
-          border-radius: 20px;
-          padding: 25px;
-        }
-
-        .nearby-loading {
-          color: #8b5cf6;
-        }
-
-        .nearby-loading p {
-          color: #77718a;
-          margin-top: 15px;
-        }
-
-        .nearby-empty h3 {
-          color: #271642;
-          margin: 15px 0 8px;
-        }
-
-        .nearby-empty p {
-          color: #888198;
-          max-width: 400px;
-          font-size: 13px;
-        }
-
-        .nearby-empty button {
-          margin-top: 10px;
-          padding: 11px 20px;
-          border-radius: 10px;
-          background: #7c3aed;
-          color: white;
-          border: none;
-          cursor: pointer;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 7px;
-          transition: 0.2s;
-        }
-
-        .nearby-empty button:hover {
-          background: #6d28d9;
-          transform: translateY(-1px);
-        }
-
-        .nearby-spin {
-          animation: nearby-spin 1s linear infinite;
-        }
-
-        @keyframes nearby-spin {
+        @keyframes nmHeaderIn {
+          from {
+            opacity: 0;
+            transform: translateY(18px);
+          }
           to {
-            transform: rotate(360deg);
+            opacity: 1;
+            transform: translateY(0);
           }
         }
 
-        @media (max-width: 950px) {
-          .nearby-mechanics-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        @keyframes nmCardCascade {
+          0% {
+            opacity: 0;
+            transform: translateY(28px) scale(0.96);
+          }
+          70% {
+            opacity: 1;
+            transform: translateY(-3px) scale(1.005);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
           }
         }
 
-        @media (max-width: 650px) {
-          .nearby-page {
-            padding: 8px 13px;
-          }
+        .nm-header-anim {
+          animation: nmHeaderIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
 
-          .nearby-mechanics-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .nearby-results-header h2 {
-            font-size: 22px;
-          }
+        .nm-card-anim {
+          opacity: 0;
+          animation: nmCardCascade 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
       `}</style>
 
-      <div className="nearby-container">
-        <div className="nearby-results">
-          {/* HEADER */}
-          <div className="nearby-results-header">
-            <div>
-              <h2>Nearby Mechanics</h2>
-
-              <p>
-                {loading
-                  ? "Finding mechanics near you..."
-                  : "Choose a trusted mechanic for your repair needs."}
-              </p>
+      <div className="mx-auto w-full max-w-[1350px]">
+        {/* HEADER */}
+        <div className="nm-header-anim mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-blue-600">
+              <Sparkles size={13} className="animate-pulse" />
+              Doorstep Experts
             </div>
 
-            <span className="nearby-count">
-              <ShieldCheck size={15} />
-              {count} Mechanics Found
-            </span>
+            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              Nearby Mechanics
+            </h2>
+
+            <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">
+              {loading
+                ? "Scanning for verified technicians near your pin..."
+                : "Choose a trusted, background-verified mechanic for your repair needs."}
+            </p>
           </div>
 
-          {/* LOADING */}
-          {loading ? (
-            <div className="nearby-loading">
-              <Loader2 size={35} className="nearby-spin" />
-              <p>Finding nearby mechanics...</p>
+          <div className="inline-flex items-center gap-2.5 rounded-2xl border border-blue-100 bg-white px-4 py-2.5 shadow-[0_8px_22px_rgba(37,99,235,0.08)] transition-transform duration-300 hover:-translate-y-0.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white">
+              <ShieldCheck size={16} />
             </div>
-          ) : errorMessage ? (
-            /* ERROR */
-            <div className="nearby-empty">
-              <AlertCircle size={30} color="#be123c" />
-
-              <h3>Unable to fetch mechanics</h3>
-
-              <p>{errorMessage}</p>
-
-              <button onClick={handleRetry}>
-                <RefreshCw size={15} />
-                Try Again
-              </button>
-            </div>
-          ) : mechanics.length === 0 ? (
-            /* NO MECHANICS */
-            <div className="nearby-empty">
-              <Wrench size={32} color="#8b5cf6" />
-
-              <h3>No mechanics found</h3>
-
-              <p>
-                No mechanics are available within 3 km of your selected
-                location. Try searching another area.
+            <div>
+              <p className="text-sm font-extrabold leading-none text-slate-900">
+                {count} Found
               </p>
-
-              <button onClick={handleChangeLocation}>
-                <MapPin size={15} />
-                Change Location
-              </button>
+              <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
+                Within 3 KM
+              </p>
             </div>
-          ) : (
-            /* MECHANIC CARDS */
-            <div className="nearby-mechanics-grid">
-              {mechanics.map((item) => (
+          </div>
+        </div>
+
+        {/* LOADING */}
+        {loading ? (
+          <div className="flex min-h-[260px] flex-col items-center justify-center rounded-3xl border border-blue-100 bg-white p-8 text-center shadow-[0_14px_35px_rgba(37,99,235,0.06)]">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-md">
+              <Loader2 size={30} className="animate-spin" />
+            </div>
+            <h3 className="text-base font-extrabold text-slate-900">
+              Finding Nearby Mechanics...
+            </h3>
+            <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+              Searching for top-rated repair professionals around you.
+            </p>
+          </div>
+        ) : errorMessage ? (
+          /* ERROR */
+          <div className="flex min-h-[260px] flex-col items-center justify-center rounded-3xl border border-red-100 bg-white p-8 text-center shadow-[0_14px_35px_rgba(239,68,68,0.05)]">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+              <AlertCircle size={30} />
+            </div>
+
+            <h3 className="text-lg font-extrabold text-slate-900">
+              Unable to Fetch Mechanics
+            </h3>
+
+            <p className="mt-1.5 max-w-md text-sm text-slate-500">
+              {errorMessage}
+            </p>
+
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_22px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5"
+            >
+              <RefreshCw size={15} />
+              Try Again
+            </button>
+          </div>
+        ) : mechanics.length === 0 ? (
+          /* NO MECHANICS */
+          <div className="flex min-h-[260px] flex-col items-center justify-center rounded-3xl border border-slate-200/80 bg-white p-8 text-center shadow-[0_14px_35px_rgba(15,23,42,0.04)]">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <Wrench size={28} />
+            </div>
+
+            <h3 className="text-lg font-extrabold text-slate-900">
+              No Mechanics Found
+            </h3>
+
+            <p className="mt-1.5 max-w-md text-sm text-slate-500">
+              No mechanics are available within 3 km of your selected location.
+              Try searching another area.
+            </p>
+
+            <button
+              type="button"
+              onClick={handleChangeLocation}
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_22px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5"
+            >
+              <MapPin size={15} />
+              Change Location
+            </button>
+          </div>
+        ) : (
+          /* STAGGERED ANIMATED MECHANIC CARDS */
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {mechanics.map((item, index) => (
+              <div
+                key={item.mechanic?._id || item._id || index}
+                style={{ animationDelay: `${Math.min(index * 90, 600)}ms` }}
+                className="nm-card-anim"
+              >
                 <NearbyMechanicCard
-                  key={item.mechanic?._id || item._id}
                   mechanic={item.mechanic || item}
                   address={item.address}
                   distance={item.distance}
                 />
-              ))}
-            </div>
-          )}
-        </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 };

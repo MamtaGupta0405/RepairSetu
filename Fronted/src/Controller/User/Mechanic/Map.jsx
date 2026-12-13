@@ -53,31 +53,21 @@ const RADIUS_STORAGE_KEY = "fixnear_search_radius";
 const RADIUS_OPTIONS = [1000, 2000, 3000, 5000];
 const DEFAULT_RADIUS = 3000;
 
-// Map pehle poori city dikhayega, phir pin pe zoom hoga
 const CITY_ZOOM = 12;
-
-// Pin pe zoom (neighbourhood level)
 const DEFAULT_ZOOM = 15;
-
-// User kabhi poora country / world zoom out nahi kar sakta
 const MIN_ZOOM = 11;
 const MAX_ZOOM = 18;
-
-// Radius change par circle map ki chhoti side ka itna hissa lega
 const RADIUS_FILL = 0.62;
 
 const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY;
-
-// Clean style. Other options: "streets-v2-pastel", "dataviz", "bright-v2"
 const MAPTILER_STYLE = "basic-v2";
 
 const OSM_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 const MAPTILER_ATTRIBUTION =
-  '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  '© <a href="https://www.maptiler.com/copyright/">MapTiler</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
-// MapTiler 512px tiles (clear text). Key nahi ho to OSM fallback.
 const MAP_STYLES = {
   street: MAPTILER_KEY
     ? {
@@ -101,7 +91,7 @@ const MAP_STYLES = {
       }
     : {
         url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-        attribution: "Tiles &copy; Esri",
+        attribution: "Tiles © Esri",
         tileSize: 256,
         zoomOffset: 0,
       },
@@ -114,7 +104,6 @@ const MAP_STYLES = {
 const getSavedLocation = () => {
   try {
     const saved = sessionStorage.getItem(LOCATION_STORAGE_KEY);
-
     if (!saved) return null;
 
     const location = JSON.parse(saved);
@@ -147,11 +136,9 @@ const getSavedRadius = () => {
 
 const formatRadius = (radius) => `${radius / 1000} KM`;
 
-// metres per screen pixel at a given zoom / latitude
 const metersPerPixel = (lat, zoom) =>
   (156543.03392 * Math.cos((lat * Math.PI) / 180)) / Math.pow(2, zoom);
 
-// Zoom level jahan radius circle map ke andar achhe se fit ho
 const getZoomForRadius = (map, lat, radius) => {
   const size = map.getSize();
   const minSide = Math.min(size.x, size.y) || 400;
@@ -163,9 +150,7 @@ const getZoomForRadius = (map, lat, radius) => {
 
   if (!Number.isFinite(zoom)) return DEFAULT_ZOOM;
 
-  // 0.5 steps mein neeche snap karo aur limits ke andar rakho
   const snapped = Math.floor(zoom * 2) / 2;
-
   return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, snapped));
 };
 
@@ -173,8 +158,6 @@ const getZoomForRadius = (map, lat, radius) => {
 /*  MAP HELPER COMPONENTS                                              */
 /* ------------------------------------------------------------------ */
 
-// Leaflet container ko sirf ek baar measure karta hai. Modal layout mount ke
-// baad badalta hai, isliye size change par dobara measure karte hain.
 const MapSizeWatcher = () => {
   const map = useMap();
 
@@ -203,8 +186,6 @@ const MapSizeWatcher = () => {
   return null;
 };
 
-// Swiggy-style: pin beech mein fixed, map neeche se move hota hai.
-// Drag ke baad (moveend) ya click par location save hoti hai.
 const CenterTracker = ({ onChange, onDragStart, onDragEnd }) => {
   const draggingRef = useRef(false);
 
@@ -231,10 +212,6 @@ const CenterTracker = ({ onChange, onDragStart, onDragEnd }) => {
   return null;
 };
 
-// 1) Map khulte hi: pehle poori city dikhao, phir pin pe smooth zoom.
-// 2) flyTarget badle to wahan smooth fly:
-//      - fit target    -> poora radius circle dikhe
-//      - normal target -> DEFAULT_ZOOM (neighbourhood level)
 const MapViewport = ({ flyTarget, radius, initialCenter }) => {
   const map = useMap();
 
@@ -245,7 +222,6 @@ const MapViewport = ({ flyTarget, radius, initialCenter }) => {
     let t2;
 
     const t1 = setTimeout(() => {
-      // GPS / search / radius move pehle ho chuka ho to override mat karo
       if (flyRef.current) return;
 
       map.invalidateSize({ animate: false });
@@ -290,8 +266,6 @@ const MapViewport = ({ flyTarget, radius, initialCenter }) => {
   return null;
 };
 
-// Search radius circle tabhi dikhao jab poora circle screen par fit ho
-// (warna poora map tint ho jata hai).
 const RadiusCircle = ({ center, radius, hidden }) => {
   const map = useMap();
   const [fits, setFits] = useState(false);
@@ -306,7 +280,6 @@ const RadiusCircle = ({ center, radius, hidden }) => {
     }
 
     const diameterPx = (radius * 2) / metersPerPixel(center[0], map.getZoom());
-
     setFits(diameterPx <= minSide * 0.95);
   }, [map, center, radius]);
 
@@ -326,12 +299,12 @@ const RadiusCircle = ({ center, radius, hidden }) => {
       center={center}
       radius={radius}
       pathOptions={{
-        color: "#7c3aed",
+        color: "#2563eb",
         weight: 2,
-        opacity: 0.9,
+        opacity: 0.85,
         dashArray: "6 6",
-        fillColor: "#8b5cf6",
-        fillOpacity: 0.08,
+        fillColor: "#3b82f6",
+        fillOpacity: 0.09,
       }}
     />
   );
@@ -369,26 +342,20 @@ export const Map = forwardRef(
     );
 
     const [isMapOpen, setIsMapOpen] = useState(false);
-
-    // Radius
     const [radius, setRadius] = useState(getSavedRadius);
 
-    // Map view helpers
     const [flyTarget, setFlyTarget] = useState(null);
     const [mapStyle, setMapStyle] = useState("street");
     const [isDragging, setIsDragging] = useState(false);
     const [mapReady, setMapReady] = useState(false);
 
-    // Permission denied popup
     const [permissionDialog, setPermissionDialog] = useState(false);
 
-    // Address search
     const [searchQuery, setSearchQuery] = useState("");
     const [searchResults, setSearchResults] = useState([]);
     const [searching, setSearching] = useState(false);
     const [showResults, setShowResults] = useState(false);
 
-    // Reverse geocoded address
     const [addressInfo, setAddressInfo] = useState({ title: "", full: "" });
     const [addressLoading, setAddressLoading] = useState(false);
 
@@ -483,8 +450,6 @@ export const Map = forwardRef(
 
     /* ---------------- DETECT GPS LOCATION ---------------- */
 
-    // Hamesha getCurrentPosition call hota hai taaki browser ka native
-    // permission popup aaye. Sirf error code 1 par apna help dialog dikhate hain.
     const detectCurrentLocation = useCallback(
       (showToast = true, notifyParent = true) => {
         if (!navigator.geolocation) {
@@ -528,7 +493,6 @@ export const Map = forwardRef(
             setLocationLoading(false);
 
             if (error.code === 1) {
-              // Permission denied / blocked
               if (showToast) {
                 toast.dismiss(toastId);
                 setPermissionDialog(true);
@@ -558,13 +522,10 @@ export const Map = forwardRef(
       [saveLocation, fetchMechanics, autoFetch],
     );
 
-    // Latest detect function ref mein rakho (permission listener use karta hai)
     detectRef.current = detectCurrentLocation;
 
     /* ---------------- BUTTON HANDLERS ---------------- */
 
-    // Map kholo: saved location use karo, GPS dobara detect mat karo.
-    // Map pehle city dikhata hai, phir saved pin par zoom hota hai.
     const handleOpenMap = () => {
       const savedLocation = getSavedLocation();
 
@@ -582,23 +543,19 @@ export const Map = forwardRef(
       setMapReady(false);
       setIsMapOpen(true);
 
-      // GPS sirf tab jab saved location na ho (silent, popup nahi)
       if (!savedLocation && !locationSelected) {
         detectCurrentLocation(false, false);
       }
     };
 
-    // My Location button (map ke bahar)
     const handleCurrentLocation = () => {
       detectCurrentLocation(true, true);
     };
 
-    // My Location button (map ke andar)
     const handleMapCurrentLocation = () => {
       detectCurrentLocation(true, false);
     };
 
-    // Map drag end / click
     const handleMapPick = useCallback(
       ([lat, lng]) => {
         saveLocation(lat, lng, null, false);
@@ -607,7 +564,6 @@ export const Map = forwardRef(
       [saveLocation],
     );
 
-    // Selected location confirm karo
     const handleSearchLocation = () => {
       saveLocation(position[0], position[1], locationAccuracy, true);
 
@@ -618,14 +574,12 @@ export const Map = forwardRef(
       setIsMapOpen(false);
     };
 
-    // Radius badlo: poora circle + aaspaas ka area dikhe
     const handleRadiusChange = (value) => {
       setRadius(value);
       sessionStorage.setItem(RADIUS_STORAGE_KEY, String(value));
       setFlyTarget({ position, id: Date.now(), fit: true });
     };
 
-    // Search result select karo
     const handleSelectSearchResult = (result) => {
       const lat = Number(result.lat);
       const lng = Number(result.lon);
@@ -640,13 +594,11 @@ export const Map = forwardRef(
       setShowResults(false);
     };
 
-    // Permission dialog: Try again
     const handleTryAgain = () => {
       setPermissionDialog(false);
       detectCurrentLocation(true, true);
     };
 
-    // Permission dialog: map use karo
     const handleUseMapInstead = () => {
       setPermissionDialog(false);
       handleOpenMap();
@@ -654,7 +606,6 @@ export const Map = forwardRef(
 
     /* ---------------- EFFECTS ---------------- */
 
-    // Initial location handling
     useEffect(() => {
       if (initialLoadRef.current) return;
 
@@ -674,13 +625,11 @@ export const Map = forwardRef(
         return;
       }
 
-      // Pehli baar (silent)
       if (autoDetect) {
         detectCurrentLocation(false, true);
       }
     }, [autoDetect, autoFetch, detectCurrentLocation, fetchMechanics]);
 
-    // Browser settings se permission allow hote hi auto-detect
     useEffect(() => {
       if (!permissionDialog || !navigator.permissions?.query) return;
 
@@ -709,16 +658,16 @@ export const Map = forwardRef(
       };
     }, [permissionDialog]);
 
-    // "Loading map" pill tiles load na hone par bhi 4 sec baad hat jaye
+    // Fallback: agar network slow ho tab bhi 3.2s baad loader smoothly fade-out ho jaye
     useEffect(() => {
       if (!isMapOpen || mapReady) return;
 
-      const timer = setTimeout(() => setMapReady(true), 4000);
+      const timer = setTimeout(() => setMapReady(true), 3200);
 
       return () => clearTimeout(timer);
     }, [isMapOpen, mapReady, mapStyle]);
 
-    // Debounced address search (Nominatim)
+    // Debounced address search
     useEffect(() => {
       const query = searchQuery.trim();
 
@@ -760,7 +709,7 @@ export const Map = forwardRef(
       };
     }, [searchQuery]);
 
-    // Current pin ka reverse geocode (sirf map open hone par)
+    // Reverse geocode
     useEffect(() => {
       if (!isMapOpen) return;
 
@@ -809,7 +758,7 @@ export const Map = forwardRef(
       };
     }, [position, isMapOpen]);
 
-    // Escape se popup band karo
+    // Escape key
     useEffect(() => {
       const handleEscape = (e) => {
         if (e.key === "Escape") {
@@ -828,7 +777,6 @@ export const Map = forwardRef(
       };
     }, [permissionDialog]);
 
-    // Parent ko functions expose karo
     useImperativeHandle(
       ref,
       () => ({
@@ -849,7 +797,10 @@ export const Map = forwardRef(
     return (
       <>
         <style>{`
+          @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
           .fixnear-location-section {
+            font-family: 'Plus Jakarta Sans', sans-serif;
             padding: 18px 22px;
             background: #ffffff;
           }
@@ -864,11 +815,11 @@ export const Map = forwardRef(
             align-items: center;
             justify-content: space-between;
             gap: 18px;
-            padding: 20px 23px;
-            background: linear-gradient(110deg, #faf7ff, #ffffff);
-            border: 1px solid #eee5ff;
-            border-radius: 17px;
-            box-shadow: 0 4px 16px rgba(91,33,182,.045);
+            padding: 20px 24px;
+            background: linear-gradient(120deg, #eff6ff, #f8fbff, #ffffff);
+            border: 1px solid #dbeafe;
+            border-radius: 20px;
+            box-shadow: 0 8px 26px rgba(37, 99, 235, 0.06);
           }
 
           .fixnear-location-info {
@@ -879,16 +830,16 @@ export const Map = forwardRef(
           }
 
           .fixnear-location-icon {
-            width: 49px;
-            height: 49px;
+            width: 50px;
+            height: 50px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #7c3aed;
-            background: #f0eaff;
-            border: 1px solid #e8dcff;
-            border-radius: 14px;
+            color: #2563eb;
+            background: #dbeafe;
+            border: 1px solid #bfdbfe;
+            border-radius: 15px;
           }
 
           .fixnear-location-text {
@@ -899,24 +850,24 @@ export const Map = forwardRef(
             display: flex;
             align-items: center;
             gap: 7px;
-            color: #8b5cf6;
-            font-size: 12px;
+            color: #2563eb;
+            font-size: 11px;
             font-weight: 800;
-            letter-spacing: .8px;
-            margin-bottom: 5px;
+            letter-spacing: 0.9px;
+            margin-bottom: 4px;
           }
 
           .fixnear-location-text h2 {
-            color: #26163d;
+            color: #0f172a;
             font-size: 19px;
             font-weight: 800;
             margin: 0;
           }
 
           .fixnear-location-text p {
-            color: #91899d;
+            color: #64748b;
             font-size: 13px;
-            margin: 5px 0 0;
+            margin: 4px 0 0;
           }
 
           .fixnear-location-actions {
@@ -933,38 +884,39 @@ export const Map = forwardRef(
             align-items: center;
             justify-content: center;
             gap: 9px;
-            padding: 11px 17px;
-            border-radius: 11px;
+            padding: 11px 18px;
+            border-radius: 12px;
             font-size: 14px;
-            font-weight: 800;
+            font-weight: 700;
             cursor: pointer;
-            transition: all .2s ease;
+            transition: all 0.22s ease;
           }
 
           .fixnear-select-btn {
-            color: white;
-            background: #7c3aed;
-            border: 1px solid #7c3aed;
-            box-shadow: 0 4px 12px rgba(124,58,237,.15);
+            color: #ffffff;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            border: none;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
           }
 
           .fixnear-select-btn:hover {
-            background: #6d28d9;
-            transform: translateY(-1px);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.34);
           }
 
           .fixnear-current-btn {
-            color: #7135c8;
-            background: white;
-            border: 1px solid #e7d9ff;
+            color: #1d4ed8;
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
           }
 
           .fixnear-current-btn:hover {
-            background: #f5efff;
+            background: #eff6ff;
+            border-color: #93c5fd;
           }
 
           .fixnear-current-btn:disabled {
-            opacity: .6;
+            opacity: 0.6;
             cursor: not-allowed;
           }
 
@@ -981,24 +933,30 @@ export const Map = forwardRef(
             display: flex;
             align-items: center;
             gap: 7px;
-            color: #77718a;
+            color: #64748b;
             font-size: 12px;
+            font-weight: 600;
+          }
+
+          .fixnear-location-status svg {
+            color: #2563eb;
           }
 
           .fixnear-location-radius {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            color: #7c3aed;
-            background: #f5f0ff;
-            border: 1px solid #eee5ff;
-            padding: 7px 12px;
+            color: #2563eb;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            padding: 6px 12px;
             border-radius: 30px;
             font-size: 11px;
             font-weight: 800;
           }
 
           .fixnear-compact-actions {
+            font-family: 'Plus Jakarta Sans', sans-serif;
             display: flex;
             align-items: center;
             gap: 9px;
@@ -1009,70 +967,89 @@ export const Map = forwardRef(
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
-            min-height: 45px;
-            padding: 11px 17px;
-            border-radius: 11px;
-            font-size: 14px;
-            font-weight: 800;
+            gap: 8px;
+            min-height: 44px;
+            padding: 10px 17px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 700;
             white-space: nowrap;
             cursor: pointer;
-            transition: all .2s ease;
+            transition: all 0.22s ease;
           }
 
           .fixnear-compact-btn {
-            color: white;
-            background: #7c3aed;
-            border: 1px solid #7c3aed;
-            box-shadow: 0 4px 12px rgba(124,58,237,.15);
+            color: #ffffff;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            border: none;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
           }
 
           .fixnear-compact-btn:hover {
-            background: #6d28d9;
-            transform: translateY(-1px);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.35);
           }
 
           .fixnear-compact-current {
-            color: #7135c8;
-            background: white;
-            border: 1px solid #e7d9ff;
+            color: #1d4ed8;
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
           }
 
           .fixnear-compact-current:hover {
-            background: #f5efff;
+            background: #eff6ff;
           }
 
           .fixnear-compact-current:disabled {
-            opacity: .6;
+            opacity: 0.6;
             cursor: not-allowed;
           }
 
           /* ---------- MODAL ---------- */
 
+          @keyframes fixnear-overlay-fade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+          }
+
+          @keyframes fixnear-modal-pop {
+            0% {
+              opacity: 0;
+              transform: translateY(22px) scale(0.96);
+            }
+            100% {
+              opacity: 1;
+              transform: translateY(0) scale(1);
+            }
+          }
+
           .fixnear-modal-overlay {
+            font-family: 'Plus Jakarta Sans', sans-serif;
             position: fixed;
             inset: 0;
             z-index: 9999;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 22px;
-            background: rgba(20,15,35,.68);
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.62);
             backdrop-filter: blur(8px);
+            animation: fixnear-overlay-fade 0.22s ease-out forwards;
           }
 
           .fixnear-map-modal {
             width: 100%;
-            max-width: 1100px;
-            height: 92vh;
-            max-height: 900px;
+            max-width: 1080px;
+            height: 90vh;
+            max-height: 880px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            background: white;
-            border: 1px solid #eee5ff;
-            border-radius: 22px;
-            box-shadow: 0 25px 80px rgba(0,0,0,.25);
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 24px;
+            box-shadow: 0 28px 80px rgba(15, 23, 42, 0.3);
+            animation: fixnear-modal-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
           }
 
           .fixnear-modal-header {
@@ -1080,74 +1057,75 @@ export const Map = forwardRef(
             align-items: center;
             justify-content: space-between;
             gap: 15px;
-            padding: 16px 22px;
-            background: white;
-            border-bottom: 1px solid #eeeaf4;
+            padding: 15px 22px;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
           }
 
           .fixnear-modal-title {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 13px;
           }
 
           .fixnear-modal-icon {
-            width: 46px;
-            height: 46px;
+            width: 44px;
+            height: 44px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #7c3aed;
-            background: #f2eaff;
-            border: 1px solid #e9ddff;
-            border-radius: 14px;
+            color: #2563eb;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 13px;
           }
 
           .fixnear-modal-title h2 {
-            color: #271642;
-            font-size: 20px;
-            font-weight: 850;
-            margin: 0 0 4px;
+            color: #0f172a;
+            font-size: 19px;
+            font-weight: 800;
+            margin: 0 0 2px;
           }
 
           .fixnear-modal-title p {
-            color: #898296;
-            font-size: 13px;
+            color: #64748b;
+            font-size: 12.5px;
             margin: 0;
           }
 
           .fixnear-close-btn {
-            width: 42px;
-            height: 42px;
+            width: 40px;
+            height: 40px;
             flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #dc2626;
-            background: #fff0f0;
-            border: 1px solid #ffe0e0;
+            color: #ef4444;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
             border-radius: 12px;
             cursor: pointer;
-            transition: .2s;
+            transition: all 0.2s ease;
           }
 
           .fixnear-close-btn:hover {
-            color: white;
-            background: #dc2626;
+            color: #ffffff;
+            background: #ef4444;
+            transform: rotate(90deg);
           }
 
-          /* Map area. Isolation + contain se andar ki cheezein bahar nahi jaati.
-             Background shimmer tab tak dikhta hai jab tak tiles load nahi hote. */
+          /* Map area: Strictly bounded container so loader NEVER escapes */
           .fixnear-modal-map {
             position: relative;
             flex: 1;
-            min-height: 320px;
+            min-height: 300px;
             width: 100%;
             overflow: hidden;
             isolation: isolate;
-            contain: layout paint;
-            background: linear-gradient(110deg, #f1ecfa 30%, #faf7ff 50%, #f1ecfa 70%);
+            contain: strict;
+            background: linear-gradient(110deg, #eff6ff 30%, #f8fbff 50%, #eff6ff 70%);
             background-size: 200% 100%;
             animation: fixnear-shimmer 1.6s linear infinite;
           }
@@ -1155,6 +1133,8 @@ export const Map = forwardRef(
           .fixnear-modal-map .leaflet-container {
             position: absolute;
             inset: 0;
+            width: 100%;
+            height: 100%;
             z-index: 1;
             background: transparent;
             animation: none;
@@ -1166,33 +1146,38 @@ export const Map = forwardRef(
             cursor: grabbing;
           }
 
-          /* ---------- MAP LOADING PILL (map ke andar hi rehta hai) ---------- */
+          /* ---------- MAP LOADING OVERLAY (Locked inside map box) ---------- */
 
           .fixnear-map-loader {
             position: absolute;
+            top: 50%;
             left: 50%;
-            bottom: 96px;
-            z-index: 1200;
-            transform: translateX(-50%);
+            z-index: 1050;
+            transform: translate(-50%, -50%) scale(1);
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 9px 16px;
-            color: #6d28d9;
-            background: rgba(255,255,255,.96);
-            border: 1px solid #e9ddff;
-            border-radius: 30px;
-            box-shadow: 0 6px 20px rgba(60,30,100,.2);
-            font-size: 12.5px;
+            gap: 10px;
+            max-width: calc(100% - 32px);
+            padding: 11px 20px;
+            color: #1d4ed8;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18);
+            font-size: 13px;
             font-weight: 800;
             white-space: nowrap;
             pointer-events: none;
-            transition: opacity .35s ease, transform .35s ease;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
           }
 
-          .fixnear-map-loader.hidden {
+          .fixnear-map-loader.is-hidden {
             opacity: 0;
-            transform: translateX(-50%) translateY(8px);
+            visibility: hidden;
+            transform: translate(-50%, -50%) scale(0.92);
           }
 
           @keyframes fixnear-shimmer {
@@ -1201,7 +1186,7 @@ export const Map = forwardRef(
             }
           }
 
-          /* ---------- CENTER PIN (Swiggy style) ---------- */
+          /* ---------- CENTER PIN ---------- */
 
           .fixnear-center-pin {
             position: absolute;
@@ -1219,17 +1204,16 @@ export const Map = forwardRef(
             top: 0;
             width: 0;
             height: 0;
-            transition: transform .2s ease;
+            transition: transform 0.2s ease;
           }
 
-          /* pin drop hone par halka bounce */
           .fixnear-center-pin:not(.lifted) .fixnear-center-pin-body {
-            animation: fixnear-drop .45s ease-out;
+            animation: fixnear-drop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
           }
 
           @keyframes fixnear-drop {
             0% {
-              transform: translateY(-14px);
+              transform: translateY(-16px);
             }
             60% {
               transform: translateY(3px);
@@ -1239,27 +1223,54 @@ export const Map = forwardRef(
             }
           }
 
+          @keyframes fixnear-pin-pulse {
+            0% {
+              transform: translate(-50%, -50%) scale(0.6);
+              opacity: 0.7;
+            }
+            100% {
+              transform: translate(-50%, -50%) scale(2.4);
+              opacity: 0;
+            }
+          }
+
+          .fixnear-center-pin-pulse {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 24px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(37, 99, 235, 0.45);
+            animation: fixnear-pin-pulse 2s ease-out infinite;
+          }
+
+          .fixnear-center-pin.lifted .fixnear-center-pin-pulse {
+            opacity: 0;
+            animation: none;
+          }
+
           .fixnear-center-pin-head {
             position: absolute;
-            left: -17px;
-            top: -41px;
+            left: -18px;
+            top: -42px;
             box-sizing: border-box;
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-            border: 3px solid white;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            border: 3px solid #ffffff;
             border-radius: 50% 50% 50% 0;
             transform: rotate(-45deg);
-            box-shadow: 0 6px 14px rgba(60,30,100,.4);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.42);
           }
 
           .fixnear-center-pin-dot {
             width: 10px;
             height: 10px;
-            background: white;
+            background: #ffffff;
             border-radius: 50%;
           }
 
@@ -1269,27 +1280,26 @@ export const Map = forwardRef(
             top: -3px;
             width: 16px;
             height: 6px;
-            background: rgba(0,0,0,.3);
+            background: rgba(15, 23, 42, 0.3);
             border-radius: 50%;
-            transition: all .2s ease;
+            transition: all 0.2s ease;
           }
 
-          /* pin ke upar chhota dark label */
           .fixnear-center-pin-tip {
             position: absolute;
             left: 0;
-            top: -100px;
+            top: -96px;
             transform: translateX(-50%);
             white-space: nowrap;
-            padding: 9px 15px;
-            color: white;
-            background: #24123f;
-            border-radius: 12px;
-            font-size: 12px;
+            padding: 8px 14px;
+            color: #ffffff;
+            background: #0f172a;
+            border-radius: 10px;
+            font-size: 11.5px;
             font-weight: 700;
-            letter-spacing: .1px;
-            box-shadow: 0 6px 18px rgba(0,0,0,.25);
-            transition: opacity .2s ease;
+            letter-spacing: 0.1px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+            transition: opacity 0.2s ease, transform 0.2s ease;
           }
 
           .fixnear-center-pin-tip::after {
@@ -1299,52 +1309,52 @@ export const Map = forwardRef(
             bottom: -5px;
             width: 10px;
             height: 10px;
-            background: #24123f;
+            background: #0f172a;
             transform: translateX(-50%) rotate(45deg);
           }
 
-          /* drag ke time pin upar uthta hai */
           .fixnear-center-pin.lifted .fixnear-center-pin-body {
             transform: translateY(-14px);
           }
 
           .fixnear-center-pin.lifted .fixnear-center-pin-shadow {
-            transform: scale(.6);
-            opacity: .5;
+            transform: scale(0.6);
+            opacity: 0.5;
           }
 
           .fixnear-center-pin.lifted .fixnear-center-pin-tip {
             opacity: 0;
+            transform: translateX(-50%) translateY(-4px);
           }
 
           /* ---------- LEAFLET CONTROLS ---------- */
 
           .fixnear-modal-map .leaflet-control-zoom {
             margin: 14px 14px 0 0 !important;
-            border: none !important;
-            border-radius: 14px !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 13px !important;
             overflow: hidden;
-            box-shadow: 0 4px 16px rgba(0,0,0,.18) !important;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14) !important;
           }
 
           .fixnear-modal-map .leaflet-control-zoom a {
-            width: 40px !important;
-            height: 40px !important;
-            line-height: 40px !important;
+            width: 38px !important;
+            height: 38px !important;
+            line-height: 38px !important;
             color: #334155 !important;
-            background: white !important;
-            font-size: 22px !important;
-            border-bottom: 1px solid #f1f1f5 !important;
+            background: #ffffff !important;
+            font-size: 20px !important;
+            border-bottom: 1px solid #f1f5f9 !important;
           }
 
           .fixnear-modal-map .leaflet-control-zoom a:hover {
-            color: #7c3aed !important;
-            background: #f5f0ff !important;
+            color: #2563eb !important;
+            background: #eff6ff !important;
           }
 
           .fixnear-modal-map .leaflet-control-attribution {
             font-size: 10px;
-            background: rgba(255,255,255,.85);
+            background: rgba(255, 255, 255, 0.85);
           }
 
           /* ---------- MAP OVERLAYS ---------- */
@@ -1354,69 +1364,76 @@ export const Map = forwardRef(
             top: 14px;
             left: 14px;
             z-index: 1000;
-            width: min(430px, calc(100% - 84px));
+            width: min(420px, calc(100% - 76px));
           }
 
           .fixnear-search-input-wrap {
             position: relative;
             display: flex;
             align-items: center;
-            background: white;
-            border: 1px solid #e9ddff;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
             border-radius: 14px;
-            box-shadow: 0 6px 22px rgba(60,30,100,.18);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+          }
+
+          .fixnear-search-input-wrap:focus-within {
+            border-color: #3b82f6;
+            box-shadow: 0 10px 28px rgba(37, 99, 235, 0.2);
           }
 
           .fixnear-search-input-wrap > svg {
             position: absolute;
             left: 14px;
-            color: #8b5cf6;
+            color: #2563eb;
             pointer-events: none;
           }
 
           .fixnear-search-input {
             width: 100%;
-            height: 48px;
-            padding: 0 44px 0 43px;
-            color: #26163d;
+            height: 46px;
+            padding: 0 42px 0 42px;
+            color: #0f172a;
             background: transparent;
             border: none;
             outline: none;
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 600;
           }
 
           .fixnear-search-input::placeholder {
-            color: #a39bb3;
+            color: #94a3b8;
             font-weight: 500;
           }
 
           .fixnear-search-clear {
             position: absolute;
             right: 10px;
-            width: 28px;
-            height: 28px;
+            width: 26px;
+            height: 26px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #7c7391;
-            background: #f4f0fb;
+            color: #64748b;
+            background: #f1f5f9;
             border: none;
             border-radius: 50%;
             cursor: pointer;
+            transition: background 0.2s ease;
           }
 
           .fixnear-search-clear:hover {
-            background: #e9ddff;
+            background: #e2e8f0;
           }
 
           .fixnear-search-results {
             margin-top: 8px;
             overflow: hidden;
-            background: white;
-            border: 1px solid #eee5ff;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
             border-radius: 14px;
-            box-shadow: 0 10px 30px rgba(60,30,100,.2);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
           }
 
           .fixnear-search-item {
@@ -1424,15 +1441,16 @@ export const Map = forwardRef(
             align-items: flex-start;
             gap: 10px;
             width: 100%;
-            padding: 12px 14px;
+            padding: 11px 14px;
             text-align: left;
-            color: #3b2a57;
-            background: white;
+            color: #1e293b;
+            background: #ffffff;
             border: none;
-            border-bottom: 1px solid #f3effa;
+            border-bottom: 1px solid #f1f5f9;
             font-size: 13px;
             line-height: 1.4;
             cursor: pointer;
+            transition: background 0.15s ease;
           }
 
           .fixnear-search-item:last-child {
@@ -1440,18 +1458,18 @@ export const Map = forwardRef(
           }
 
           .fixnear-search-item:hover {
-            background: #f8f4ff;
+            background: #eff6ff;
           }
 
           .fixnear-search-item svg {
             flex-shrink: 0;
             margin-top: 2px;
-            color: #8b5cf6;
+            color: #2563eb;
           }
 
           .fixnear-search-empty {
             padding: 14px;
-            color: #8a8299;
+            color: #64748b;
             font-size: 13px;
             text-align: center;
           }
@@ -1459,7 +1477,7 @@ export const Map = forwardRef(
           .fixnear-map-tools {
             position: absolute;
             right: 14px;
-            bottom: 34px;
+            bottom: 24px;
             z-index: 1000;
             display: flex;
             flex-direction: column;
@@ -1467,59 +1485,56 @@ export const Map = forwardRef(
           }
 
           .fixnear-tool-btn {
-            width: 44px;
-            height: 44px;
+            width: 42px;
+            height: 42px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #6d28d9;
-            background: white;
-            border: 1px solid #efe8fb;
+            color: #2563eb;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
             border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(0,0,0,.2);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
             cursor: pointer;
-            transition: .2s;
+            transition: all 0.2s ease;
           }
 
-          .fixnear-tool-btn:hover {
-            color: white;
-            background: #7c3aed;
-          }
-
+          .fixnear-tool-btn:hover,
           .fixnear-tool-btn.active {
-            color: white;
-            background: #7c3aed;
+            color: #ffffff;
+            background: #2563eb;
+            border-color: #2563eb;
           }
 
-          /* Map ke bottom center mein "Use current location" pill */
           .fixnear-locate-pill {
             position: absolute;
             left: 50%;
-            bottom: 34px;
+            bottom: 24px;
             z-index: 1000;
             transform: translateX(-50%);
             display: inline-flex;
             align-items: center;
-            gap: 9px;
-            padding: 12px 20px;
-            color: #6d28d9;
-            background: white;
-            border: 1px solid #efe8fb;
-            border-radius: 30px;
-            box-shadow: 0 6px 20px rgba(60,30,100,.22);
-            font-size: 14px;
+            gap: 8px;
+            padding: 11px 19px;
+            color: #1d4ed8;
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+            font-size: 13.5px;
             font-weight: 800;
             white-space: nowrap;
             cursor: pointer;
-            transition: background .2s;
+            transition: all 0.2s ease;
           }
 
           .fixnear-locate-pill:hover {
-            background: #f5efff;
+            background: #eff6ff;
+            transform: translateX(-50%) translateY(-2px);
           }
 
           .fixnear-locate-pill:disabled {
-            opacity: .75;
+            opacity: 0.75;
             cursor: not-allowed;
           }
 
@@ -1529,52 +1544,53 @@ export const Map = forwardRef(
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 18px;
+            gap: 16px;
             flex-wrap: wrap;
-            padding: 16px 24px 12px;
-            background: white;
-            border-top: 1px solid #f0edf5;
+            padding: 15px 22px 12px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            flex-shrink: 0;
           }
 
           .fixnear-addr-block {
             flex: 1;
             min-width: 240px;
-            transition: opacity .2s;
+            transition: opacity 0.2s ease;
           }
 
           .fixnear-addr-block.loading {
-            opacity: .55;
+            opacity: 0.55;
           }
 
           .fixnear-addr-label {
             display: block;
-            margin-bottom: 5px;
-            color: #9d95ad;
-            font-size: 11px;
+            margin-bottom: 4px;
+            color: #64748b;
+            font-size: 10.5px;
             font-weight: 800;
-            letter-spacing: .8px;
+            letter-spacing: 0.8px;
           }
 
           .fixnear-addr-main {
             display: flex;
             align-items: center;
             gap: 8px;
-            color: #26163d;
-            font-size: 19px;
-            font-weight: 850;
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 800;
             line-height: 1.25;
           }
 
           .fixnear-addr-main svg {
             flex-shrink: 0;
-            color: #7c3aed;
+            color: #2563eb;
           }
 
           .fixnear-addr-full {
-            margin-top: 4px;
+            margin-top: 3px;
             padding-left: 26px;
-            color: #7d7590;
-            font-size: 13px;
+            color: #64748b;
+            font-size: 12.5px;
             line-height: 1.45;
           }
 
@@ -1586,43 +1602,45 @@ export const Map = forwardRef(
           }
 
           .fixnear-radius-label {
-            color: #7135c8;
+            color: #2563eb;
             font-size: 11px;
-            font-weight: 850;
-            letter-spacing: .6px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
             margin-right: 2px;
           }
 
           .fixnear-radius-chip {
-            padding: 8px 13px;
-            color: #7135c8;
-            background: #f8f4ff;
-            border: 1px solid #e9ddff;
-            border-radius: 30px;
+            padding: 7px 13px;
+            color: #1d4ed8;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 999px;
             font-size: 12px;
-            font-weight: 850;
+            font-weight: 800;
             cursor: pointer;
-            transition: .2s;
+            transition: all 0.2s ease;
           }
 
           .fixnear-radius-chip:hover {
-            background: #efe6ff;
+            background: #dbeafe;
           }
 
           .fixnear-radius-chip.active {
-            color: white;
-            background: #7c3aed;
-            border-color: #7c3aed;
+            color: #ffffff;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
           }
 
           .fixnear-warning {
             display: flex;
             align-items: center;
             gap: 7px;
-            padding: 0 24px 12px;
+            padding: 0 22px 10px;
             color: #b45309;
-            background: white;
+            background: #ffffff;
             font-size: 12px;
+            flex-shrink: 0;
           }
 
           .fixnear-modal-footer {
@@ -1630,46 +1648,53 @@ export const Map = forwardRef(
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            padding: 14px 24px;
-            background: #fdfcff;
-            border-top: 1px solid #eeeaf4;
+            padding: 13px 22px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            flex-shrink: 0;
           }
 
           .fixnear-modal-footer p {
             display: flex;
             align-items: center;
-            gap: 9px;
-            color: #716980;
+            gap: 8px;
+            color: #475569;
             font-size: 13px;
             font-weight: 600;
             margin: 0;
+          }
+
+          .fixnear-modal-footer p svg {
+            color: #2563eb;
           }
 
           .fixnear-search-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
-            min-height: 47px;
-            padding: 12px 22px;
-            color: white;
-            background: #7c3aed;
+            gap: 8px;
+            min-height: 45px;
+            padding: 11px 22px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
             border: none;
-            border-radius: 11px;
+            border-radius: 12px;
             font-size: 14px;
-            font-weight: 850;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
             cursor: pointer;
-            transition: .2s;
+            transition: all 0.22s ease;
           }
 
           .fixnear-search-btn:hover {
-            background: #6d28d9;
-            transform: translateY(-1px);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.38);
           }
 
           .fixnear-search-btn:disabled {
-            opacity: .6;
+            opacity: 0.6;
             cursor: not-allowed;
+            transform: none;
           }
 
           .fixnear-spin {
@@ -1685,6 +1710,7 @@ export const Map = forwardRef(
           /* ---------- PERMISSION DIALOG ---------- */
 
           .fixnear-perm-overlay {
+            font-family: 'Plus Jakarta Sans', sans-serif;
             position: fixed;
             inset: 0;
             z-index: 10050;
@@ -1692,79 +1718,82 @@ export const Map = forwardRef(
             align-items: center;
             justify-content: center;
             padding: 18px;
-            background: rgba(20,15,35,.65);
+            background: rgba(15, 23, 42, 0.62);
             backdrop-filter: blur(6px);
+            animation: fixnear-overlay-fade 0.2s ease-out forwards;
           }
 
           .fixnear-perm-card {
             position: relative;
             width: 100%;
             max-width: 440px;
-            padding: 30px 26px 24px;
+            padding: 28px 24px 22px;
             text-align: center;
-            background: white;
+            background: #ffffff;
+            border: 1px solid #dbeafe;
             border-radius: 24px;
-            box-shadow: 0 25px 80px rgba(0,0,0,.3);
+            box-shadow: 0 25px 75px rgba(15, 23, 42, 0.28);
+            animation: fixnear-modal-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
           }
 
           .fixnear-perm-close {
             position: absolute;
             top: 14px;
             right: 14px;
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #7c7391;
-            background: #f4f0fb;
+            color: #64748b;
+            background: #f1f5f9;
             border: none;
             border-radius: 50%;
             cursor: pointer;
           }
 
           .fixnear-perm-icon {
-            width: 68px;
-            height: 68px;
-            margin: 0 auto 16px;
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #7c3aed;
-            background: linear-gradient(135deg, #f2eaff, #fbf8ff);
-            border: 1px solid #e9ddff;
-            border-radius: 22px;
+            color: #2563eb;
+            background: linear-gradient(135deg, #dbeafe, #eff6ff);
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
           }
 
           .fixnear-perm-card h3 {
             margin: 0 0 8px;
-            color: #271642;
+            color: #0f172a;
             font-size: 20px;
-            font-weight: 850;
+            font-weight: 800;
           }
 
           .fixnear-perm-card > p {
-            margin: 0 0 18px;
-            color: #7d7590;
+            margin: 0 0 16px;
+            color: #64748b;
             font-size: 13.5px;
             line-height: 1.6;
           }
 
           .fixnear-perm-steps {
-            margin: 0 0 20px;
-            padding: 14px 16px;
+            margin: 0 0 18px;
+            padding: 13px 15px;
             text-align: left;
             list-style: none;
-            background: #faf7ff;
-            border: 1px solid #eee5ff;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
             border-radius: 14px;
             counter-reset: step;
           }
 
           .fixnear-perm-steps li {
             position: relative;
-            padding: 6px 0 6px 34px;
-            color: #4b3f66;
+            padding: 5px 0 5px 32px;
+            color: #334155;
             font-size: 13px;
             line-height: 1.5;
             counter-increment: step;
@@ -1774,16 +1803,16 @@ export const Map = forwardRef(
             content: counter(step);
             position: absolute;
             left: 0;
-            top: 6px;
-            width: 24px;
-            height: 24px;
+            top: 5px;
+            width: 22px;
+            height: 22px;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            background: #7c3aed;
+            color: #ffffff;
+            background: #2563eb;
             border-radius: 50%;
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 800;
           }
 
@@ -1798,44 +1827,44 @@ export const Map = forwardRef(
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 9px;
-            min-height: 47px;
+            gap: 8px;
+            min-height: 45px;
             border-radius: 12px;
             font-size: 14px;
-            font-weight: 850;
+            font-weight: 800;
             cursor: pointer;
-            transition: .2s;
+            transition: all 0.2s ease;
           }
 
           .fixnear-perm-primary {
-            color: white;
-            background: #7c3aed;
+            color: #ffffff;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
             border: none;
           }
 
           .fixnear-perm-primary:hover {
-            background: #6d28d9;
+            transform: translateY(-1px);
           }
 
           .fixnear-perm-secondary {
-            color: #7135c8;
-            background: white;
-            border: 1px solid #e7d9ff;
+            color: #1d4ed8;
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
           }
 
           .fixnear-perm-secondary:hover {
-            background: #f5efff;
+            background: #eff6ff;
           }
 
           .fixnear-perm-note {
-            margin-top: 14px;
-            color: #9d95ad;
+            margin-top: 12px;
+            color: #94a3b8;
             font-size: 11.5px;
           }
 
           /* ---------- MOBILE ---------- */
 
-          @media(max-width: 700px) {
+          @media (max-width: 700px) {
             .fixnear-location-section {
               padding: 13px 12px;
             }
@@ -1866,13 +1895,13 @@ export const Map = forwardRef(
             }
 
             .fixnear-modal-overlay {
-              padding: 9px;
+              padding: 8px;
             }
 
             .fixnear-map-modal {
-              height: 95vh;
-              max-height: 95vh;
-              border-radius: 16px;
+              height: 94vh;
+              max-height: 94vh;
+              border-radius: 18px;
             }
 
             .fixnear-modal-header {
@@ -1880,7 +1909,7 @@ export const Map = forwardRef(
             }
 
             .fixnear-modal-title h2 {
-              font-size: 17px;
+              font-size: 16px;
             }
 
             .fixnear-modal-title p {
@@ -1888,42 +1917,38 @@ export const Map = forwardRef(
             }
 
             .fixnear-modal-map {
-              min-height: 260px;
+              min-height: 240px;
             }
 
             .fixnear-search-box {
               top: 10px;
               left: 10px;
-              width: calc(100% - 76px);
+              width: calc(100% - 72px);
             }
 
             .fixnear-search-input {
-              height: 44px;
+              height: 42px;
               font-size: 13px;
             }
 
             .fixnear-map-tools {
               right: 10px;
-              bottom: 24px;
-            }
-
-            .fixnear-map-loader {
-              bottom: 76px;
+              bottom: 18px;
             }
 
             .fixnear-locate-pill {
-              bottom: 24px;
-              padding: 10px 14px;
+              bottom: 18px;
+              padding: 9px 14px;
               font-size: 12px;
             }
 
             .fixnear-modal-info {
               padding: 12px 14px 8px;
-              gap: 12px;
+              gap: 10px;
             }
 
             .fixnear-addr-main {
-              font-size: 16px;
+              font-size: 15.5px;
             }
 
             .fixnear-addr-full {
@@ -1936,17 +1961,17 @@ export const Map = forwardRef(
             }
 
             .fixnear-modal-footer {
-              padding: 12px 14px;
+              padding: 11px 14px;
             }
 
             .fixnear-search-btn {
-              min-height: 43px;
+              min-height: 42px;
               padding: 10px 14px;
-              font-size: 12px;
+              font-size: 12.5px;
             }
           }
 
-          @media(max-width: 420px) {
+          @media (max-width: 420px) {
             .fixnear-compact-actions {
               gap: 6px;
             }
@@ -1982,7 +2007,7 @@ export const Map = forwardRef(
               className="fixnear-compact-btn"
               onClick={handleOpenMap}
             >
-              <MapIcon size={19} />
+              <MapIcon size={18} />
               Select Location
             </button>
 
@@ -1993,9 +2018,9 @@ export const Map = forwardRef(
               disabled={locationLoading}
             >
               {locationLoading ? (
-                <Loader2 size={18} className="fixnear-spin" />
+                <Loader2 size={17} className="fixnear-spin" />
               ) : (
-                <LocateFixed size={18} />
+                <LocateFixed size={17} />
               )}
 
               {locationLoading ? "Detecting..." : "My Location"}
@@ -2029,7 +2054,7 @@ export const Map = forwardRef(
                     className="fixnear-select-btn"
                     onClick={handleOpenMap}
                   >
-                    <MapIcon size={19} />
+                    <MapIcon size={18} />
                     Select on Map
                   </button>
 
@@ -2040,9 +2065,9 @@ export const Map = forwardRef(
                     disabled={locationLoading}
                   >
                     {locationLoading ? (
-                      <Loader2 size={18} className="fixnear-spin" />
+                      <Loader2 size={17} className="fixnear-spin" />
                     ) : (
-                      <LocateFixed size={18} />
+                      <LocateFixed size={17} />
                     )}
 
                     {locationLoading ? "Detecting..." : "My Location"}
@@ -2082,12 +2107,12 @@ export const Map = forwardRef(
               <div className="fixnear-modal-header">
                 <div className="fixnear-modal-title">
                   <div className="fixnear-modal-icon">
-                    <MapPin size={24} />
+                    <MapPin size={22} />
                   </div>
 
                   <div>
                     <h2>Select Your Location</h2>
-                    <p>Search or move the map to place the pin</p>
+                    <p>Search or drag the map to place the pin accurately</p>
                   </div>
                 </div>
 
@@ -2097,11 +2122,11 @@ export const Map = forwardRef(
                   onClick={() => setIsMapOpen(false)}
                   aria-label="Close map"
                 >
-                  <X size={22} />
+                  <X size={20} />
                 </button>
               </div>
 
-              {/* MAP */}
+              {/* BOUNDED MAP VIEWPORT */}
               <div className="fixnear-modal-map">
                 <MapContainer
                   center={position}
@@ -2131,7 +2156,6 @@ export const Map = forwardRef(
                   />
 
                   <ZoomControl position="topright" />
-
                   <MapSizeWatcher />
 
                   <MapViewport
@@ -2146,7 +2170,6 @@ export const Map = forwardRef(
                     onDragEnd={() => setIsDragging(false)}
                   />
 
-                  {/* GPS accuracy circle */}
                   {!isDragging &&
                     locationAccuracy !== null &&
                     locationAccuracy < 2000 && (
@@ -2163,7 +2186,6 @@ export const Map = forwardRef(
                       />
                     )}
 
-                  {/* SEARCH RADIUS (sirf jab poora circle screen par fit ho) */}
                   <RadiusCircle
                     center={position}
                     radius={radius}
@@ -2171,12 +2193,12 @@ export const Map = forwardRef(
                   />
                 </MapContainer>
 
-                {/* MAP LOADING PILL */}
+                {/* CENTERED MAP LOADER (Strictly inside map container) */}
                 <div
-                  className={`fixnear-map-loader ${mapReady ? "hidden" : ""}`}
+                  className={`fixnear-map-loader ${mapReady ? "is-hidden" : ""}`}
                 >
                   <Loader2 size={16} className="fixnear-spin" />
-                  Loading map...
+                  <span>Loading map tiles...</span>
                 </div>
 
                 {/* FIXED CENTER PIN */}
@@ -2187,6 +2209,7 @@ export const Map = forwardRef(
                     Move map to adjust location
                   </div>
 
+                  <div className="fixnear-center-pin-pulse" />
                   <div className="fixnear-center-pin-shadow" />
 
                   <div className="fixnear-center-pin-body">
@@ -2227,7 +2250,7 @@ export const Map = forwardRef(
                           setSearchResults([]);
                         }}
                       >
-                        <X size={15} />
+                        <X size={14} />
                       </button>
                     )}
                   </div>
@@ -2255,7 +2278,7 @@ export const Map = forwardRef(
                   )}
                 </div>
 
-                {/* MAP STYLE BUTTON */}
+                {/* MAP STYLE TOGGLE */}
                 <div className="fixnear-map-tools">
                   <button
                     type="button"
@@ -2270,11 +2293,11 @@ export const Map = forwardRef(
                       );
                     }}
                   >
-                    <Layers size={20} />
+                    <Layers size={19} />
                   </button>
                 </div>
 
-                {/* USE CURRENT LOCATION (bottom center) */}
+                {/* USE CURRENT LOCATION PILL */}
                 <button
                   type="button"
                   className="fixnear-locate-pill"
@@ -2282,9 +2305,9 @@ export const Map = forwardRef(
                   disabled={locationLoading}
                 >
                   {locationLoading ? (
-                    <Loader2 size={18} className="fixnear-spin" />
+                    <Loader2 size={17} className="fixnear-spin" />
                   ) : (
-                    <LocateFixed size={18} />
+                    <LocateFixed size={17} />
                   )}
                   {locationLoading ? "Detecting..." : "Use current location"}
                 </button>
@@ -2300,7 +2323,7 @@ export const Map = forwardRef(
                   <span className="fixnear-addr-label">SELECTED LOCATION</span>
 
                   <div className="fixnear-addr-main">
-                    <MapPin size={19} />
+                    <MapPin size={18} />
                     <span>
                       {addressInfo.title ||
                         (addressLoading
@@ -2355,7 +2378,7 @@ export const Map = forwardRef(
                   {loading ? (
                     <Loader2 size={17} className="fixnear-spin" />
                   ) : (
-                    <MapPin size={18} />
+                    <MapPin size={17} />
                   )}
                   Confirm Location
                 </button>
@@ -2386,7 +2409,7 @@ export const Map = forwardRef(
               </button>
 
               <div className="fixnear-perm-icon">
-                <Settings size={30} />
+                <Settings size={28} />
               </div>
 
               <h3>Location access is blocked</h3>
