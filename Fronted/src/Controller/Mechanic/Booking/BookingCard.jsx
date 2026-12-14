@@ -64,14 +64,14 @@ export const BookingCard = ({ booking }) => {
   // STATUS BADGE STYLING
   const statusStyles = {
     pending: {
-      badge: "border-amber-200/90 bg-amber-50 text-amber-700",
-      dot: "bg-amber-500 animate-ping",
-      solidDot: "bg-amber-500",
+      badge: "border-[#EAB308]/45 bg-amber-50/90 text-[#92400E]",
+      dot: "bg-[#EAB308] animate-ping",
+      solidDot: "bg-[#D97706]",
     },
     accepted: {
-      badge: "border-emerald-200/90 bg-emerald-50 text-emerald-700",
+      badge: "border-emerald-200/90 bg-emerald-50 text-emerald-800",
       dot: "bg-emerald-500",
-      solidDot: "bg-emerald-500",
+      solidDot: "bg-emerald-600",
     },
     rejected: {
       badge: "border-rose-200/90 bg-rose-50 text-rose-700",
@@ -171,7 +171,7 @@ export const BookingCard = ({ booking }) => {
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.42),
+            rgba(234, 179, 8, 0.35),
             transparent
           );
           animation: bcShineSweep 3.2s infinite;
@@ -179,20 +179,20 @@ export const BookingCard = ({ booking }) => {
       `}</style>
 
       <div
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="group relative min-w-0 overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-[0_18px_40px_rgba(37,99,235,0.1)] sm:p-6"
+        style={{ fontFamily: "'Sora', sans-serif" }}
+        className="group relative min-w-0 overflow-hidden rounded-3xl border border-[#E2DFD7] bg-white p-5 shadow-[0_12px_32px_rgba(13,59,56,0.06)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0D3B38]/45 hover:shadow-[0_20px_44px_rgba(13,59,56,0.12)] sm:p-6"
       >
-        {/* Top Subtle Hover Accent Line */}
-        <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-500 opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
+        {/* Top Forest Teal & Metallic Gold Accent Line */}
+        <div className="absolute left-0 top-0 h-1 w-full bg-gradient-to-r from-[#0D3B38] via-[#EAB308] to-[#134E4A] opacity-85 transition-opacity duration-300 group-hover:opacity-100" />
 
         {/* =====================================
             HEADER: REQUEST LABEL + STATUS BADGE
         ====================================== */}
         <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 rounded-xl bg-blue-50/90 px-3 py-1.5 text-xs font-extrabold text-blue-700">
+          <div className="inline-flex items-center gap-2 rounded-xl border border-[#0D3B38]/15 bg-[#F1F6F4] px-3 py-1.5 text-xs font-extrabold text-[#0D3B38]">
             <Wrench
               size={14}
-              className="transition-transform duration-300 group-hover:rotate-12"
+              className="text-[#D97706] transition-transform duration-300 group-hover:rotate-12"
             />
             <span>Booking Request</span>
           </div>
@@ -217,9 +217,9 @@ export const BookingCard = ({ booking }) => {
         {/* =====================================
             CUSTOMER IDENTITY ROW
         ====================================== */}
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#E2DFD7]/80 bg-[#FAF9F6] p-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-base font-extrabold text-white shadow-xs">
+            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-2xl border border-[#EAB308]/40 bg-gradient-to-br from-[#0D3B38] to-[#134E4A] text-base font-extrabold text-[#EAB308] shadow-xs">
               {customer.profilePhoto ? (
                 <img
                   src={customer.profilePhoto}
@@ -234,10 +234,10 @@ export const BookingCard = ({ booking }) => {
             </div>
 
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-extrabold text-slate-900">
+              <h3 className="truncate text-sm font-extrabold text-[#141413]">
                 {customer.name || "Customer"}
               </h3>
-              <p className="truncate text-xs font-medium text-slate-500">
+              <p className="truncate text-xs font-medium text-[#71717A]">
                 {customer.email || "Email not available"}
               </p>
             </div>
@@ -246,13 +246,13 @@ export const BookingCard = ({ booking }) => {
           <button
             type="button"
             onClick={handleViewDetails}
-            className="group/view inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 shadow-2xs transition-all duration-200 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95"
+            className="group/view inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#E2DFD7] bg-white px-3 py-1.5 text-xs font-extrabold text-[#0D3B38] shadow-2xs transition-all duration-200 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-white active:scale-95"
           >
-            <Eye size={14} className="text-blue-600" />
+            <Eye size={14} className="text-[#D97706] group-hover/view:text-[#EAB308]" />
             <span>Details</span>
             <ArrowUpRight
               size={13}
-              className="text-slate-400 transition-transform group-hover/view:translate-x-0.5 group-hover/view:-translate-y-0.5 group-hover/view:text-blue-600"
+              className="text-[#71717A] transition-transform group-hover/view:translate-x-0.5 group-hover/view:-translate-y-0.5 group-hover/view:text-[#EAB308]"
             />
           </button>
         </div>
@@ -262,45 +262,45 @@ export const BookingCard = ({ booking }) => {
         ====================================== */}
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {/* Service */}
-          <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/70 bg-white p-3 transition-colors hover:border-blue-200">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2DFD7]/90 bg-white p-3 transition-colors hover:border-[#0D3B38]/40">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F1F6F4] text-[#0D3B38]">
               <Wrench size={16} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#71717A]">
                 Service
               </p>
-              <p className="truncate text-xs font-extrabold text-slate-800">
+              <p className="truncate text-xs font-extrabold text-[#141413]">
                 {booking.service || "N/A"}
               </p>
             </div>
           </div>
 
           {/* Booking Date */}
-          <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/70 bg-white p-3 transition-colors hover:border-sky-200">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2DFD7]/90 bg-white p-3 transition-colors hover:border-[#D97706]/45">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[#D97706]">
               <CalendarDays size={16} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#71717A]">
                 Booking Date
               </p>
-              <p className="truncate text-xs font-extrabold text-slate-800">
+              <p className="truncate text-xs font-extrabold text-[#141413]">
                 {formattedDate}
               </p>
             </div>
           </div>
 
           {/* Location */}
-          <div className="flex items-center gap-2.5 rounded-2xl border border-slate-200/70 bg-white p-3 transition-colors hover:border-indigo-200 sm:col-span-2">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2DFD7]/90 bg-white p-3 transition-colors hover:border-[#0D3B38]/40 sm:col-span-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
               <MapPin size={16} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#71717A]">
                 Service Location
               </p>
-              <p className="truncate text-xs font-extrabold text-slate-800">
+              <p className="truncate text-xs font-extrabold text-[#141413]">
                 {location || "N/A"}
               </p>
             </div>
@@ -310,24 +310,24 @@ export const BookingCard = ({ booking }) => {
         {/* =====================================
             CUSTOMER OFFER HIGHLIGHT + COUNTER INPUT
         ====================================== */}
-        <div className="mt-4 rounded-2xl border border-blue-100/90 bg-gradient-to-r from-blue-50/80 via-sky-50/50 to-white p-3.5">
+        <div className="mt-4 rounded-2xl border border-[#0D3B38]/15 bg-gradient-to-r from-[#F1F6F4] via-[#FAF9F6] to-[#F5F1E8] p-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Sparkles size={15} className="text-blue-600" />
-              <span className="text-xs font-extrabold text-slate-700">
+              <Sparkles size={15} className="text-[#D97706]" />
+              <span className="text-xs font-extrabold text-[#3F3F46]">
                 Customer's Offered Price
               </span>
             </div>
 
-            <span className="text-xl font-extrabold tracking-tight text-blue-700">
+            <span className="text-xl font-extrabold tracking-tight text-[#0D3B38]">
               ₹{booking.userOffer ?? 0}
             </span>
           </div>
 
           {/* Counter Offer Input + Quick Bump Chips */}
           <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex h-10 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 transition-all focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
-              <IndianRupee size={15} className="shrink-0 text-blue-600" />
+            <div className="flex h-10 flex-1 items-center gap-2 rounded-xl border border-[#E2DFD7] bg-white px-3 transition-all focus-within:border-[#0D3B38] focus-within:ring-4 focus-within:ring-[#0D3B38]/10">
+              <IndianRupee size={15} className="shrink-0 text-[#0D3B38]" />
               <input
                 type="number"
                 min="1"
@@ -335,7 +335,7 @@ export const BookingCard = ({ booking }) => {
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 disabled={actionLoading}
-                className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-400"
+                className="w-full bg-transparent text-xs font-bold text-[#141413] outline-none placeholder:font-medium placeholder:text-[#71717A]"
               />
             </div>
 
@@ -347,7 +347,7 @@ export const BookingCard = ({ booking }) => {
                   type="button"
                   disabled={actionLoading}
                   onClick={() => setPrice(String(baseOffer + bump))}
-                  className="rounded-xl border border-blue-200/80 bg-white px-2.5 py-2 text-[11px] font-extrabold text-blue-700 transition-all hover:border-blue-400 hover:bg-blue-600 hover:text-white active:scale-95 disabled:opacity-50"
+                  className="rounded-xl border border-[#E2DFD7] bg-white px-2.5 py-2 text-[11px] font-extrabold text-[#0D3B38] transition-all hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] active:scale-95 disabled:opacity-50"
                 >
                   +₹{bump}
                 </button>
@@ -365,12 +365,12 @@ export const BookingCard = ({ booking }) => {
             type="button"
             onClick={handleAcceptUserOffer}
             disabled={actionLoading || messageLoading}
-            className="bc-shine group/btn relative flex h-10.5 items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(37,99,235,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(37,99,235,0.34)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+            className="bc-shine group/btn relative flex h-10.5 items-center justify-center gap-2 overflow-hidden rounded-2xl border border-[#EAB308]/40 bg-gradient-to-r from-[#0D3B38] to-[#134E4A] px-4 text-xs font-extrabold text-white shadow-[0_10px_22px_rgba(13,59,56,0.26)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(13,59,56,0.34)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
           >
             {actionLoading ? (
-              <LoaderCircle size={15} className="animate-spin" />
+              <LoaderCircle size={15} className="animate-spin text-[#EAB308]" />
             ) : (
-              <CheckCircle2 size={15} />
+              <CheckCircle2 size={15} className="text-[#EAB308]" />
             )}
             <span>Accept Offer</span>
           </button>
@@ -380,7 +380,7 @@ export const BookingCard = ({ booking }) => {
             type="button"
             onClick={handleCounterOffer}
             disabled={actionLoading || messageLoading}
-            className="flex h-10.5 items-center justify-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/90 px-4 text-xs font-extrabold text-emerald-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-600 hover:text-white hover:shadow-[0_8px_18px_rgba(16,185,129,0.22)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+            className="flex h-10.5 items-center justify-center gap-2 rounded-2xl border border-[#EAB308]/50 bg-gradient-to-r from-[#D97706] via-[#EAB308] to-[#FACC15] px-4 text-xs font-extrabold text-[#141413] shadow-[0_8px_18px_rgba(217,119,6,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(217,119,6,0.32)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
           >
             {actionLoading ? (
               <LoaderCircle size={15} className="animate-spin" />
@@ -395,7 +395,7 @@ export const BookingCard = ({ booking }) => {
             type="button"
             onClick={handleMessage}
             disabled={messageLoading || actionLoading}
-            className="relative flex h-10.5 items-center justify-center gap-2 rounded-2xl border border-sky-200 bg-sky-50/80 px-4 text-xs font-extrabold text-sky-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-600 hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+            className="relative flex h-10.5 items-center justify-center gap-2 rounded-2xl border border-[#0D3B38]/25 bg-[#F1F6F4] px-4 text-xs font-extrabold text-[#0D3B38] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
           >
             {messageLoading ? (
               <LoaderCircle size={15} className="animate-spin" />
@@ -405,7 +405,7 @@ export const BookingCard = ({ booking }) => {
             <span>{messageLoading ? "Opening Chat..." : "Message"}</span>
 
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-rose-500 px-1.5 text-[10px] font-extrabold text-white shadow-xs">
+              <span className="absolute -right-1 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#D97706] px-1.5 text-[10px] font-extrabold text-white shadow-xs">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}
@@ -416,7 +416,7 @@ export const BookingCard = ({ booking }) => {
             type="button"
             onClick={handleRejectBooking}
             disabled={actionLoading || messageLoading}
-            className="flex h-10.5 items-center justify-center gap-2 rounded-2xl border border-rose-200/90 bg-rose-50/80 px-4 text-xs font-extrabold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-600 hover:text-white hover:shadow-[0_8px_18px_rgba(225,29,72,0.2)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
+            className="flex h-10.5 items-center justify-center gap-2 rounded-2xl border border-rose-200/90 bg-rose-50/85 px-4 text-xs font-extrabold text-rose-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-600 hover:text-white hover:shadow-[0_8px_18px_rgba(225,29,72,0.2)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-55"
           >
             <XCircle size={15} />
             <span>Reject</span>
