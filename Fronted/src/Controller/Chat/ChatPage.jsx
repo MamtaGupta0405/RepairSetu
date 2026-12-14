@@ -804,8 +804,12 @@ export const ChatPage = () => {
           100% { background-position: 200% 0; }
         }
         @keyframes fxFlash {
-          0%   { box-shadow: 0 0 0 0 rgba(234,179,8,0.6); background: rgba(234,179,8,0.18); }
+          0%   { box-shadow: 0 0 0 0 rgba(234,179,8,0.65); background: rgba(234,179,8,0.22); }
           100% { box-shadow: 0 0 0 14px rgba(234,179,8,0); background: rgba(234,179,8,0); }
+        }
+        @keyframes fxBtnShine {
+          0% { transform: translateX(-140%) skewX(-18deg); }
+          55%, 100% { transform: translateX(260%) skewX(-18deg); }
         }
 
         .fx-shell          { animation: fxShellIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -832,6 +836,55 @@ export const ChatPage = () => {
         .fx-send-on        { animation: fxSend 1.6s ease-out infinite; }
         .fx-flash          { animation: fxFlash 1.5s ease-out both; }
 
+        /* Luxury Pill CTA (Forest Teal -> Metallic Gold Sweep + Shimmer) */
+        .fx-luxury-pill {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+          border: 1.5px solid rgba(234, 179, 8, 0.55);
+          color: #FFFFFF;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      box-shadow 0.32s ease,
+                      color 0.3s ease;
+        }
+        .fx-luxury-pill::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 0;
+        }
+        .fx-luxury-pill:hover:not(:disabled)::before {
+          transform: translateX(0);
+        }
+        .fx-luxury-pill:hover:not(:disabled) {
+          color: #141413;
+          box-shadow: 0 12px 26px -6px rgba(217, 119, 6, 0.45);
+        }
+        .fx-luxury-pill::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 45%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.35),
+            transparent
+          );
+          animation: fxBtnShine 3.2s infinite;
+          z-index: 1;
+          pointer-events: none;
+        }
+        .fx-luxury-pill > * {
+          position: relative;
+          z-index: 2;
+        }
+
         .fx-shimmer-line {
           background: linear-gradient(90deg, #0D3B38, #EAB308, #FACC15, #EAB308, #0D3B38);
           background-size: 200% 100%;
@@ -840,18 +893,18 @@ export const ChatPage = () => {
 
         .fx-header-bg {
           background:
-            radial-gradient(circle at 92% 0%, rgba(234, 179, 8, 0.24), transparent 45%),
+            radial-gradient(circle at 92% 0%, rgba(234, 179, 8, 0.25), transparent 45%),
             linear-gradient(125deg, #072422 0%, #0D3B38 55%, #134E4A 100%);
         }
         .fx-grid-overlay {
           background-image:
-            linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            linear-gradient(to right, rgba(234, 179, 8, 0.08) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(234, 179, 8, 0.08) 1px, transparent 1px);
           background-size: 32px 32px;
         }
         .fx-chat-bg {
           background-color: #FAF9F6;
-          background-image: radial-gradient(rgba(13, 59, 56, 0.075) 1.2px, transparent 1.2px);
+          background-image: radial-gradient(rgba(13, 59, 56, 0.08) 1.2px, transparent 1.2px);
           background-size: 22px 22px;
         }
 
@@ -862,24 +915,24 @@ export const ChatPage = () => {
         }
 
         @media (prefers-reduced-motion: reduce) {
-          [class*="fx-"] { animation: none !important; }
+          [class*="fx-"], [class*="fx-"]::before, [class*="fx-"]::after { animation: none !important; }
         }
       `}</style>
 
       <div
         style={{ fontFamily: "'Sora', sans-serif" }}
-        className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#F1F6F4] via-[#FAF9F6] to-[#F5F1E8] p-2 sm:p-5 lg:p-7"
+        className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#F0F5F3] via-[#FAF9F6] to-[#F5F1E8] p-2 sm:p-5 lg:p-7"
       >
         {/* Ambient Animated Forest Teal & Metallic Gold Glow Orbs */}
         <div className="fx-orb-float pointer-events-none fixed -left-28 top-24 h-96 w-96 rounded-full bg-[#0D3B38]/[0.08] blur-3xl" />
-        <div className="fx-orb-float-slow pointer-events-none fixed -right-28 bottom-16 h-96 w-96 rounded-full bg-[#EAB308]/[0.13] blur-3xl" />
+        <div className="fx-orb-float-slow pointer-events-none fixed -right-28 bottom-16 h-96 w-96 rounded-full bg-[#EAB308]/[0.14] blur-3xl" />
 
         {/* MAIN FULL-WIDTH CHAT CONTAINER */}
-        <div className="fx-shell relative z-10 mx-auto flex h-[calc(100dvh-16px)] max-w-5xl flex-col overflow-hidden rounded-[26px] border border-[#E2DFD7] bg-white shadow-[0_28px_80px_rgba(13,59,56,0.18)] sm:h-[calc(100dvh-40px)] sm:rounded-[30px] lg:h-[calc(100dvh-56px)]">
+        <div className="fx-shell relative z-10 mx-auto flex h-[calc(100dvh-16px)] max-w-5xl flex-col overflow-hidden rounded-[26px] border border-[#0D3B38]/14 bg-white shadow-[0_28px_80px_-14px_rgba(13,59,56,0.2)] sm:h-[calc(100dvh-40px)] sm:rounded-[30px] lg:h-[calc(100dvh-56px)]">
           {/* ================= HEADER ================= */}
           <header className="fx-header fx-header-bg relative z-10 shrink-0 overflow-hidden text-white">
             <div className="fx-grid-overlay pointer-events-none absolute inset-0" />
-            <div className="fx-orbit pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full border-[2px] border-dashed border-[#EAB308]/20" />
+            <div className="fx-orbit pointer-events-none absolute -right-14 -top-16 h-48 w-48 rounded-full border-2 border-dashed border-[#EAB308]/25" />
 
             <div className="relative flex items-center justify-between gap-3 px-3.5 py-3.5 sm:px-7 sm:py-4">
               <div className="flex min-w-0 items-center gap-3 sm:gap-4">
@@ -887,15 +940,15 @@ export const ChatPage = () => {
                   type="button"
                   onClick={() => navigate(-1)}
                   aria-label="Go back"
-                  className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white backdrop-blur-xs transition-all duration-200 hover:-translate-x-0.5 hover:border-[#EAB308] hover:bg-[#EAB308] hover:text-[#141413] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EAB308] active:scale-95"
+                  className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xs transition-all duration-200 hover:-translate-x-0.5 hover:border-[#EAB308] hover:bg-[#EAB308] hover:text-[#141413] active:scale-95"
                 >
-                  <ArrowLeft size={19} />
+                  <ArrowLeft size={18} strokeWidth={2.4} />
                 </button>
 
                 {/* PROFILE AVATAR WITH METALLIC GOLD HALO */}
                 <div className="relative shrink-0">
                   <div className="h-[52px] w-[52px] overflow-hidden rounded-full bg-gradient-to-br from-[#EAB308] via-[#FACC15] to-[#D97706] p-[2.5px] shadow-[0_8px_20px_rgba(7,36,34,0.45)] transition-transform duration-300 hover:scale-105">
-                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#F1F6F4]">
+                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[#FAF9F6]">
                       {participantPhoto ? (
                         <img
                           src={participantPhoto}
@@ -914,25 +967,25 @@ export const ChatPage = () => {
                   </div>
 
                   <span className="absolute bottom-0 right-0 flex h-3.5 w-3.5">
-                    <span className="fx-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300" />
-                    <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-[2.5px] border-[#0D3B38] bg-emerald-400" />
+                    <span className="fx-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981]" />
+                    <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-[2.5px] border-[#0D3B38] bg-[#10B981]" />
                   </span>
                 </div>
 
                 {/* USER & SERVICE DETAILS */}
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="truncate text-base font-extrabold tracking-tight sm:text-xl">
+                    <h2 className="truncate text-base font-extrabold tracking-tight text-white sm:text-xl">
                       {participantName}
                     </h2>
-                    <span className="hidden rounded-md bg-emerald-400/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 sm:inline">
+                    <span className="hidden rounded-full border border-[#10B981]/35 bg-[#10B981]/16 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 sm:inline">
                       Active
                     </span>
                   </div>
 
                   <div className="mt-1 flex items-center gap-2">
-                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#EAB308]/35 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold text-[#EAB308] backdrop-blur-xs">
-                      <Wrench size={11} className="shrink-0" />
+                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#EAB308]/45 bg-[#EAB308]/12 px-3 py-0.5 text-[11px] font-bold text-[#FEF08A] backdrop-blur-xs">
+                      <Wrench size={11} className="shrink-0 text-[#EAB308]" />
                       <span className="truncate">{serviceName}</span>
                     </span>
 
@@ -945,12 +998,14 @@ export const ChatPage = () => {
 
               {/* HEADER RIGHT */}
               <div className="flex shrink-0 items-center gap-2">
-                <div className="hidden items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 backdrop-blur-xs sm:flex">
-                  <ShieldCheck size={16} className="text-[#EAB308]" />
-                  <span className="text-xs font-extrabold">Secure chat</span>
+                <div className="hidden items-center gap-2 rounded-full border border-[#EAB308]/30 bg-white/10 px-4 py-2 backdrop-blur-xs sm:flex">
+                  <ShieldCheck size={15} className="text-[#EAB308]" />
+                  <span className="text-xs font-extrabold text-white">
+                    Secure chat
+                  </span>
                 </div>
 
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#EAB308] sm:hidden">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#EAB308]/35 bg-white/10 text-[#EAB308] sm:hidden">
                   <MessageCircle size={18} />
                 </div>
               </div>
@@ -970,7 +1025,7 @@ export const ChatPage = () => {
                 <div className="flex min-h-[360px] flex-col items-center justify-center">
                   <div className="relative flex h-20 w-20 items-center justify-center">
                     <span className="fx-orbit absolute inset-0 rounded-full border-2 border-dashed border-[#0D3B38]/35" />
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E2DFD7] bg-white shadow-[0_12px_28px_rgba(13,59,56,0.14)]">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#EAB308]/40 bg-white shadow-[0_12px_28px_rgba(13,59,56,0.14)]">
                       <Loader2
                         className="animate-spin text-[#0D3B38]"
                         size={26}
@@ -997,7 +1052,7 @@ export const ChatPage = () => {
                   <div className="fx-float relative">
                     <span className="fx-orbit absolute -inset-4 rounded-full border-2 border-dashed border-[#0D3B38]/25" />
 
-                    <div className="relative flex h-24 w-24 items-center justify-center rounded-[30px] border border-[#EAB308]/40 bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] text-white shadow-[0_18px_40px_rgba(13,59,56,0.28)]">
+                    <div className="relative flex h-24 w-24 items-center justify-center rounded-[30px] border border-[#EAB308]/50 bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] text-white shadow-[0_20px_44px_-8px_rgba(13,59,56,0.34)]">
                       <MessageCircle
                         size={40}
                         strokeWidth={1.7}
@@ -1005,7 +1060,7 @@ export const ChatPage = () => {
                       />
                     </div>
 
-                    <span className="fx-twinkle absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-xl border-2 border-white bg-[#EAB308] text-[#141413] shadow-md">
+                    <span className="fx-twinkle absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#EAB308] text-[#141413] shadow-md">
                       <Sparkles size={17} />
                     </span>
                   </div>
@@ -1029,7 +1084,7 @@ export const ChatPage = () => {
                           setMessage(starter);
                           document.getElementById("message-input")?.focus();
                         }}
-                        className="rounded-full border border-[#E2DFD7] bg-white px-4 py-2 text-xs font-bold text-[#0D3B38] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] active:scale-95"
+                        className="rounded-full border border-[#0D3B38]/16 bg-white px-4 py-2 text-xs font-extrabold text-[#0D3B38] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#EAB308] hover:bg-[#0D3B38] hover:text-[#FEF08A] active:scale-95"
                       >
                         {starter}
                       </button>
@@ -1077,13 +1132,13 @@ export const ChatPage = () => {
                         {/* DATE DIVIDER */}
                         {showDate && (
                           <div className="fx-date flex items-center gap-3 py-3">
-                            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#E2DFD7]" />
+                            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#0D3B38]/15" />
 
-                            <span className="rounded-full border border-[#E2DFD7] bg-white px-4 py-1 text-[11px] font-extrabold text-[#0D3B38] shadow-2xs">
+                            <span className="rounded-full border border-[#0D3B38]/15 bg-white px-4 py-1 text-[11px] font-extrabold text-[#0D3B38] shadow-2xs">
                               {formatDate(msg.createdAt)}
                             </span>
 
-                            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#E2DFD7]" />
+                            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#0D3B38]/15" />
                           </div>
                         )}
 
@@ -1123,7 +1178,7 @@ export const ChatPage = () => {
                                 opacity: Math.min(swipeOffset / 45, 1),
                                 transform: `scale(${Math.min(0.75 + swipeOffset / 180, 1.1)})`,
                               }}
-                              className="pointer-events-none absolute -left-10 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#0D3B38] text-[#EAB308] shadow-md"
+                              className="pointer-events-none absolute -left-10 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-[#EAB308]/50 bg-[#0D3B38] text-[#EAB308] shadow-md"
                             >
                               <Reply size={15} />
                             </div>
@@ -1133,7 +1188,7 @@ export const ChatPage = () => {
                           {!isOwnMessage && (
                             <div className="mb-1 w-7 shrink-0">
                               {isFirstInIncomingGroup ? (
-                                <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-[#EAB308]/60 bg-[#0D3B38] text-[11px] font-extrabold text-[#EAB308] shadow-2xs">
+                                <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-[#EAB308]/65 bg-[#0D3B38] text-[11px] font-extrabold text-[#FEF08A] shadow-2xs">
                                   {participantPhoto ? (
                                     <img
                                       src={participantPhoto}
@@ -1158,7 +1213,7 @@ export const ChatPage = () => {
                               onClick={() => handleReply(msg)}
                               title="Reply"
                               aria-label="Reply"
-                              className="mb-2 hidden h-8 w-8 translate-x-2 items-center justify-center rounded-full border border-[#E2DFD7] bg-white text-[#71717A] opacity-0 shadow-xs transition-all duration-200 hover:scale-110 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] group-hover/row:translate-x-0 group-hover/row:opacity-100 sm:flex"
+                              className="mb-2 hidden h-8 w-8 translate-x-2 items-center justify-center rounded-full border border-[#0D3B38]/15 bg-white text-[#71717A] opacity-0 shadow-xs transition-all duration-200 hover:scale-110 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] group-hover/row:translate-x-0 group-hover/row:opacity-100 sm:flex"
                             >
                               <Reply size={14} />
                             </button>
@@ -1170,23 +1225,23 @@ export const ChatPage = () => {
                               isOwnMessage && !isDeleted && !hasImage
                                 ? {
                                     boxShadow:
-                                      "0 12px 26px rgba(13,59,56,0.22), inset 0 1px 0 rgba(255,255,255,0.16)",
+                                      "0 14px 28px -6px rgba(13,59,56,0.28), inset 0 1px 0 rgba(234,179,8,0.22)",
                                   }
                                 : undefined
                             }
                             className={`relative max-w-[85%] transition-all duration-200 hover:-translate-y-0.5 sm:max-w-[68%] ${
                               isDeleted
-                                ? "rounded-2xl border border-dashed border-[#E2DFD7] bg-white/80"
+                                ? "rounded-2xl border border-dashed border-[#0D3B38]/20 bg-white/85"
                                 : hasImage
-                                  ? "overflow-hidden rounded-2xl border border-[#E2DFD7] bg-white shadow-[0_10px_28px_rgba(13,59,56,0.10)]"
+                                  ? "overflow-hidden rounded-2xl border border-[#0D3B38]/15 bg-white shadow-[0_10px_28px_rgba(13,59,56,0.12)]"
                                   : isOwnMessage
-                                    ? "rounded-2xl rounded-br-[5px] bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] text-white"
-                                    : "rounded-2xl rounded-bl-[5px] border border-[#E2DFD7] bg-white text-[#141413] shadow-[0_8px_22px_rgba(13,59,56,0.06)] hover:border-[#0D3B38]/30"
+                                    ? "rounded-2xl rounded-br-[5px] border border-[#EAB308]/30 bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] text-white"
+                                    : "rounded-2xl rounded-bl-[5px] border border-[#0D3B38]/12 bg-white text-[#141413] shadow-[0_8px_22px_rgba(13,59,56,0.06)] hover:border-[#0D3B38]/30"
                             }`}
                           >
                             {/* SENDER NAME (FIRST MESSAGE IN GROUP) */}
                             {isFirstInIncomingGroup && !isDeleted && (
-                              <p className="px-4 pt-3 text-[11px] font-extrabold text-[#D97706]">
+                              <p className="px-4 pt-3 text-[11px] font-extrabold text-[#B45309]">
                                 {msg.sender?.name || participantName}
                               </p>
                             )}
@@ -1201,7 +1256,7 @@ export const ChatPage = () => {
                                 className={`mx-2 mt-2 block w-[calc(100%-16px)] rounded-xl border-l-[3px] px-3 py-2 text-left transition ${
                                   isOwnMessage && !hasImage
                                     ? "border-[#EAB308] bg-white/10 hover:bg-white/20"
-                                    : "border-[#0D3B38] bg-[#F1F6F4] hover:bg-[#E4EFEA]"
+                                    : "border-[#0D3B38] bg-[#FAF9F6] hover:bg-[#F0F5F3]"
                                 }`}
                               >
                                 <div className="flex items-center gap-1.5">
@@ -1217,7 +1272,7 @@ export const ChatPage = () => {
                                   <p
                                     className={`text-[11px] font-extrabold ${
                                       isOwnMessage && !hasImage
-                                        ? "text-[#EAB308]"
+                                        ? "text-[#FEF08A]"
                                         : "text-[#0D3B38]"
                                     }`}
                                   >
@@ -1257,12 +1312,12 @@ export const ChatPage = () => {
                                     <img
                                       src={msg.image}
                                       alt="Chat attachment"
-                                      className="max-h-80 w-full rounded-xl bg-[#F1F6F4] object-contain transition-transform duration-300 group-hover/img:scale-[1.03]"
+                                      className="max-h-80 w-full rounded-xl bg-[#FAF9F6] object-contain transition-transform duration-300 group-hover/img:scale-[1.03]"
                                       onError={(e) => {
                                         e.currentTarget.style.display = "none";
                                       }}
                                     />
-                                    <div className="pointer-events-none absolute bottom-4 right-4 flex h-8 w-8 items-center justify-center rounded-xl bg-[#072422]/80 text-[#EAB308] opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover/img:opacity-100">
+                                    <div className="pointer-events-none absolute bottom-4 right-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#EAB308]/50 bg-[#072422]/85 text-[#EAB308] opacity-0 backdrop-blur-xs transition-opacity duration-200 group-hover/img:opacity-100">
                                       <ZoomIn size={15} />
                                     </div>
                                   </div>
@@ -1332,7 +1387,7 @@ export const ChatPage = () => {
                               onClick={() => handleReply(msg)}
                               title="Reply"
                               aria-label="Reply"
-                              className="mb-2 hidden h-8 w-8 -translate-x-2 items-center justify-center rounded-full border border-[#E2DFD7] bg-white text-[#71717A] opacity-0 shadow-xs transition-all duration-200 hover:scale-110 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] group-hover/row:translate-x-0 group-hover/row:opacity-100 sm:flex"
+                              className="mb-2 hidden h-8 w-8 -translate-x-2 items-center justify-center rounded-full border border-[#0D3B38]/15 bg-white text-[#71717A] opacity-0 shadow-xs transition-all duration-200 hover:scale-110 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] group-hover/row:translate-x-0 group-hover/row:opacity-100 sm:flex"
                             >
                               <Reply size={14} />
                             </button>
@@ -1353,7 +1408,7 @@ export const ChatPage = () => {
                 type="button"
                 onClick={() => scrollToBottom("smooth")}
                 aria-label="Scroll to latest messages"
-                className="fx-pop sticky bottom-3 left-[calc(100%-48px)] z-20 flex h-10 w-10 items-center justify-center rounded-full border border-[#EAB308]/50 bg-[#0D3B38] text-[#EAB308] shadow-[0_10px_25px_rgba(13,59,56,0.3)] transition-transform hover:scale-110 active:scale-95"
+                className="fx-pop sticky bottom-3 left-[calc(100%-48px)] z-20 flex h-10 w-10 items-center justify-center rounded-full border border-[#EAB308]/55 bg-[#0D3B38] text-[#EAB308] shadow-[0_10px_25px_rgba(13,59,56,0.32)] transition-transform hover:scale-110 active:scale-95"
               >
                 <ArrowDown size={18} />
               </button>
@@ -1362,13 +1417,13 @@ export const ChatPage = () => {
 
           {/* ================= IMAGE PREVIEW ================= */}
           {imagePreview && (
-            <div className="fx-reply-in shrink-0 border-t border-[#E2DFD7] bg-white px-4 py-3 sm:px-7">
+            <div className="fx-reply-in shrink-0 border-t border-[#0D3B38]/12 bg-white px-4 py-3 sm:px-7">
               <div className="mx-auto flex max-w-3xl items-center gap-3">
                 <div className="fx-pop relative shrink-0">
                   <img
                     src={imagePreview}
                     alt="Selected image"
-                    className="h-16 w-16 rounded-2xl border-2 border-[#EAB308]/60 bg-[#F1F6F4] object-cover shadow-sm"
+                    className="h-16 w-16 rounded-2xl border-2 border-[#EAB308]/70 bg-[#FAF9F6] object-cover shadow-sm"
                   />
 
                   <button
@@ -1391,7 +1446,7 @@ export const ChatPage = () => {
                   </p>
                 </div>
 
-                <span className="rounded-lg border border-[#0D3B38]/20 bg-[#F1F6F4] px-3 py-1.5 text-[11px] font-extrabold text-[#0D3B38]">
+                <span className="rounded-full border border-[#EAB308]/50 bg-[#0D3B38] px-3.5 py-1.5 text-[11px] font-extrabold text-[#FEF08A]">
                   Ready to send
                 </span>
               </div>
@@ -1402,14 +1457,14 @@ export const ChatPage = () => {
           {replyingTo && (
             <div
               key={replyingTo._id}
-              className="fx-reply-in shrink-0 border-t border-[#E2DFD7] bg-gradient-to-r from-[#F1F6F4] to-[#FAF9F6] px-4 py-3 sm:px-7"
+              className="fx-reply-in shrink-0 border-t border-[#0D3B38]/12 bg-[#FAF9F6] px-4 py-3 sm:px-7"
             >
               <div className="mx-auto flex max-w-3xl items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308] shadow-xs">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EAB308]/45 bg-[#0D3B38] text-[#EAB308] shadow-xs">
                   <CornerUpLeft size={18} />
                 </div>
 
-                <div className="min-w-0 flex-1 border-l-[3px] border-[#0D3B38] pl-3">
+                <div className="min-w-0 flex-1 border-l-[3px] border-[#EAB308] pl-3">
                   <p className="text-xs font-extrabold text-[#0D3B38]">
                     Replying to {replyingTo.sender?.name || "message"}
                   </p>
@@ -1432,7 +1487,7 @@ export const ChatPage = () => {
           )}
 
           {/* ================= COMPOSER ================= */}
-          <footer className="fx-footer shrink-0 border-t border-[#E2DFD7] bg-white px-3.5 py-3.5 sm:px-7 sm:py-4">
+          <footer className="fx-footer shrink-0 border-t border-[#0D3B38]/12 bg-white px-3.5 py-3.5 sm:px-7 sm:py-4">
             <form onSubmit={handleSendMessage} className="mx-auto max-w-3xl">
               <div className="flex items-end gap-2.5 sm:gap-3">
                 <input
@@ -1447,18 +1502,18 @@ export const ChatPage = () => {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="group flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#E2DFD7] bg-[#F1F6F4] text-[#0D3B38] transition-all duration-200 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D3B38] active:scale-95"
+                  className="group flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#0D3B38]/18 bg-[#FAF9F6] text-[#0D3B38] transition-all duration-200 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] active:scale-95"
                   title="Attach image"
                   aria-label="Attach image"
                 >
                   <Paperclip
-                    size={19}
+                    size={18}
                     className="transition-transform duration-200 group-hover:-rotate-45"
                   />
                 </button>
 
                 {/* INPUT */}
-                <div className="flex min-h-12 flex-1 items-center rounded-2xl border border-[#E2DFD7] bg-[#FAF9F6] px-4 transition-all duration-200 focus-within:border-[#0D3B38] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#0D3B38]/10">
+                <div className="flex min-h-12 flex-1 items-center rounded-[24px] border border-[#0D3B38]/16 bg-[#FAF9F6] px-4 transition-all duration-200 focus-within:border-[#0D3B38] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#EAB308]/25">
                   <textarea
                     id="message-input"
                     value={message}
@@ -1485,18 +1540,21 @@ export const ChatPage = () => {
                   disabled={
                     actionLoading || (!message.trim() && !selectedImage)
                   }
-                  className={`group flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#EAB308]/40 bg-gradient-to-br from-[#0D3B38] to-[#134E4A] text-[#EAB308] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D3B38] active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 ${
+                  className={`fx-luxury-pill group flex h-12 w-12 shrink-0 items-center justify-center rounded-full shadow-[0_10px_22px_-6px_rgba(13,59,56,0.38)] active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 ${
                     canSend ? "fx-send-on" : ""
                   }`}
                   title="Send message"
                   aria-label="Send message"
                 >
                   {actionLoading ? (
-                    <Loader2 size={19} className="animate-spin" />
+                    <Loader2
+                      size={18}
+                      className="animate-spin text-[#EAB308]"
+                    />
                   ) : (
                     <Send
-                      size={18}
-                      className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1 group-active:translate-x-3 group-active:-translate-y-2"
+                      size={17}
+                      className="text-[#EAB308] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#141413]"
                     />
                   )}
                 </button>
@@ -1508,7 +1566,7 @@ export const ChatPage = () => {
                   swipe to reply
                 </p>
 
-                <p className="hidden items-center gap-1.5 text-[10px] font-bold text-[#71717A] sm:flex">
+                <p className="hidden items-center gap-1.5 text-[10px] font-bold text-[#0D3B38] sm:flex">
                   <ImagePlus size={12} className="text-[#D97706]" />
                   JPG, PNG or WebP (max 2 MB)
                 </p>
@@ -1525,7 +1583,7 @@ export const ChatPage = () => {
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="fx-dialog relative max-h-[90vh] max-w-4xl overflow-hidden rounded-3xl border border-[#EAB308]/35 bg-[#072422] p-2 shadow-2xl"
+              className="fx-dialog relative max-h-[90vh] max-w-4xl overflow-hidden rounded-[28px] border border-[#EAB308]/45 bg-[#072422] p-2 shadow-2xl"
             >
               <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
                 <a
@@ -1533,7 +1591,7 @@ export const ChatPage = () => {
                   target="_blank"
                   rel="noreferrer"
                   title="Open original"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md transition hover:bg-[#EAB308] hover:text-[#141413]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#EAB308]/40 bg-black/60 text-white backdrop-blur-md transition hover:bg-[#EAB308] hover:text-[#141413]"
                 >
                   <ExternalLink size={17} />
                 </a>
@@ -1563,7 +1621,7 @@ export const ChatPage = () => {
             onClick={() => setContextMenu(null)}
           >
             <div
-              className="fx-menu fixed min-w-[200px] overflow-hidden rounded-2xl border border-[#E2DFD7] bg-white p-1.5 shadow-[0_20px_55px_rgba(13,59,56,0.22)]"
+              className="fx-menu fixed min-w-[205px] overflow-hidden rounded-[22px] border border-[#0D3B38]/16 bg-white p-1.5 shadow-[0_22px_55px_-12px_rgba(13,59,56,0.25)]"
               style={{
                 left: contextMenu.x,
                 top: contextMenu.y,
@@ -1574,7 +1632,7 @@ export const ChatPage = () => {
                 type="button"
                 onClick={() => handleReply(contextMenu.message)}
                 style={{ animationDelay: "0.04s" }}
-                className="fx-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-[#141413] transition hover:bg-[#F1F6F4] hover:text-[#0D3B38]"
+                className="fx-item group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-[#141413] transition hover:bg-[#FAF9F6] hover:text-[#0D3B38]"
               >
                 <Reply
                   size={16}
@@ -1583,7 +1641,7 @@ export const ChatPage = () => {
                 Reply
               </button>
 
-              <div className="my-1 h-px bg-[#E2DFD7]" />
+              <div className="my-1 h-px bg-[#0D3B38]/10" />
 
               <button
                 type="button"
@@ -1624,14 +1682,14 @@ export const ChatPage = () => {
 
         {/* ================= CUSTOM DELETE POPUP ================= */}
         {deleteDialog && (
-          <div className="fx-backdrop fixed inset-0 z-[200] flex items-center justify-center bg-[#072422]/60 px-4 py-5 backdrop-blur-sm">
+          <div className="fx-backdrop fixed inset-0 z-[200] flex items-center justify-center bg-[#072422]/65 px-4 py-5 backdrop-blur-md">
             <div
-              className="fx-dialog w-full max-w-[420px] overflow-hidden rounded-[28px] border border-[#E2DFD7] bg-white shadow-[0_30px_90px_rgba(7,36,34,0.35)]"
+              className="fx-dialog w-full max-w-[420px] overflow-hidden rounded-[30px] border border-[#EAB308]/40 bg-white shadow-[0_32px_90px_rgba(7,36,34,0.4)]"
               role="dialog"
               aria-modal="true"
               aria-labelledby="delete-dialog-title"
             >
-              <div className="fx-shimmer-line h-1.5 w-full" />
+              <div className="h-1.5 w-full bg-gradient-to-r from-[#B91C1C] to-[#DC2626]" />
 
               {/* POPUP HEADER */}
               <div className="relative flex flex-col items-center px-6 pb-5 pt-7 text-center">
@@ -1640,12 +1698,12 @@ export const ChatPage = () => {
                   onClick={() => setDeleteDialog(null)}
                   disabled={actionLoading}
                   aria-label="Close"
-                  className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#F1F6F4] text-[#71717A] transition hover:rotate-90 hover:bg-[#0D3B38] hover:text-[#EAB308] disabled:opacity-50"
+                  className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[#0D3B38]/12 bg-[#FAF9F6] text-[#71717A] transition hover:rotate-90 hover:bg-[#0D3B38] hover:text-[#EAB308] disabled:opacity-50"
                 >
                   <X size={17} />
                 </button>
 
-                <div className="fx-shake flex h-[68px] w-[68px] items-center justify-center rounded-[23px] bg-red-50 text-red-600">
+                <div className="fx-shake flex h-[68px] w-[68px] items-center justify-center rounded-[23px] border border-red-200 bg-red-50 text-red-600">
                   <AlertTriangle size={30} strokeWidth={1.8} />
                 </div>
 
@@ -1666,9 +1724,9 @@ export const ChatPage = () => {
               </div>
 
               {/* MESSAGE PREVIEW */}
-              <div className="mx-5 mb-5 rounded-2xl border border-[#E2DFD7] bg-[#FAF9F6] p-3.5">
+              <div className="mx-5 mb-5 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3.5">
                 <div className="mb-2 flex items-center gap-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0D3B38] text-[#EAB308] shadow-xs">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#EAB308]/40 bg-[#0D3B38] text-[#EAB308] shadow-xs">
                     {deleteDialog.message.image ? (
                       <ImageIcon size={14} />
                     ) : (
@@ -1694,12 +1752,12 @@ export const ChatPage = () => {
               </div>
 
               {/* ACTION BUTTONS */}
-              <div className="flex gap-3 border-t border-[#E2DFD7] bg-[#FAF9F6] px-5 py-4">
+              <div className="flex gap-3 border-t border-[#0D3B38]/10 bg-[#FAF9F6] px-5 py-4">
                 <button
                   type="button"
                   onClick={() => setDeleteDialog(null)}
                   disabled={actionLoading}
-                  className="flex-1 rounded-xl border border-[#E2DFD7] bg-white px-4 py-3 text-sm font-extrabold text-[#0D3B38] transition hover:border-[#0D3B38] hover:bg-[#F1F6F4] active:scale-[0.98] disabled:opacity-50"
+                  className="flex-1 rounded-full border border-[#0D3B38]/18 bg-white px-4 py-3 text-sm font-extrabold text-[#0D3B38] transition hover:border-[#0D3B38] hover:bg-[#FAF9F6] active:scale-[0.98] disabled:opacity-50"
                 >
                   Keep message
                 </button>
@@ -1708,7 +1766,7 @@ export const ChatPage = () => {
                   type="button"
                   onClick={confirmDeleteMessage}
                   disabled={actionLoading}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-red-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#DC2626] px-4 py-3 text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(220,38,38,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(220,38,38,0.38)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                 >
                   {actionLoading ? (
                     <>
