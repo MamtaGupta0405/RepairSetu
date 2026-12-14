@@ -28,58 +28,104 @@ import {
   ChevronRight,
   Home,
   ArrowUpRight,
+  Copy,
+  Check,
+  Sparkles,
 } from "lucide-react";
 
 import { getBookingDetailsAdminThunks } from "../../../Store/Admin/Dashboard/AdminDashBoardApi";
 
-const DetailItem = ({ icon: Icon, label, value }) => (
-  <div className="flex items-start gap-3 min-w-0">
-    <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
-      <Icon size={19} />
-    </div>
+const DetailItem = ({ icon: Icon, label, value, accent = "blue" }) => {
+  const iconColors = {
+    blue: "bg-[#EAF2FF] text-[#2563EB]",
+    sky: "bg-sky-50 text-[#0284C7]",
+    indigo: "bg-indigo-50 text-indigo-600",
+    emerald: "bg-emerald-50 text-emerald-600",
+  };
 
-    <div className="min-w-0 pt-0.5">
-      <p className="text-xs text-slate-400 font-medium mb-1">{label}</p>
+  return (
+    <div className="flex min-w-0 items-start gap-3 rounded-xl border border-[#E4ECFA] bg-[#FAFBFD] p-3 transition-colors hover:border-[#BFDBFE] hover:bg-white">
+      <div
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+          iconColors[accent] || iconColors.blue
+        }`}
+      >
+        <Icon size={18} />
+      </div>
 
-      <p className="text-sm font-semibold text-slate-800 break-words">
-        {value !== undefined && value !== null && value !== ""
-          ? value
-          : "Not available"}
-      </p>
+      <div className="min-w-0 pt-0.5">
+        <p className="mb-0.5 text-[11px] font-bold uppercase tracking-wider text-[#6B7C99]">
+          {label}
+        </p>
+
+        <p className="break-words text-sm font-extrabold text-[#0B1B3A]">
+          {value !== undefined && value !== null && value !== ""
+            ? value
+            : "Not available"}
+        </p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const SectionCard = ({
   icon: Icon,
   title,
   subtitle,
   children,
-  iconColor = "purple",
+  iconColor = "blue",
+  delay = "0s",
 }) => {
   const colors = {
-    purple: "bg-purple-50 text-purple-600",
-    blue: "bg-blue-50 text-blue-600",
-    pink: "bg-pink-50 text-pink-600",
-    green: "bg-green-50 text-green-600",
-    orange: "bg-orange-50 text-orange-600",
-    indigo: "bg-indigo-50 text-indigo-600",
+    blue: {
+      badge: "bg-[#EAF2FF] text-[#2563EB]",
+      bar: "from-[#1D4ED8] to-[#2563EB]",
+    },
+    sky: {
+      badge: "bg-sky-50 text-[#0284C7]",
+      bar: "from-[#0EA5E9] to-[#38BDF8]",
+    },
+    indigo: {
+      badge: "bg-indigo-50 text-indigo-600",
+      bar: "from-[#1D4ED8] to-[#4F46E5]",
+    },
+    emerald: {
+      badge: "bg-emerald-50 text-emerald-600",
+      bar: "from-emerald-500 to-teal-400",
+    },
+    amber: {
+      badge: "bg-amber-50 text-amber-600",
+      bar: "from-amber-500 to-orange-400",
+    },
   };
 
+  const current = colors[iconColor] || colors.blue;
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden">
+    <div
+      style={{ animationDelay: delay }}
+      className="fx-admin-up relative overflow-hidden rounded-[24px] border border-[#DBEAFE] bg-white shadow-[0_10px_30px_rgba(37,99,235,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#93C5FD] hover:shadow-[0_18px_40px_rgba(37,99,235,0.12)]"
+    >
+      <div
+        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${current.bar}`}
+      />
+
       <div className="p-5 md:p-6">
-        <div className="flex items-center gap-3 mb-6">
+        <div className="mb-5 flex items-center gap-3.5 border-b border-[#E4ECFA] pb-4">
           <div
-            className={`w-12 h-12 rounded-xl flex items-center justify-center ${colors[iconColor]}`}
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${current.badge}`}
           >
-            <Icon size={23} />
+            <Icon size={22} />
           </div>
 
           <div>
-            <h2 className="text-lg font-bold text-slate-800">{title}</h2>
+            <h2 className="fx-admin-display text-lg font-extrabold text-[#0B1B3A]">
+              {title}
+            </h2>
 
-            <p className="text-xs text-slate-400 mt-1">{subtitle}</p>
+            <p className="mt-0.5 text-xs font-medium text-[#6B7C99]">
+              {subtitle}
+            </p>
           </div>
         </div>
 
@@ -92,9 +138,11 @@ const SectionCard = ({
 const AddressDetails = ({ address }) => {
   if (!address) {
     return (
-      <div className="bg-slate-50 rounded-xl p-5 text-center">
-        <MapPin size={25} className="text-slate-300 mx-auto mb-2" />
-        <p className="text-sm text-slate-400">Address not available</p>
+      <div className="rounded-2xl border border-dashed border-[#DBEAFE] bg-[#F8FAFF] p-6 text-center">
+        <MapPin size={26} className="mx-auto mb-2 text-[#93C5FD]" />
+        <p className="text-sm font-semibold text-[#8A98B3]">
+          Address not available
+        </p>
       </div>
     );
   }
@@ -108,21 +156,21 @@ const AddressDetails = ({ address }) => {
   ].filter(Boolean);
 
   return (
-    <div className="bg-slate-50 rounded-xl p-4 md:p-5">
-      <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-white text-orange-500 flex items-center justify-center shrink-0 shadow-sm">
+    <div className="rounded-2xl border border-[#DBEAFE] bg-gradient-to-r from-[#F3F8FF] to-[#F8FBFF] p-4 md:p-5">
+      <div className="flex items-start gap-3.5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#2563EB] shadow-[0_4px_12px_rgba(37,99,235,0.12)]">
           <MapPin size={20} />
         </div>
 
         <div className="min-w-0">
-          <p className="text-sm font-bold text-slate-800 leading-relaxed">
+          <p className="text-sm font-extrabold leading-relaxed text-[#0B1B3A]">
             {addressParts.join(", ") || "Address not available"}
           </p>
 
           {address.landmark && (
-            <p className="text-xs text-slate-400 mt-2">
+            <span className="mt-2 inline-block rounded-lg border border-[#BFDBFE] bg-white px-2.5 py-1 text-xs font-bold text-[#1D4ED8]">
               Landmark: {address.landmark}
-            </p>
+            </span>
           )}
         </div>
       </div>
@@ -132,6 +180,7 @@ const AddressDetails = ({ address }) => {
 
 export const BookingDetail = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
 
   const { bookingDetails, bookingDetailsLoading } = useSelector(
     (state) => state.AdminDashBoardReducer,
@@ -147,10 +196,27 @@ export const BookingDetail = () => {
     dispatch(getBookingDetailsAdminThunks(id));
   }, [dispatch, id]);
 
+  // Escape key closes drawer
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setIsSidebarOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSidebarOpen]);
+
   const booking = bookingDetails?.booking || bookingDetails;
 
   const adminName = user?.name || "Admin";
   const adminInitial = adminName.charAt(0).toUpperCase();
+
+  const handleCopyId = () => {
+    if (!booking?._id) return;
+    navigator.clipboard?.writeText(booking._id);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 1800);
+  };
 
   const formatDate = (date) => {
     if (!date) return "Not available";
@@ -171,12 +237,12 @@ export const BookingDetail = () => {
   };
 
   const statusStyles = {
-    pending: "bg-orange-50 text-orange-600 border-orange-100",
-    accepted: "bg-blue-50 text-blue-600 border-blue-100",
-    rejected: "bg-red-50 text-red-600 border-red-100",
-    cancelled: "bg-slate-100 text-slate-600 border-slate-200",
-    "in-progress": "bg-purple-50 text-purple-600 border-purple-100",
-    completed: "bg-green-50 text-green-600 border-green-100",
+    pending: "border-amber-200/90 bg-amber-50 text-amber-700",
+    accepted: "border-[#BFDBFE] bg-[#EAF2FF] text-[#1D4ED8]",
+    rejected: "border-rose-200/90 bg-rose-50 text-rose-700",
+    cancelled: "border-slate-200 bg-slate-100 text-slate-600",
+    "in-progress": "border-sky-200/90 bg-sky-50 text-sky-700",
+    completed: "border-emerald-200/90 bg-emerald-50 text-emerald-700",
   };
 
   const statusIcons = {
@@ -214,12 +280,22 @@ export const BookingDetail = () => {
   // Loading Screen
   if (bookingDetailsLoading) {
     return (
-      <div className="min-h-screen bg-[#F7F8FC] flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto" />
-
-          <p className="mt-4 text-sm font-medium text-slate-500">
+      <div
+        style={{ fontFamily: "'DM Sans', sans-serif" }}
+        className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#EAF2FF] to-[#F6F9FF] p-4"
+      >
+        <div className="flex flex-col items-center rounded-[28px] border border-[#DBEAFE] bg-white px-10 py-9 shadow-[0_24px_60px_rgba(37,99,235,0.14)]">
+          <div className="relative flex h-16 w-16 items-center justify-center">
+            <span className="absolute inset-0 animate-spin rounded-full border-2 border-dashed border-[#93C5FD]" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EAF2FF] text-[#2563EB]">
+              <ClipboardList size={22} className="animate-pulse" />
+            </div>
+          </div>
+          <p className="mt-4 text-sm font-extrabold text-[#0B1B3A]">
             Loading Booking Details...
+          </p>
+          <p className="mt-1 text-xs font-medium text-[#6B7C99]">
+            Fetching complete service record
           </p>
         </div>
       </div>
@@ -229,24 +305,29 @@ export const BookingDetail = () => {
   // Booking Not Found
   if (!booking) {
     return (
-      <div className="min-h-screen bg-[#F7F8FC] flex flex-col items-center justify-center p-5">
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 text-center max-w-sm w-full">
-          <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+      <div
+        style={{ fontFamily: "'DM Sans', sans-serif" }}
+        className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#EAF2FF] to-[#F6F9FF] p-5"
+      >
+        <div className="w-full max-w-sm rounded-[28px] border border-[#DBEAFE] bg-white p-8 text-center shadow-[0_24px_60px_rgba(37,99,235,0.14)]">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-500">
             <FileText size={30} />
           </div>
 
-          <h2 className="text-xl font-bold text-slate-800">
+          <h2 className="text-xl font-extrabold text-[#0B1B3A]">
             Booking Not Found
           </h2>
 
-          <p className="text-sm text-slate-400 mt-2">
+          <p className="mt-2 text-sm font-medium leading-5 text-[#506386]">
             Unable to find the requested booking details.
           </p>
 
           <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="mt-6 px-6 py-3 rounded-xl bg-purple-600 text-white font-semibold hover:bg-purple-700 transition"
+            className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] px-6 py-3 text-sm font-bold text-white shadow-[0_10px_22px_rgba(37,99,235,0.28)] transition hover:-translate-y-0.5"
           >
+            <ArrowLeft size={16} />
             Go Back
           </button>
         </div>
@@ -259,294 +340,391 @@ export const BookingDetail = () => {
   const mechanic = booking.mechanic || {};
   const mechanicUser = mechanic.user || {};
 
-  const status = booking.status || "pending";
+  const status = (booking.status || "pending").toLowerCase();
   const StatusIcon = statusIcons[status] || AlertCircle;
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC]">
-      {/* ================= TOP NAVBAR ================= */}
+    <>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
-      <nav className="sticky top-0 z-40 bg-white border-b border-slate-100 shadow-sm">
-        <div className="px-4 md:px-8 py-3.5 flex items-center justify-between">
-          {/* Logo */}
-          <Link to="/admin/dashboard" className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-gradient-to-br from-purple-600 to-pink-500 rounded-xl flex items-center justify-center shadow-md shadow-purple-200">
-              <Wrench className="text-white" size={23} />
-            </div>
+        .fx-admin-display { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; }
 
-            <div>
-              <h1 className="text-xl font-extrabold text-slate-800">
-                Fix<span className="text-purple-600">Near</span>
-              </h1>
+        @keyframes fxAdminFadeUp {
+          0%   { opacity: 0; transform: translateY(16px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fxAdminShimmer {
+          0%   { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
 
-              <p className="text-[10px] text-slate-400 font-semibold tracking-[2px] uppercase">
-                Admin Panel
-              </p>
-            </div>
-          </Link>
+        .fx-admin-up {
+          animation: fxAdminFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .fx-admin-shimmer {
+          background: linear-gradient(90deg, #1D4ED8, #38BDF8, #E0F2FE, #38BDF8, #1D4ED8);
+          background-size: 200% 100%;
+          animation: fxAdminShimmer 4s linear infinite;
+        }
+        .fx-admin-hero-bg {
+          background:
+            radial-gradient(circle at 92% 10%, rgba(125, 211, 252, 0.42), transparent 46%),
+            linear-gradient(125deg, #1D4ED8 0%, #2563EB 55%, #0EA5E9 100%);
+        }
+        .fx-admin-dots {
+          background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.2px);
+          background-size: 18px 18px;
+        }
+        .fx-admin-bg {
+          background-color: #F3F7FF;
+          background-image: radial-gradient(rgba(37, 99, 235, 0.06) 1.1px, transparent 1.1px);
+          background-size: 24px 24px;
+        }
 
-          {/* Navbar Right */}
-          <div className="flex items-center gap-3 md:gap-5">
-            <div className="hidden sm:block text-right">
-              <p className="text-sm font-bold text-slate-800">{adminName}</p>
-
-              <p className="text-xs text-slate-400">Administrator</p>
-            </div>
-
-            <div className="hidden sm:flex w-10 h-10 rounded-full bg-purple-100 text-purple-700 items-center justify-center font-bold">
-              {adminInitial}
-            </div>
-
-            <div className="w-px h-8 bg-slate-200 hidden sm:block" />
-
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="relative w-10 h-10 flex items-center justify-center rounded-xl hover:bg-purple-50 text-slate-600 transition"
-            >
-              <Bell size={21} />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsSidebarOpen(true)}
-              aria-label="Open menu"
-              className="w-10 h-10 flex items-center justify-center rounded-xl bg-purple-600 text-white hover:bg-purple-700 transition shadow-md shadow-purple-200"
-            >
-              <Menu size={22} />
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {/* ================= RIGHT SIDE SLIDE MENU ================= */}
+        @media (prefers-reduced-motion: reduce) {
+          [class*="fx-admin-"] { animation: none !important; }
+        }
+      `}</style>
 
       <div
-        onClick={() => setIsSidebarOpen(false)}
-        className={`fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-[2px] transition-all duration-300 ${
-          isSidebarOpen
-            ? "opacity-100 visible"
-            : "opacity-0 invisible pointer-events-none"
-        }`}
-      />
-
-      <aside
-        className={`fixed top-0 right-0 z-[60] h-full w-[290px] sm:w-[340px] bg-white shadow-2xl transition-transform duration-300 ease-in-out ${
-          isSidebarOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+        style={{ fontFamily: "'DM Sans', sans-serif" }}
+        className="fx-admin-bg min-h-screen text-[#0B1B3A]"
       >
-        {/* Sidebar Header */}
-        <div className="p-6 bg-gradient-to-br from-purple-700 to-indigo-600 text-white">
-          <div className="flex items-center justify-between mb-7">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
-                <ShieldCheck size={25} />
+        {/* ================= TOP NAVBAR ================= */}
+
+        <nav className="sticky top-0 z-40 border-b border-[#DBEAFE]/90 bg-white/90 backdrop-blur-md">
+          <div className="mx-auto flex max-w-[1500px] items-center justify-between px-4 py-3 md:px-8">
+            {/* Logo */}
+            <Link to="/admin/dashboard" className="group flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#1D4ED8] via-[#2563EB] to-[#0EA5E9] shadow-[0_8px_20px_rgba(37,99,235,0.28)] transition-transform duration-200 group-hover:scale-105">
+                <Wrench className="text-white" size={20} />
               </div>
 
               <div>
-                <h2 className="font-bold text-lg">FixNear</h2>
-                <p className="text-purple-200 text-xs">Admin Dashboard</p>
+                <h1 className="fx-admin-display text-xl font-extrabold tracking-tight text-[#0B1B3A]">
+                  Fix<span className="text-[#2563EB]">Near</span>
+                </h1>
+
+                <p className="text-[10px] font-bold uppercase tracking-[2px] text-[#6B7C99]">
+                  Admin Panel
+                </p>
               </div>
-            </div>
+            </Link>
 
-            <button
-              onClick={() => setIsSidebarOpen(false)}
-              aria-label="Close menu"
-              className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition"
-            >
-              <X size={21} />
-            </button>
-          </div>
+            {/* Navbar Right */}
+            <div className="flex items-center gap-2.5 sm:gap-4">
+              <div className="hidden text-right sm:block">
+                <p className="text-sm font-extrabold text-[#0B1B3A]">
+                  {adminName}
+                </p>
 
-          <div className="flex items-center gap-3 bg-white/10 rounded-xl p-3">
-            <div className="w-11 h-11 rounded-full bg-white text-purple-700 flex items-center justify-center font-bold text-lg">
-              {adminInitial}
-            </div>
-
-            <div className="min-w-0">
-              <p className="font-semibold truncate">{adminName}</p>
-              <p className="text-xs text-purple-200">Administrator</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Sidebar Navigation */}
-        <div className="p-5">
-          <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-4 px-2">
-            Main Menu
-          </p>
-
-          <div className="space-y-2">
-            {sidebarLinks.map((item, index) => {
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={index}
-                  to={item.link}
-                  onClick={() => setIsSidebarOpen(false)}
-                  className={`flex items-center justify-between p-3.5 rounded-xl transition ${
-                    item.title === "All Bookings"
-                      ? "bg-purple-50 text-purple-700"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-purple-700"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon size={20} />
-
-                    <span className="font-semibold text-sm">{item.title}</span>
-                  </div>
-
-                  <ChevronRight size={17} className="opacity-50" />
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="border-t border-slate-100 my-6" />
-
-          <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-4 px-2">
-            Other
-          </p>
-
-          <Link
-            to="/"
-            onClick={() => setIsSidebarOpen(false)}
-            className="flex items-center gap-3 p-3.5 rounded-xl text-slate-600 hover:bg-slate-50 hover:text-purple-700 transition"
-          >
-            <Home size={20} />
-            <span className="font-semibold text-sm">Visit Website</span>
-          </Link>
-
-          <div className="mt-8 bg-purple-50 rounded-xl p-4">
-            <div className="flex items-center gap-2 text-purple-700 mb-2">
-              <ShieldCheck size={18} />
-              <p className="text-sm font-bold">Admin Access</p>
-            </div>
-
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Manage customers, mechanics and service bookings from one place.
-            </p>
-          </div>
-        </div>
-      </aside>
-
-      {/* ================= MAIN CONTENT ================= */}
-
-      <main className="max-w-[1500px] mx-auto p-4 md:p-8">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 mb-5">
-          <Link
-            to="/admin/dashboard"
-            className="hover:text-purple-600 transition"
-          >
-            Admin
-          </Link>
-
-          <ChevronRight size={13} />
-
-          <Link
-            to="/admin/bookings"
-            className="hover:text-purple-600 transition"
-          >
-            Bookings
-          </Link>
-
-          <ChevronRight size={13} />
-
-          <span className="text-purple-600 font-semibold">Booking Details</span>
-        </div>
-
-        {/* ================= PAGE HEADER ================= */}
-
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 mb-7">
-          <div className="flex items-start gap-3">
-            <button
-              onClick={() => navigate(-1)}
-              aria-label="Go back"
-              className="w-11 h-11 shrink-0 rounded-xl bg-white border border-slate-100 shadow-sm flex items-center justify-center text-slate-600 hover:text-purple-600 hover:border-purple-200 transition"
-            >
-              <ArrowLeft size={21} />
-            </button>
-
-            <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800">
-                Booking Details
-              </h1>
-
-              <p className="text-sm text-slate-400 mt-1">
-                View complete booking and service information
-              </p>
-            </div>
-          </div>
-
-          <div
-            className={`flex items-center gap-2 w-fit px-4 py-2.5 rounded-xl border font-semibold text-sm capitalize ${
-              statusStyles[status] ||
-              "bg-slate-100 text-slate-600 border-slate-200"
-            }`}
-          >
-            <StatusIcon size={18} />
-            {status.replace("-", " ")}
-          </div>
-        </div>
-
-        {/* ================= BOOKING SUMMARY ================= */}
-
-        <div className="bg-gradient-to-br from-purple-700 via-purple-700 to-indigo-700 rounded-2xl p-5 md:p-7 mb-7 text-white shadow-lg shadow-purple-100 overflow-hidden relative">
-          <div className="absolute -right-10 -top-16 w-56 h-56 rounded-full border-[30px] border-white/5" />
-
-          <div className="absolute right-32 -bottom-20 w-48 h-48 rounded-full bg-white/5" />
-
-          <div className="relative z-10">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 text-purple-200 text-xs font-semibold uppercase tracking-wider mb-3">
-                  <ClipboardList size={15} />
-                  Booking Reference
-                </div>
-
-                <h2 className="text-lg md:text-2xl font-extrabold break-all">
-                  #{booking._id}
-                </h2>
-
-                <p className="text-purple-200 text-sm mt-2">
-                  {booking.service || "Service booking"}
+                <p className="text-[11px] font-semibold text-[#6B7C99]">
+                  Administrator
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 lg:gap-8">
+              <div className="hidden h-9 w-9 items-center justify-center rounded-full border border-[#BFDBFE] bg-[#EAF2FF] font-extrabold text-[#1D4ED8] sm:flex">
+                {adminInitial}
+              </div>
+
+              <div className="hidden h-7 w-px bg-[#E4ECFA] sm:block" />
+
+              <button
+                type="button"
+                aria-label="Notifications"
+                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#E4ECFA] bg-[#F8FAFF] text-[#506386] transition hover:border-[#BFDBFE] hover:bg-[#EAF2FF] hover:text-[#1D4ED8]"
+              >
+                <Bell size={19} />
+                <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen(true)}
+                aria-label="Open menu"
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white shadow-[0_8px_20px_rgba(37,99,235,0.28)] transition hover:-translate-y-0.5 active:scale-95"
+              >
+                <Menu size={20} />
+              </button>
+            </div>
+          </div>
+          <div className="fx-admin-shimmer h-[2px]" />
+        </nav>
+
+        {/* ================= RIGHT SIDE SLIDE MENU ================= */}
+
+        <div
+          onClick={() => setIsSidebarOpen(false)}
+          className={`fixed inset-0 z-50 bg-[#0B1B3A]/45 backdrop-blur-[2px] transition-all duration-300 ${
+            isSidebarOpen
+              ? "visible opacity-100"
+              : "pointer-events-none invisible opacity-0"
+          }`}
+        />
+
+        <aside
+          className={`fixed right-0 top-0 z-[60] flex h-full w-[290px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-in-out sm:w-[340px] ${
+            isSidebarOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          {/* Sidebar Header */}
+          <div className="fx-admin-hero-bg relative overflow-hidden p-6 text-white">
+            <div className="fx-admin-dots pointer-events-none absolute inset-0" />
+
+            <div className="relative mb-6 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/15 backdrop-blur-xs">
+                  <ShieldCheck size={22} />
+                </div>
+
                 <div>
-                  <div className="flex items-center gap-2 text-purple-200 text-xs mb-2">
-                    <CalendarDays size={15} />
-                    Created On
+                  <h2 className="fx-admin-display text-lg font-extrabold">
+                    FixNear
+                  </h2>
+                  <p className="text-xs font-medium text-white/80">
+                    Admin Dashboard
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen(false)}
+                aria-label="Close menu"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white transition hover:rotate-90 hover:bg-white hover:text-[#1D4ED8]"
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <div className="relative flex items-center gap-3 rounded-2xl border border-white/20 bg-white/15 p-3 backdrop-blur-xs">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-extrabold text-[#1D4ED8]">
+                {adminInitial}
+              </div>
+
+              <div className="min-w-0">
+                <p className="truncate text-sm font-extrabold">{adminName}</p>
+                <p className="text-xs font-medium text-white/80">
+                  Administrator
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Sidebar Navigation */}
+          <div className="flex-1 overflow-y-auto p-5">
+            <p className="mb-3 px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8A98B3]">
+              Main Menu
+            </p>
+
+            <div className="space-y-1.5">
+              {sidebarLinks.map((item) => {
+                const Icon = item.icon;
+                const isActive = item.title === "All Bookings";
+
+                return (
+                  <Link
+                    key={item.title}
+                    to={item.link}
+                    onClick={() => setIsSidebarOpen(false)}
+                    className={`group flex items-center justify-between rounded-xl px-3.5 py-3 transition-all ${
+                      isActive
+                        ? "bg-[#EAF2FF] text-[#1D4ED8] shadow-2xs"
+                        : "text-[#506386] hover:bg-[#F3F8FF] hover:text-[#1D4ED8]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon
+                        size={18}
+                        className={
+                          isActive
+                            ? "text-[#2563EB]"
+                            : "text-[#8A98B3] group-hover:text-[#2563EB]"
+                        }
+                      />
+
+                      <span className="text-sm font-bold">{item.title}</span>
+                    </div>
+
+                    <ChevronRight
+                      size={16}
+                      className={isActive ? "text-[#2563EB]" : "opacity-40"}
+                    />
+                  </Link>
+                );
+              })}
+            </div>
+
+            <div className="my-5 h-px bg-[#E4ECFA]" />
+
+            <p className="mb-3 px-2 text-[11px] font-extrabold uppercase tracking-wider text-[#8A98B3]">
+              Other
+            </p>
+
+            <Link
+              to="/"
+              onClick={() => setIsSidebarOpen(false)}
+              className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-[#506386] transition hover:bg-[#F3F8FF] hover:text-[#1D4ED8]"
+            >
+              <Home size={18} className="text-[#8A98B3]" />
+              <span className="text-sm font-bold">Visit Website</span>
+            </Link>
+
+            <div className="mt-6 rounded-2xl border border-[#DBEAFE] bg-gradient-to-br from-[#EAF2FF] to-[#F6FAFF] p-4">
+              <div className="mb-1.5 flex items-center gap-2 text-[#1D4ED8]">
+                <ShieldCheck size={17} />
+                <p className="text-xs font-extrabold">Admin Access</p>
+              </div>
+
+              <p className="text-xs font-medium leading-relaxed text-[#506386]">
+                Manage customers, mechanics, and service bookings from one
+                place.
+              </p>
+            </div>
+          </div>
+        </aside>
+
+        {/* ================= MAIN CONTENT ================= */}
+
+        <main className="mx-auto max-w-[1500px] p-4 md:p-8">
+          {/* Breadcrumb */}
+          <div className="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6B7C99]">
+            <Link
+              to="/admin/dashboard"
+              className="transition hover:text-[#2563EB]"
+            >
+              Admin
+            </Link>
+
+            <ChevronRight size={13} />
+
+            <Link
+              to="/admin/bookings"
+              className="transition hover:text-[#2563EB]"
+            >
+              Bookings
+            </Link>
+
+            <ChevronRight size={13} />
+
+            <span className="font-extrabold text-[#1D4ED8]">
+              Booking Details
+            </span>
+          </div>
+
+          {/* ================= PAGE HEADER ================= */}
+
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-start gap-3.5">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                aria-label="Go back"
+                className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#DBEAFE] bg-white text-[#506386] shadow-2xs transition hover:border-[#2563EB] hover:bg-[#EAF2FF] hover:text-[#1D4ED8]"
+              >
+                <ArrowLeft
+                  size={20}
+                  className="transition-transform duration-200 group-hover:-translate-x-0.5"
+                />
+              </button>
+
+              <div>
+                <h1 className="fx-admin-display text-2xl font-extrabold tracking-tight text-[#0B1B3A] md:text-3xl">
+                  Booking Details
+                </h1>
+
+                <p className="mt-1 text-xs font-medium text-[#6B7C99] sm:text-sm">
+                  Complete booking audit, participant contacts, and pricing
+                  breakdown
+                </p>
+              </div>
+            </div>
+
+            <div
+              className={`inline-flex w-fit items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold capitalize shadow-2xs sm:text-sm ${
+                statusStyles[status] ||
+                "border-slate-200 bg-slate-100 text-slate-600"
+              }`}
+            >
+              <StatusIcon size={17} />
+              {status.replace("-", " ")}
+            </div>
+          </div>
+
+          {/* ================= BOOKING SUMMARY HERO ================= */}
+
+          <div className="fx-admin-up fx-admin-hero-bg relative mb-7 overflow-hidden rounded-[28px] p-6 text-white shadow-[0_22px_55px_rgba(37,99,235,0.24)] md:p-8">
+            <div className="fx-admin-dots pointer-events-none absolute inset-0" />
+
+            <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0">
+                <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur-xs">
+                  <ClipboardList size={14} />
+                  <span>Booking Reference</span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="fx-admin-display break-all text-xl font-extrabold md:text-2xl">
+                    #{booking._id}
+                  </h2>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyId}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white hover:text-[#1D4ED8] active:scale-95"
+                  >
+                    {copiedId ? (
+                      <>
+                        <Check size={13} className="text-emerald-300" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={13} />
+                        <span>Copy ID</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <p className="mt-2.5 inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/95 sm:text-sm">
+                  <Wrench size={14} />
+                  <span>{booking.service || "Service booking"}</span>
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:min-w-[420px]">
+                <div className="rounded-2xl border border-white/20 bg-white/15 p-3.5 backdrop-blur-xs">
+                  <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/80">
+                    <CalendarDays size={13} />
+                    <span>Created On</span>
                   </div>
 
-                  <p className="font-semibold text-sm">
+                  <p className="text-xs font-extrabold sm:text-sm">
                     {formatDate(booking.createdAt)}
                   </p>
                 </div>
 
-                <div>
-                  <div className="flex items-center gap-2 text-purple-200 text-xs mb-2">
-                    <Clock size={15} />
-                    Last Updated
+                <div className="rounded-2xl border border-white/20 bg-white/15 p-3.5 backdrop-blur-xs">
+                  <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white/80">
+                    <Clock size={13} />
+                    <span>Last Updated</span>
                   </div>
 
-                  <p className="font-semibold text-sm">
+                  <p className="text-xs font-extrabold sm:text-sm">
                     {formatDate(booking.updatedAt)}
                   </p>
                 </div>
 
                 {booking.completedAt && (
-                  <div className="sm:col-span-2">
-                    <div className="flex items-center gap-2 text-purple-200 text-xs mb-2">
-                      <CheckCircle size={15} />
-                      Completed On
+                  <div className="rounded-2xl border border-emerald-300/30 bg-emerald-400/20 p-3.5 backdrop-blur-xs sm:col-span-2">
+                    <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-100">
+                      <CheckCircle size={13} />
+                      <span>Completed On</span>
                     </div>
 
-                    <p className="font-semibold text-sm">
+                    <p className="text-xs font-extrabold sm:text-sm">
                       {formatDate(booking.completedAt)}
                     </p>
                   </div>
@@ -554,272 +732,298 @@ export const BookingDetail = () => {
               </div>
             </div>
           </div>
-        </div>
 
-        {/* ================= CUSTOMER + MECHANIC ================= */}
+          {/* ================= CUSTOMER + MECHANIC ================= */}
 
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-          {/* Customer */}
-          <SectionCard
-            icon={User}
-            title="Customer Details"
-            subtitle="Customer who created this booking"
-            iconColor="blue"
-          >
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-blue-50/60 mb-6">
-              <div className="w-14 h-14 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xl font-bold shrink-0">
-                {(customer.name || "U").charAt(0).toUpperCase()}
+          <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+            {/* Customer */}
+            <SectionCard
+              icon={User}
+              title="Customer Details"
+              subtitle="Customer who created this booking"
+              iconColor="blue"
+              delay="0.06s"
+            >
+              <div className="mb-5 flex items-center gap-4 rounded-2xl border border-[#DBEAFE] bg-gradient-to-r from-[#EAF2FF] to-[#F6FAFF] p-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-xl font-extrabold text-white shadow-[0_8px_18px_rgba(37,99,235,0.24)]">
+                  {(customer.name || "U").charAt(0).toUpperCase()}
+                </div>
+
+                <div className="min-w-0">
+                  <h3 className="fx-admin-display truncate text-base font-extrabold text-[#0B1B3A]">
+                    {customer.name || "Unknown Customer"}
+                  </h3>
+
+                  <span className="mt-1 inline-block rounded-full border border-[#BFDBFE] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8]">
+                    Verified Customer
+                  </span>
+                </div>
               </div>
 
-              <div className="min-w-0">
-                <h3 className="font-bold text-slate-800 text-base truncate">
-                  {customer.name || "Unknown Customer"}
-                </h3>
-
-                <p className="text-xs text-slate-400 mt-1">Customer</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <DetailItem icon={User} label="Full Name" value={customer.name} />
-
-              <DetailItem
-                icon={Phone}
-                label="Phone Number"
-                value={customer.phone}
-              />
-
-              <div className="sm:col-span-2">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <DetailItem
-                  icon={Mail}
-                  label="Email Address"
-                  value={customer.email}
+                  icon={User}
+                  label="Full Name"
+                  value={customer.name}
+                  accent="blue"
+                />
+
+                <DetailItem
+                  icon={Phone}
+                  label="Phone Number"
+                  value={customer.phone}
+                  accent="sky"
+                />
+
+                <div className="sm:col-span-2">
+                  <DetailItem
+                    icon={Mail}
+                    label="Email Address"
+                    value={customer.email}
+                    accent="indigo"
+                  />
+                </div>
+              </div>
+            </SectionCard>
+
+            {/* Mechanic */}
+            <SectionCard
+              icon={Wrench}
+              title="Mechanic Details"
+              subtitle="Assigned service provider"
+              iconColor="sky"
+              delay="0.12s"
+            >
+              <div className="mb-5 flex items-center gap-4 rounded-2xl border border-[#DBEAFE] bg-gradient-to-r from-[#EAF2FF] to-[#F6FAFF] p-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0EA5E9] to-[#2563EB] text-white shadow-[0_8px_18px_rgba(14,165,233,0.24)]">
+                  <Wrench size={24} />
+                </div>
+
+                <div className="min-w-0">
+                  <h3 className="fx-admin-display truncate text-base font-extrabold text-[#0B1B3A]">
+                    {mechanicUser.name || "Unknown Mechanic"}
+                  </h3>
+
+                  <span className="mt-1 inline-block rounded-full border border-[#BFDBFE] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#0284C7]">
+                    {mechanic.shopName || "Service Provider"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <DetailItem
+                  icon={Store}
+                  label="Shop Name"
+                  value={mechanic.shopName}
+                  accent="sky"
+                />
+
+                <DetailItem
+                  icon={User}
+                  label="Mechanic Name"
+                  value={mechanicUser.name}
+                  accent="blue"
+                />
+
+                <DetailItem
+                  icon={Phone}
+                  label="Phone Number"
+                  value={mechanicUser.phone}
+                  accent="sky"
+                />
+
+                <DetailItem
+                  icon={BriefcaseBusiness}
+                  label="Experience"
+                  value={mechanic.experience}
+                  accent="indigo"
+                />
+
+                <div className="sm:col-span-2">
+                  <DetailItem
+                    icon={Mail}
+                    label="Email Address"
+                    value={mechanicUser.email}
+                    accent="blue"
+                  />
+                </div>
+              </div>
+            </SectionCard>
+          </div>
+
+          {/* ================= SERVICE + PRICE ================= */}
+
+          <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+            {/* Service Details */}
+            <SectionCard
+              icon={Wrench}
+              title="Service Details"
+              subtitle="Requested repair information"
+              iconColor="indigo"
+              delay="0.18s"
+            >
+              <div className="mb-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                <DetailItem
+                  icon={FileText}
+                  label="Service Category"
+                  value={booking.service}
+                  accent="blue"
+                />
+
+                <DetailItem
+                  icon={CalendarDays}
+                  label="Booking Date"
+                  value={formatDate(booking.createdAt)}
+                  accent="sky"
+                />
+
+                <DetailItem
+                  icon={IndianRupee}
+                  label="Mechanic Service Charges"
+                  value={
+                    mechanic.serviceCharges !== undefined
+                      ? `₹${mechanic.serviceCharges}`
+                      : "Not available"
+                  }
+                  accent="emerald"
+                />
+
+                <DetailItem
+                  icon={Clock}
+                  label="Booking Status"
+                  value={status.replace("-", " ")}
+                  accent="indigo"
                 />
               </div>
-            </div>
-          </SectionCard>
 
-          {/* Mechanic */}
-          <SectionCard
-            icon={Wrench}
-            title="Mechanic Details"
-            subtitle="Assigned service provider"
-            iconColor="purple"
-          >
-            <div className="flex items-center gap-4 p-4 rounded-xl bg-purple-50/60 mb-6">
-              <div className="w-14 h-14 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-                <Wrench size={25} />
-              </div>
+              <div className="border-t border-[#E4ECFA] pt-4">
+                <div className="mb-2.5 flex items-center gap-2">
+                  <FileText size={16} className="text-[#2563EB]" />
 
-              <div className="min-w-0">
-                <h3 className="font-bold text-slate-800 text-base truncate">
-                  {mechanicUser.name || "Unknown Mechanic"}
-                </h3>
-
-                <p className="text-xs text-slate-400 mt-1">
-                  {mechanic.shopName || "Service Provider"}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <DetailItem
-                icon={Store}
-                label="Shop Name"
-                value={mechanic.shopName}
-              />
-
-              <DetailItem
-                icon={User}
-                label="Mechanic Name"
-                value={mechanicUser.name}
-              />
-
-              <DetailItem
-                icon={Phone}
-                label="Phone Number"
-                value={mechanicUser.phone}
-              />
-
-              <DetailItem
-                icon={BriefcaseBusiness}
-                label="Experience"
-                value={mechanic.experience}
-              />
-
-              <div className="sm:col-span-2">
-                <DetailItem
-                  icon={Mail}
-                  label="Email Address"
-                  value={mechanicUser.email}
-                />
-              </div>
-            </div>
-          </SectionCard>
-        </div>
-
-        {/* ================= SERVICE + PRICE ================= */}
-
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-          {/* Service Details */}
-          <SectionCard
-            icon={Wrench}
-            title="Service Details"
-            subtitle="Requested repair information"
-            iconColor="pink"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
-              <DetailItem
-                icon={FileText}
-                label="Service Category"
-                value={booking.service}
-              />
-
-              <DetailItem
-                icon={CalendarDays}
-                label="Booking Date"
-                value={formatDate(booking.createdAt)}
-              />
-
-              <DetailItem
-                icon={IndianRupee}
-                label="Mechanic Service Charges"
-                value={
-                  mechanic.serviceCharges !== undefined
-                    ? `₹${mechanic.serviceCharges}`
-                    : "Not available"
-                }
-              />
-
-              <DetailItem
-                icon={Clock}
-                label="Booking Status"
-                value={status.replace("-", " ")}
-              />
-            </div>
-
-            <div className="border-t border-slate-100 pt-5">
-              <div className="flex items-center gap-2 mb-3">
-                <FileText size={17} className="text-pink-600" />
-
-                <p className="text-sm font-bold text-slate-700">
-                  Problem Description
-                </p>
-              </div>
-
-              <div className="bg-pink-50/50 rounded-xl p-4">
-                <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">
-                  {booking.description || "No description provided"}
-                </p>
-              </div>
-            </div>
-          </SectionCard>
-
-          {/* Price Details */}
-          <SectionCard
-            icon={IndianRupee}
-            title="Price Details"
-            subtitle="Complete booking price breakdown"
-            iconColor="green"
-          >
-            <div className="space-y-5">
-              <div className="flex items-center justify-between gap-4 p-4 bg-slate-50 rounded-xl">
-                <div>
-                  <p className="text-sm font-semibold text-slate-700">
-                    Customer Offer
-                  </p>
-
-                  <p className="text-xs text-slate-400 mt-1">
-                    Amount offered by customer
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-[#0B1B3A]">
+                    Problem Description
                   </p>
                 </div>
 
-                <p className="font-bold text-slate-800 text-base">
-                  ₹{booking.userOffer ?? 0}
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between gap-4 p-4 bg-slate-50 rounded-xl">
-                <div>
-                  <p className="text-sm font-semibold text-slate-700">
-                    Mechanic Price
-                  </p>
-
-                  <p className="text-xs text-slate-400 mt-1">
-                    Price quoted by mechanic
+                <div className="rounded-2xl border border-[#DBEAFE] bg-[#F8FAFF] p-4">
+                  <p className="whitespace-pre-wrap text-sm font-medium leading-relaxed text-[#506386]">
+                    {booking.description || "No description provided"}
                   </p>
                 </div>
-
-                <p className="font-bold text-slate-800 text-base">
-                  ₹{booking.mechanicPrice ?? 0}
-                </p>
               </div>
+            </SectionCard>
 
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-100 rounded-xl p-5">
-                <div className="flex items-center justify-between gap-4">
+            {/* Price Details */}
+            <SectionCard
+              icon={IndianRupee}
+              title="Price Details"
+              subtitle="Complete booking price breakdown"
+              iconColor="emerald"
+              delay="0.24s"
+            >
+              <div className="space-y-3.5">
+                <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#E4ECFA] bg-[#F8FAFF] p-4 transition hover:border-[#BFDBFE] hover:bg-white">
                   <div>
-                    <p className="text-sm font-bold text-green-800">
-                      Final Booking Price
+                    <p className="text-sm font-extrabold text-[#0B1B3A]">
+                      Customer Offer
                     </p>
 
-                    <p className="text-xs text-green-600 mt-1">
-                      Final confirmed amount
+                    <p className="mt-0.5 text-xs font-medium text-[#6B7C99]">
+                      Amount offered by customer
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1 text-green-700">
-                    <IndianRupee size={21} />
+                  <p className="fx-admin-display text-lg font-extrabold text-[#0B1B3A]">
+                    ₹{booking.userOffer ?? 0}
+                  </p>
+                </div>
 
-                    <span className="text-2xl font-extrabold">
-                      {booking.finalPrice ?? 0}
-                    </span>
+                <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#E4ECFA] bg-[#F8FAFF] p-4 transition hover:border-[#BFDBFE] hover:bg-white">
+                  <div>
+                    <p className="text-sm font-extrabold text-[#0B1B3A]">
+                      Mechanic Price
+                    </p>
+
+                    <p className="mt-0.5 text-xs font-medium text-[#6B7C99]">
+                      Price quoted by mechanic
+                    </p>
+                  </div>
+
+                  <p className="fx-admin-display text-lg font-extrabold text-[#0B1B3A]">
+                    ₹{booking.mechanicPrice ?? 0}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-emerald-200/90 bg-gradient-to-br from-emerald-50 to-teal-50/70 p-5 shadow-[0_6px_18px_rgba(16,185,129,0.08)]">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm font-extrabold text-emerald-900">
+                        Final Booking Price
+                      </p>
+
+                      <p className="mt-0.5 text-xs font-semibold text-emerald-700">
+                        Final confirmed service amount
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-0.5 text-emerald-700">
+                      <IndianRupee size={22} />
+
+                      <span className="fx-admin-display text-3xl font-extrabold">
+                        {booking.finalPrice ?? 0}
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </SectionCard>
-        </div>
+            </SectionCard>
+          </div>
 
-        {/* ================= ADDRESS DETAILS ================= */}
+          {/* ================= ADDRESS DETAILS ================= */}
 
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-8">
-          {/* Customer Address */}
-          <SectionCard
-            icon={MapPin}
-            title="Customer Address"
-            subtitle="Location where the service is requested"
-            iconColor="orange"
-          >
-            <AddressDetails address={booking.userAddress} />
-          </SectionCard>
+          <div className="mb-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
+            {/* Customer Address */}
+            <SectionCard
+              icon={MapPin}
+              title="Customer Address"
+              subtitle="Location where the service is requested"
+              iconColor="amber"
+              delay="0.3s"
+            >
+              <AddressDetails address={booking.userAddress} />
+            </SectionCard>
 
-          {/* Mechanic Address */}
-          <SectionCard
-            icon={MapPin}
-            title="Mechanic Address"
-            subtitle="Mechanic's registered address"
-            iconColor="indigo"
-          >
-            <AddressDetails address={booking.mechanicAddress} />
-          </SectionCard>
-        </div>
+            {/* Mechanic Address */}
+            <SectionCard
+              icon={MapPin}
+              title="Mechanic Address"
+              subtitle="Mechanic's registered workshop address"
+              iconColor="blue"
+              delay="0.36s"
+            >
+              <AddressDetails address={booking.mechanicAddress} />
+            </SectionCard>
+          </div>
 
-        {/* ================= FOOTER ================= */}
+          {/* ================= FOOTER ================= */}
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 py-6">
-          <p className="text-xs text-slate-400">
-            © {new Date().getFullYear()} FixNear Admin Panel
-          </p>
+          <footer className="flex flex-col items-center justify-between gap-3 border-t border-[#DBEAFE] py-6 sm:flex-row">
+            <p className="flex items-center gap-1.5 text-xs font-medium text-[#6B7C99]">
+              <Sparkles size={13} className="text-[#2563EB]" />©{" "}
+              {new Date().getFullYear()} FixNear Admin Panel. All rights
+              reserved.
+            </p>
 
-          <Link
-            to="/admin/bookings"
-            className="flex items-center gap-2 text-sm font-semibold text-purple-600 hover:text-purple-800 transition"
-          >
-            Back to All Bookings
-            <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      </main>
-    </div>
+            <Link
+              to="/admin/bookings"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#EAF2FF] px-4 py-2 text-xs font-extrabold text-[#1D4ED8] transition hover:bg-[#2563EB] hover:text-white sm:text-sm"
+            >
+              Back to All Bookings
+              <ArrowUpRight size={16} />
+            </Link>
+          </footer>
+        </main>
+      </div>
+    </>
   );
 };
