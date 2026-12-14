@@ -234,19 +234,19 @@ export const Ai = () => {
     const mechanics = safeArray(chat.mechanics);
 
     return (
-      <div className="mt-4 overflow-hidden rounded-2xl border border-[#DBEAFE] bg-white shadow-[0_8px_22px_rgba(37,99,235,0.08)]">
-        <div className="flex items-center justify-between border-b border-[#DBEAFE] bg-gradient-to-r from-[#EAF2FF] to-[#F3F8FF] px-3.5 py-2.5">
+      <div className="mt-4 overflow-hidden rounded-2xl border border-[#E2DFD7] bg-white shadow-[0_8px_22px_rgba(13,59,56,0.07)]">
+        <div className="flex items-center justify-between border-b border-[#E2DFD7] bg-gradient-to-r from-[#F1F6F4] to-[#FAF9F6] px-3.5 py-2.5">
           <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#2563EB] text-white shadow-2xs">
+            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#0D3B38] text-[#EAB308] shadow-2xs">
               <Wrench size={12} />
             </div>
 
-            <p className="fx-ai-display text-xs font-extrabold text-[#0B1B3A]">
+            <p className="text-xs font-extrabold text-[#141413]">
               Nearby Mechanics
             </p>
           </div>
 
-          <span className="rounded-full border border-[#BFDBFE] bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#1D4ED8] shadow-2xs">
+          <span className="rounded-full border border-[#0D3B38]/20 bg-white px-2.5 py-0.5 text-[10px] font-extrabold text-[#0D3B38] shadow-2xs">
             {mechanics.length} Found
           </span>
         </div>
@@ -261,37 +261,37 @@ export const Ai = () => {
               return (
                 <div
                   key={mechanic._id}
-                  className="group rounded-xl border border-[#E4ECFA] bg-[#FAFBFD] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#93C5FD] hover:bg-white hover:shadow-[0_8px_20px_rgba(37,99,235,0.12)]"
+                  className="group rounded-xl border border-[#E2DFD7] bg-[#FAF9F6] p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38]/40 hover:bg-white hover:shadow-[0_10px_22px_rgba(13,59,56,0.10)]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h5 className="fx-ai-display truncate text-sm font-extrabold text-[#0B1B3A]">
+                      <h5 className="truncate text-sm font-extrabold text-[#141413]">
                         {mechanic.shopName || "Repair Shop"}
                       </h5>
 
-                      <p className="mt-0.5 text-xs font-medium text-[#506386]">
+                      <p className="mt-0.5 text-xs font-medium text-[#71717A]">
                         {mechanic.user?.name || "Mechanic"}
                       </p>
                     </div>
 
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                       <ShieldCheck size={16} />
                     </span>
                   </div>
 
                   <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 font-bold text-amber-700">
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5 font-extrabold text-[#92400E]">
                       <Star
                         size={12}
-                        className="text-amber-500"
+                        className="text-[#EAB308]"
                         fill="currentColor"
                       />
                       {mechanic.rating || 0}
                     </span>
 
                     {data.distanceKm != null && (
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#EAF2FF] px-2 py-0.5 font-bold text-[#1D4ED8]">
-                        <MapPin size={12} />
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#F1F6F4] px-2 py-0.5 font-extrabold text-[#0D3B38]">
+                        <MapPin size={12} className="text-[#D97706]" />
                         {Number(data.distanceKm).toFixed(2)} km
                       </span>
                     )}
@@ -300,12 +300,12 @@ export const Ai = () => {
                   <button
                     type="button"
                     onClick={() => navigate(`/mechanic-detail/${mechanic._id}`)}
-                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] py-2.5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(37,99,235,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_rgba(37,99,235,0.34)] active:scale-[0.98]"
+                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#EAB308]/40 bg-gradient-to-r from-[#0D3B38] to-[#134E4A] py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(13,59,56,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(13,59,56,0.30)] active:scale-[0.98]"
                   >
-                    View Mechanic Details
+                    <span>View Mechanic Details</span>
                     <ArrowRight
                       size={14}
-                      className="transition-transform duration-200 group-hover:translate-x-0.5"
+                      className="text-[#EAB308] transition-transform duration-200 group-hover:translate-x-1"
                     />
                   </button>
                 </div>
@@ -314,15 +314,15 @@ export const Ai = () => {
           </div>
         ) : (
           <div className="p-4 text-center">
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-500">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-[#D97706]">
               <MapPin size={20} />
             </div>
 
-            <p className="mt-2 text-xs font-extrabold text-[#0B1B3A]">
+            <p className="mt-2 text-xs font-extrabold text-[#141413]">
               No nearby mechanics found
             </p>
 
-            <p className="mt-1 text-[11px] leading-5 text-[#506386]">
+            <p className="mt-1 text-[11px] leading-5 text-[#71717A]">
               We couldn't find an approved and available {chat.data.category}{" "}
               mechanic within 3 km.
             </p>
@@ -333,7 +333,7 @@ export const Ai = () => {
                 useSuggestion(`Find another ${chat.data.category} mechanic`)
               }
               disabled={isBusy}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#EAF2FF] px-3.5 py-1.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] disabled:opacity-50"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#0D3B38]/20 bg-[#F1F6F4] px-3.5 py-1.5 text-xs font-extrabold text-[#0D3B38] transition hover:bg-[#0D3B38] hover:text-[#EAB308] disabled:opacity-50"
             >
               <Sparkles size={12} />
               Try again
@@ -359,12 +359,12 @@ export const Ai = () => {
       <div className="mt-3">
         {ai.category && (
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#BFDBFE] bg-[#EAF2FF] px-3 py-1 text-[11px] font-extrabold text-[#1D4ED8]">
+            <span className="rounded-full border border-[#0D3B38]/20 bg-[#F1F6F4] px-3 py-1 text-[11px] font-extrabold text-[#0D3B38]">
               {ai.category}
             </span>
 
             {ai.problem?.severity && ai.problem.severity !== "unknown" && (
-              <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+              <span className="rounded-full border border-[#EAB308]/50 bg-amber-50 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-[#92400E]">
                 {ai.problem.severity} Severity
               </span>
             )}
@@ -372,22 +372,22 @@ export const Ai = () => {
         )}
 
         {ai.appliance?.name && (
-          <div className="mb-3 flex items-center gap-3 rounded-xl border border-[#DBEAFE] bg-gradient-to-r from-[#EAF2FF] to-[#F6FAFF] p-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#2563EB] shadow-2xs">
+          <div className="mb-3 flex items-center gap-3 rounded-xl border border-[#E2DFD7] bg-gradient-to-r from-[#F1F6F4] to-[#FAF9F6] p-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308] shadow-2xs">
               <Refrigerator size={18} />
             </div>
 
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B7C99]">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#71717A]">
                 Appliance
               </p>
 
-              <p className="truncate text-xs font-extrabold text-[#0B1B3A]">
+              <p className="truncate text-xs font-extrabold text-[#141413]">
                 {ai.appliance.name}
               </p>
 
               {(ai.appliance.brand || ai.appliance.model) && (
-                <p className="mt-0.5 truncate text-[10px] font-medium text-[#506386]">
+                <p className="mt-0.5 truncate text-[10px] font-medium text-[#71717A]">
                   {[ai.appliance.brand, ai.appliance.model]
                     .filter(Boolean)
                     .join(" · ")}
@@ -398,15 +398,15 @@ export const Ai = () => {
         )}
 
         {ai.problemTitle && (
-          <h4 className="fx-ai-display mb-2 text-sm font-extrabold text-[#0B1B3A]">
+          <h4 className="mb-2 text-sm font-extrabold text-[#141413]">
             {ai.problemTitle}
           </h4>
         )}
 
         {causes.length > 0 && (
-          <div className="mt-3 rounded-xl border border-[#E4ECFA] bg-[#F8FAFF] p-3">
-            <p className="mb-2 flex items-center gap-2 text-xs font-extrabold text-[#0B1B3A]">
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#DBEAFE] text-[#2563EB]">
+          <div className="mt-3 rounded-xl border border-[#E2DFD7] bg-[#FAF9F6] p-3">
+            <p className="mb-2 flex items-center gap-2 text-xs font-extrabold text-[#141413]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#0D3B38] text-[#EAB308]">
                 <Search size={12} />
               </span>
               Possible Causes
@@ -416,9 +416,9 @@ export const Ai = () => {
               {causes.map((item, index) => (
                 <p
                   key={index}
-                  className="flex items-start gap-2 text-xs font-medium leading-5 text-[#506386]"
+                  className="flex items-start gap-2 text-xs font-medium leading-5 text-[#3F3F46]"
                 >
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0D3B38]" />
                   <span>{item}</span>
                 </p>
               ))}
@@ -427,9 +427,9 @@ export const Ai = () => {
         )}
 
         {advice.length > 0 && (
-          <div className="mt-3 rounded-xl border border-[#DBEAFE] bg-[#EAF2FF]/60 p-3">
-            <p className="mb-2 flex items-center gap-2 text-xs font-extrabold text-[#1D4ED8]">
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-white text-[#2563EB] shadow-2xs">
+          <div className="mt-3 rounded-xl border border-[#EAB308]/35 bg-amber-50/50 p-3">
+            <p className="mb-2 flex items-center gap-2 text-xs font-extrabold text-[#0D3B38]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#EAB308] text-[#141413] shadow-2xs">
                 <Lightbulb size={12} />
               </span>
               AI Suggestions
@@ -439,9 +439,9 @@ export const Ai = () => {
               {advice.map((item, index) => (
                 <p
                   key={index}
-                  className="flex items-start gap-2 text-xs font-medium leading-5 text-[#0B1B3A]"
+                  className="flex items-start gap-2 text-xs font-medium leading-5 text-[#141413]"
                 >
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0EA5E9]" />
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
                   <span>{item}</span>
                 </p>
               ))}
@@ -450,24 +450,24 @@ export const Ai = () => {
         )}
 
         {ai.warning && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/90 p-3">
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3">
             <AlertTriangle
               size={15}
-              className="mt-0.5 shrink-0 text-amber-600"
+              className="mt-0.5 shrink-0 text-[#D97706]"
             />
-            <p className="text-xs font-medium leading-5 text-amber-800">
+            <p className="text-xs font-semibold leading-5 text-[#92400E]">
               {ai.warning}
             </p>
           </div>
         )}
 
         {ai.clarification && (
-          <div className="mt-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-3">
-            <p className="text-xs font-extrabold text-[#1D4ED8]">
+          <div className="mt-3 rounded-xl border border-[#0D3B38]/25 bg-[#F1F6F4] p-3">
+            <p className="text-xs font-extrabold text-[#0D3B38]">
               More Information Needed
             </p>
 
-            <p className="mt-1 text-xs font-medium leading-5 text-[#1E40AF]">
+            <p className="mt-1 text-xs font-medium leading-5 text-[#3F3F46]">
               {ai.clarification}
             </p>
           </div>
@@ -477,7 +477,7 @@ export const Ai = () => {
 
         {followUps.length > 0 && (
           <div className="mt-3">
-            <p className="mb-2 text-[11px] font-bold text-[#6B7C99]">
+            <p className="mb-2 text-[11px] font-extrabold text-[#71717A]">
               Help me understand better
             </p>
 
@@ -488,12 +488,12 @@ export const Ai = () => {
                   type="button"
                   onClick={() => useSuggestion(question)}
                   disabled={isBusy}
-                  className="group flex w-full items-center justify-between gap-2 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2.5 text-left text-xs font-semibold text-[#1D4ED8] transition hover:border-[#2563EB] hover:bg-[#DBEAFE] disabled:opacity-50"
+                  className="group flex w-full items-center justify-between gap-2 rounded-xl border border-[#E2DFD7] bg-[#F1F6F4] px-3 py-2.5 text-left text-xs font-bold text-[#0D3B38] transition hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-white disabled:opacity-50"
                 >
                   <span>{question}</span>
                   <ArrowRight
                     size={13}
-                    className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                    className="shrink-0 text-[#D97706] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#EAB308]"
                   />
                 </button>
               ))}
@@ -503,7 +503,7 @@ export const Ai = () => {
 
         {suggestions.length > 0 && (
           <div className="mt-3">
-            <p className="mb-2 text-[11px] font-bold text-[#6B7C99]">
+            <p className="mb-2 text-[11px] font-extrabold text-[#71717A]">
               You can also ask
             </p>
 
@@ -514,7 +514,7 @@ export const Ai = () => {
                   type="button"
                   onClick={() => useSuggestion(question)}
                   disabled={isBusy}
-                  className="rounded-full border border-[#BFDBFE] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#1D4ED8] shadow-2xs transition hover:-translate-y-0.5 hover:border-[#2563EB] hover:bg-[#EAF2FF] disabled:opacity-50"
+                  className="rounded-full border border-[#E2DFD7] bg-white px-3 py-1.5 text-[11px] font-bold text-[#0D3B38] shadow-2xs transition hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] disabled:opacity-50"
                 >
                   {question}
                 </button>
@@ -529,13 +529,11 @@ export const Ai = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
-
-        .fx-ai-display { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes fxAiWindowIn {
-          0%   { opacity: 0; transform: translateY(22px) scale(0.94); }
-          70%  { opacity: 1; transform: translateY(-3px) scale(1.005); }
+          0%   { opacity: 0; transform: translateY(24px) scale(0.93); }
+          68%  { opacity: 1; transform: translateY(-3px) scale(1.005); }
           100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes fxAiMsgRight {
@@ -548,11 +546,11 @@ export const Ai = () => {
         }
         @keyframes fxAiFloat {
           0%, 100% { transform: translateY(0); }
-          50%      { transform: translateY(-6px); }
+          50%      { transform: translateY(-7px); }
         }
         @keyframes fxAiPing {
           0%   { transform: scale(1); opacity: 0.75; }
-          80%, 100% { transform: scale(2.3); opacity: 0; }
+          80%, 100% { transform: scale(2.35); opacity: 0; }
         }
         @keyframes fxAiSpin {
           to { transform: rotate(360deg); }
@@ -566,46 +564,50 @@ export const Ai = () => {
           100% { background-position: 200% 0; }
         }
         @keyframes fxAiSendPulse {
-          0%   { box-shadow: 0 6px 16px rgba(37,99,235,0.28), 0 0 0 0 rgba(37,99,235,0.40); }
-          70%  { box-shadow: 0 6px 16px rgba(37,99,235,0.28), 0 0 0 9px rgba(37,99,235,0); }
-          100% { box-shadow: 0 6px 16px rgba(37,99,235,0.28), 0 0 0 0 rgba(37,99,235,0); }
+          0%   { box-shadow: 0 6px 16px rgba(13,59,56,0.28), 0 0 0 0 rgba(234,179,8,0.45); }
+          70%  { box-shadow: 0 6px 16px rgba(13,59,56,0.28), 0 0 0 10px rgba(234,179,8,0); }
+          100% { box-shadow: 0 6px 16px rgba(13,59,56,0.28), 0 0 0 0 rgba(234,179,8,0); }
         }
 
         .fx-ai-window {
-          animation: fxAiWindowIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: fxAiWindowIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
           transform-origin: bottom right;
         }
         .fx-ai-msg-r  { animation: fxAiMsgRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
         .fx-ai-msg-l  { animation: fxAiMsgLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
         .fx-ai-float  { animation: fxAiFloat 3.6s ease-in-out infinite; }
         .fx-ai-ping   { animation: fxAiPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
-        .fx-ai-orbit  { animation: fxAiSpin 14s linear infinite; }
+        .fx-ai-orbit  { animation: fxAiSpin 16s linear infinite; }
         .fx-ai-dot    { animation: fxAiDot 1.1s ease-in-out infinite; }
         .fx-ai-send   { animation: fxAiSendPulse 1.6s ease-out infinite; }
 
         .fx-ai-shimmer {
-          background: linear-gradient(90deg, #1D4ED8, #38BDF8, #E0F2FE, #38BDF8, #1D4ED8);
+          background: linear-gradient(90deg, #0D3B38, #EAB308, #FACC15, #EAB308, #0D3B38);
           background-size: 200% 100%;
-          animation: fxAiShimmer 4s linear infinite;
+          animation: fxAiShimmer 4.2s linear infinite;
         }
         .fx-ai-header-bg {
           background:
-            radial-gradient(circle at 88% 10%, rgba(125, 211, 252, 0.45), transparent 48%),
-            linear-gradient(125deg, #1D4ED8 0%, #2563EB 55%, #0EA5E9 100%);
+            radial-gradient(circle at 88% 10%, rgba(234, 179, 8, 0.25), transparent 48%),
+            linear-gradient(125deg, #072422 0%, #0D3B38 55%, #134E4A 100%);
         }
-        .fx-ai-dots {
-          background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.2px);
-          background-size: 16px 16px;
+        .fx-ai-grid {
+          background-image:
+            linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+          background-size: 24px 24px;
         }
         .fx-ai-wallpaper {
-          background-color: #F2F7FF;
-          background-image: radial-gradient(rgba(37, 99, 235, 0.085) 1.1px, transparent 1.1px);
+          background-color: #FAF9F6;
+          background-image: radial-gradient(rgba(13, 59, 56, 0.08) 1.1px, transparent 1.1px);
           background-size: 20px 20px;
         }
 
         .fx-ai-scroll::-webkit-scrollbar { width: 5px; }
-        .fx-ai-scroll::-webkit-scrollbar-thumb { background: rgba(37, 99, 235, 0.25); border-radius: 999px; }
-        .fx-ai-scroll::-webkit-scrollbar-thumb:hover { background: rgba(37, 99, 235, 0.45); }
+        .fx-ai-scroll::-webkit-scrollbar-thumb {
+          background: linear-gradient(180deg, #0D3B38, #D97706);
+          border-radius: 999px;
+        }
       `}</style>
 
       {/* FLOATING AI LAUNCHER BUTTON */}
@@ -614,8 +616,8 @@ export const Ai = () => {
         onClick={() => setShowAI((prev) => !prev)}
         title={showAI ? "Close AI Assistant" : "Open FixNear AI Assistant"}
         aria-label={showAI ? "Close AI Assistant" : "Open FixNear AI Assistant"}
-        style={{ fontFamily: "'DM Sans', sans-serif" }}
-        className={`group fixed bottom-6 right-6 z-[100] flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1D4ED8] via-[#2563EB] to-[#0EA5E9] text-white shadow-[0_14px_34px_rgba(37,99,235,0.40)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(37,99,235,0.50)] active:scale-95 ${
+        style={{ fontFamily: "'Sora', sans-serif" }}
+        className={`group fixed bottom-6 right-6 z-[100] flex h-14 w-14 items-center justify-center rounded-2xl border border-[#EAB308]/50 bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] text-[#EAB308] shadow-[0_14px_34px_rgba(13,59,56,0.38)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(13,59,56,0.48)] active:scale-95 ${
           !showAI ? "fx-ai-float" : ""
         }`}
       >
@@ -634,32 +636,33 @@ export const Ai = () => {
       {/* CHAT WINDOW */}
       {showAI && (
         <div
-          style={{ fontFamily: "'DM Sans', sans-serif" }}
-          className="fx-ai-window fixed bottom-24 right-3 top-[92px] z-[99] flex h-auto max-h-[calc(100dvh-120px)] min-h-0 w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-[26px] border border-[#DBEAFE] bg-white shadow-[0_26px_80px_-12px_rgba(29,78,216,0.32)] sm:right-6"
+          style={{ fontFamily: "'Sora', sans-serif" }}
+          className="fx-ai-window fixed bottom-24 right-3 top-[92px] z-[99] flex h-auto max-h-[calc(100dvh-120px)] min-h-0 w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-[26px] border border-[#E2DFD7] bg-white shadow-[0_28px_80px_-12px_rgba(7,36,34,0.34)] sm:right-6"
         >
           {/* HEADER */}
           <div className="fx-ai-header-bg relative shrink-0 overflow-hidden text-white">
-            <div className="fx-ai-dots pointer-events-none absolute inset-0" />
+            <div className="fx-ai-grid pointer-events-none absolute inset-0" />
+            <div className="fx-ai-orbit pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full border-[2px] border-dashed border-[#EAB308]/25" />
 
             <div className="relative flex items-center justify-between px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-sm">
+                <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EAB308]/40 bg-white/10 text-[#EAB308] backdrop-blur-xs">
                   <Bot size={22} />
-                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#1D4ED8] bg-emerald-400" />
+                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#0D3B38] bg-emerald-400" />
                 </div>
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="fx-ai-display text-base font-extrabold tracking-tight">
+                    <h2 className="text-base font-extrabold tracking-tight">
                       FixNear AI
                     </h2>
 
-                    <span className="rounded-full bg-emerald-400/25 px-2 py-0.5 text-[9px] font-extrabold tracking-wider text-emerald-100">
+                    <span className="rounded-full border border-emerald-400/30 bg-emerald-400/20 px-2 py-0.5 text-[9px] font-extrabold tracking-wider text-emerald-200">
                       ONLINE
                     </span>
                   </div>
 
-                  <p className="mt-0.5 text-[11px] font-medium text-white/80">
+                  <p className="mt-0.5 text-[11px] font-medium text-white/75">
                     Your Smart Repair Assistant
                   </p>
                 </div>
@@ -672,7 +675,7 @@ export const Ai = () => {
                   disabled={isBusy}
                   title="Clear conversation"
                   aria-label="Clear conversation"
-                  className="rounded-xl p-2 text-white/85 transition hover:bg-white/15 hover:text-white disabled:opacity-50"
+                  className="rounded-xl p-2 text-white/80 transition hover:bg-white/15 hover:text-[#EAB308] disabled:opacity-50"
                 >
                   <Trash2 size={17} />
                 </button>
@@ -682,7 +685,7 @@ export const Ai = () => {
                   onClick={() => setShowAI(false)}
                   title="Close assistant"
                   aria-label="Close assistant"
-                  className="rounded-xl p-2 text-white/85 transition hover:bg-white/15 hover:text-white"
+                  className="rounded-xl p-2 text-white/80 transition hover:bg-white/15 hover:text-[#EAB308]"
                 >
                   <X size={19} />
                 </button>
@@ -697,16 +700,16 @@ export const Ai = () => {
             {chatHistory.length === 0 && (
               <div className="space-y-4">
                 <div className="fx-ai-msg-l flex items-start gap-2.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white shadow-[0_6px_16px_rgba(37,99,235,0.25)]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#EAB308]/40 bg-gradient-to-br from-[#0D3B38] to-[#134E4A] text-[#EAB308] shadow-[0_6px_16px_rgba(13,59,56,0.22)]">
                     <Sparkles size={17} />
                   </div>
 
-                  <div className="max-w-[88%] rounded-2xl rounded-tl-[4px] border border-[#DBEAFE] bg-white p-3.5 shadow-[0_8px_22px_rgba(37,99,235,0.08)]">
-                    <p className="fx-ai-display text-sm font-extrabold text-[#0B1B3A]">
+                  <div className="max-w-[88%] rounded-2xl rounded-tl-[4px] border border-[#E2DFD7] bg-white p-3.5 shadow-[0_8px_22px_rgba(13,59,56,0.06)]">
+                    <p className="text-sm font-extrabold text-[#141413]">
                       Hello! Welcome to FixNear.
                     </p>
 
-                    <p className="mt-1 text-xs font-medium leading-5 text-[#506386]">
+                    <p className="mt-1 text-xs font-medium leading-5 text-[#71717A]">
                       Tell me what's wrong with your appliance. I'll help you
                       diagnose the issue and find a verified mechanic nearby.
                     </p>
@@ -714,7 +717,7 @@ export const Ai = () => {
                 </div>
 
                 <div className="pl-11">
-                  <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-[#6B7C99]">
+                  <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-[#71717A]">
                     Start with a quick prompt
                   </p>
 
@@ -725,32 +728,29 @@ export const Ai = () => {
                         type="button"
                         onClick={() => useSuggestion(question)}
                         disabled={isBusy}
-                        className="group flex items-center justify-between gap-2 rounded-xl border border-[#DBEAFE] bg-white px-3.5 py-2.5 text-left text-xs font-semibold text-[#0B1B3A] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#2563EB] hover:bg-[#EAF2FF] hover:text-[#1D4ED8] disabled:opacity-50"
+                        className="group flex items-center justify-between gap-2 rounded-xl border border-[#E2DFD7] bg-white px-3.5 py-2.5 text-left text-xs font-bold text-[#141413] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-white disabled:opacity-50"
                       >
                         <span className="flex items-center gap-2">
                           <MessageCircle
                             size={14}
-                            className="shrink-0 text-[#2563EB]"
+                            className="shrink-0 text-[#0D3B38] transition-colors group-hover:text-[#EAB308]"
                           />
                           <span>{question}</span>
                         </span>
 
                         <ArrowRight
                           size={14}
-                          className="shrink-0 text-[#2563EB] transition-transform duration-200 group-hover:translate-x-0.5"
+                          className="shrink-0 text-[#D97706] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#EAB308]"
                         />
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div className="ml-11 flex items-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/90 px-3 py-2.5">
-                  <ShieldCheck
-                    size={15}
-                    className="shrink-0 text-emerald-600"
-                  />
+                <div className="ml-11 flex items-center gap-2 rounded-xl border border-[#0D3B38]/15 bg-[#F1F6F4] px-3 py-2.5">
+                  <ShieldCheck size={15} className="shrink-0 text-[#0D3B38]" />
 
-                  <p className="text-[11px] font-semibold leading-4 text-emerald-800">
+                  <p className="text-[11px] font-bold leading-4 text-[#0D3B38]">
                     Instant AI troubleshooting & nearby mechanic matching.
                   </p>
                 </div>
@@ -768,7 +768,7 @@ export const Ai = () => {
                   }`}
                 >
                   {chat.role === "ai" && (
-                    <div className="mr-2 mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white shadow-2xs">
+                    <div className="mr-2 mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#EAB308]/40 bg-gradient-to-br from-[#0D3B38] to-[#134E4A] text-[#EAB308] shadow-2xs">
                       <Bot size={15} />
                     </div>
                   )}
@@ -776,8 +776,8 @@ export const Ai = () => {
                   <div
                     className={`min-w-0 max-w-[88%] rounded-2xl p-3.5 ${
                       chat.role === "user"
-                        ? "rounded-br-[4px] bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white shadow-[0_8px_22px_rgba(37,99,235,0.25)]"
-                        : "w-full rounded-bl-[4px] border border-[#DBEAFE] bg-white text-[#0B1B3A] shadow-[0_8px_22px_rgba(37,99,235,0.08)]"
+                        ? "rounded-br-[4px] bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] text-white shadow-[0_8px_22px_rgba(13,59,56,0.22)]"
+                        : "w-full rounded-bl-[4px] border border-[#E2DFD7] bg-white text-[#141413] shadow-[0_8px_22px_rgba(13,59,56,0.06)]"
                     }`}
                   >
                     <p className="whitespace-pre-wrap break-words text-xs font-medium leading-5">
@@ -792,23 +792,23 @@ export const Ai = () => {
               {/* SMART LOADER */}
               {isBusy && (
                 <div className="fx-ai-msg-l flex items-start gap-2">
-                  <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#DBEAFE] text-[#2563EB]">
-                    <span className="fx-ai-orbit absolute -inset-1 rounded-xl border border-dashed border-[#93C5FD]" />
+                  <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
+                    <span className="fx-ai-orbit absolute -inset-1 rounded-xl border border-dashed border-[#0D3B38]/40" />
                     <Bot size={16} />
                   </div>
 
-                  <div className="flex items-center gap-3 rounded-2xl rounded-tl-[4px] border border-[#DBEAFE] bg-white px-4 py-3 shadow-[0_6px_18px_rgba(37,99,235,0.10)]">
+                  <div className="flex items-center gap-3 rounded-2xl rounded-tl-[4px] border border-[#E2DFD7] bg-white px-4 py-3 shadow-[0_6px_18px_rgba(13,59,56,0.08)]">
                     <div className="flex items-center gap-1">
                       {[0, 1, 2].map((i) => (
                         <span
                           key={i}
-                          className="fx-ai-dot h-2 w-2 rounded-full bg-[#2563EB]"
+                          className="fx-ai-dot h-2 w-2 rounded-full bg-[#0D3B38]"
                           style={{ animationDelay: `${i * 0.15}s` }}
                         />
                       ))}
                     </div>
 
-                    <span className="text-xs font-bold text-[#1D4ED8]">
+                    <span className="text-xs font-extrabold text-[#0D3B38]">
                       {isLocating
                         ? "Detecting your location..."
                         : "FixNear AI is analyzing..."}
@@ -822,9 +822,9 @@ export const Ai = () => {
           </div>
 
           {/* INPUT COMPOSER */}
-          <div className="shrink-0 border-t border-[#DBEAFE] bg-white p-3">
+          <div className="shrink-0 border-t border-[#E2DFD7] bg-white p-3">
             <form onSubmit={handleAnalyze}>
-              <div className="flex items-end gap-2 rounded-2xl border-2 border-transparent bg-[#EEF4FF] p-1.5 transition-all duration-200 focus-within:border-[#2563EB] focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(37,99,235,0.12)]">
+              <div className="flex items-end gap-2 rounded-2xl border border-[#E2DFD7] bg-[#FAF9F6] p-1.5 transition-all duration-200 focus-within:border-[#0D3B38] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#0D3B38]/10">
                 <textarea
                   ref={inputRef}
                   value={problem}
@@ -839,14 +839,14 @@ export const Ai = () => {
                   rows={2}
                   maxLength={1000}
                   disabled={isBusy}
-                  className="max-h-24 min-h-10 flex-1 resize-none bg-transparent p-2 text-xs font-medium text-[#0B1B3A] outline-none placeholder:text-[#9BA9C2] disabled:opacity-60 sm:text-sm"
+                  className="max-h-24 min-h-10 flex-1 resize-none bg-transparent p-2 text-xs font-medium text-[#141413] outline-none placeholder:text-[#71717A] disabled:opacity-60 sm:text-sm"
                 />
 
                 <button
                   type="submit"
                   disabled={isBusy || !problem.trim()}
                   aria-label="Send problem"
-                  className={`group flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 ${
+                  className={`group flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#EAB308]/40 bg-gradient-to-br from-[#0D3B38] to-[#134E4A] text-[#EAB308] transition-all duration-200 hover:-translate-y-0.5 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 ${
                     canSend ? "fx-ai-send" : ""
                   }`}
                 >
@@ -862,11 +862,11 @@ export const Ai = () => {
               </div>
 
               <div className="mt-2 flex items-center justify-between px-1">
-                <p className="text-[10px] font-medium text-[#8A98B3]">
+                <p className="text-[10px] font-medium text-[#71717A]">
                   Enter to send · Shift + Enter for new line
                 </p>
 
-                <p className="text-[10px] font-semibold text-[#8A98B3]">
+                <p className="text-[10px] font-bold text-[#71717A]">
                   {problem.length}/1000
                 </p>
               </div>
@@ -874,9 +874,9 @@ export const Ai = () => {
           </div>
 
           {/* FOOTER */}
-          <div className="shrink-0 border-t border-[#E4ECFA] bg-[#F8FAFF] px-4 py-2 text-center">
-            <p className="flex items-center justify-center gap-1.5 text-[10px] font-bold text-[#6B7C99]">
-              <Sparkles size={11} className="text-[#2563EB]" />
+          <div className="shrink-0 border-t border-[#E2DFD7] bg-[#FAF9F6] px-4 py-2 text-center">
+            <p className="flex items-center justify-center gap-1.5 text-[10px] font-extrabold text-[#71717A]">
+              <Sparkles size={11} className="text-[#D97706]" />
               Powered by FixNear AI
             </p>
           </div>
