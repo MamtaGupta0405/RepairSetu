@@ -65,6 +65,172 @@ const formatPrice = (price) => {
 };
 
 // ======================================
+// EMAIL DESIGN HELPERS
+// ======================================
+
+const emailShell = ({
+  preheader = "",
+  icon,
+  badge,
+  accent,
+  accentSoft,
+  title,
+  subtitle,
+  content,
+}) => `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>FixNear - ${title}</title>
+</head>
+
+<body style="margin:0;padding:0;background-color:#efeaf9;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#efeaf9;font-size:1px;line-height:1px;">
+    ${preheader}
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+    style="background-color:#efeaf9;padding:32px 12px;">
+    <tr>
+      <td align="center">
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+          style="max-width:600px;background-color:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(33,19,68,0.14);">
+
+          <!-- HEADER -->
+          <tr>
+            <td align="center" bgcolor="#211344"
+              style="padding:38px 24px 68px;background-color:#211344;background-image:linear-gradient(135deg,#211344 0%,#4a2a9a 55%,#7045c5 100%);">
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="width:52px;height:52px;background-color:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:15px;font-size:24px;line-height:52px;text-align:center;">
+                    🔧
+                  </td>
+                </tr>
+              </table>
+
+              <h1 style="margin:14px 0 0;font-size:30px;font-weight:800;letter-spacing:1px;color:#ffffff;">
+                FixNear
+              </h1>
+
+              <p style="margin:8px 0 0;font-size:11px;font-weight:700;letter-spacing:3px;color:#d8c8ff;">
+                REPAIR. CONNECT. RELAX.
+              </p>
+            </td>
+          </tr>
+
+          <!-- FLOATING ICON -->
+          <tr>
+            <td align="center" style="padding:0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:-36px;">
+                <tr>
+                  <td align="center" style="width:72px;height:72px;background-color:#ffffff;border:4px solid #ffffff;border-radius:50%;box-shadow:0 10px 26px rgba(33,19,68,0.22);font-size:32px;line-height:72px;text-align:center;">
+                    ${icon}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- BODY -->
+          <tr>
+            <td style="padding:22px 30px 10px;">
+
+              <div style="text-align:center;">
+                <span style="display:inline-block;padding:6px 14px;background-color:${accentSoft};color:${accent};border-radius:999px;font-size:11px;font-weight:800;letter-spacing:1.5px;">
+                  ${badge}
+                </span>
+              </div>
+
+              <h2 style="margin:18px 0 8px;text-align:center;color:#1b1233;font-size:25px;font-weight:800;line-height:1.25;">
+                ${title}
+              </h2>
+
+              <p style="margin:0 0 26px;text-align:center;color:#625b70;font-size:14.5px;line-height:1.7;">
+                ${subtitle}
+              </p>
+
+              ${content}
+
+            </td>
+          </tr>
+
+          <!-- FOOTER -->
+          <tr>
+            <td align="center" style="padding:22px 20px;background-color:#f6f3fb;border-top:1px solid #eee9f6;">
+              <p style="margin:0 0 6px;color:#6b5a8e;font-size:12px;font-weight:700;">
+                Trusted mechanics. Right near you.
+              </p>
+              <p style="margin:0;color:#9a92a8;font-size:11px;line-height:1.6;">
+                &copy; ${new Date().getFullYear()} FixNear. All rights reserved.<br />
+                This is an automated email, please do not reply.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>
+`;
+
+const sectionTitle = (text) => `
+  <p style="margin:24px 0 10px;color:#6b5a8e;font-size:11px;font-weight:800;letter-spacing:2px;">
+    ${text}
+  </p>
+`;
+
+const emailRow = (label, value) => `
+  <tr>
+    <td style="padding:12px 14px;border-bottom:1px solid #eee9f6;color:#7d7590;font-size:13px;width:40%;vertical-align:top;">
+      ${label}
+    </td>
+    <td style="padding:12px 14px;border-bottom:1px solid #eee9f6;color:#1b1233;font-size:13px;font-weight:700;vertical-align:top;">
+      ${value}
+    </td>
+  </tr>
+`;
+
+const detailsTable = (rows) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+    style="background-color:#faf8ff;border:1px solid #eee9f6;border-radius:14px;border-collapse:separate;overflow:hidden;">
+    ${rows}
+  </table>
+`;
+
+const callout = ({ bg, border, color, title, text }) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+    style="margin-top:22px;background-color:${bg};border:1px solid ${border};border-left:4px solid ${color};border-radius:12px;">
+    <tr>
+      <td style="padding:14px 16px;">
+        <p style="margin:0 0 4px;color:${color};font-size:13px;font-weight:800;">
+          ${title}
+        </p>
+        <p style="margin:0;color:#374151;font-size:13px;line-height:1.7;">
+          ${text}
+        </p>
+      </td>
+    </tr>
+  </table>
+`;
+
+const statusPill = (text, color, background) => `
+  <span style="display:inline-block;padding:4px 12px;background-color:${background};color:${color};border-radius:999px;font-size:12px;font-weight:800;text-transform:capitalize;">
+    ${text}
+  </span>
+`;
+
+// ======================================
 // HELPER: STATUS DETAILS
 // ======================================
 
@@ -72,6 +238,8 @@ const getStatusDetails = (status) => {
   const statusDetails = {
     accepted: {
       title: "Booking Accepted!",
+      badge: "BOOKING ACCEPTED",
+      icon: "✅",
       message:
         "Great news! The mechanic has accepted your booking request and responded to your price offer.",
       color: "#2563eb",
@@ -80,6 +248,8 @@ const getStatusDetails = (status) => {
 
     rejected: {
       title: "Booking Update",
+      badge: "BOOKING DECLINED",
+      icon: "😕",
       message:
         "The mechanic is unable to accept your booking request at this time.",
       color: "#dc2626",
@@ -88,6 +258,8 @@ const getStatusDetails = (status) => {
 
     "in-progress": {
       title: "Your Service Has Started!",
+      badge: "SERVICE IN PROGRESS",
+      icon: "🛠️",
       message: "The mechanic has started working on your repair service.",
       color: "#d97706",
       background: "#fffbeb",
@@ -95,6 +267,8 @@ const getStatusDetails = (status) => {
 
     completed: {
       title: "Service Completed!",
+      badge: "SERVICE COMPLETED",
+      icon: "🎉",
       message:
         "Your mechanic has marked your repair service as completed. Thank you for choosing FixNear!",
       color: "#059669",
@@ -125,244 +299,111 @@ const sendBookingStatusEmail = async (booking) => {
       throw new Error("Invalid booking status for email");
     }
 
-    let priceDetails = "";
+    const hasFinalPrice =
+      booking.finalPrice !== null && booking.finalPrice !== undefined;
+
+    let priceRows = "";
 
     // Accepted booking
     if (booking.status === "accepted") {
-      priceDetails = `
-        <tr>
-          <td style="padding:12px;border-bottom:1px solid #e5e7eb;color:#6b7280;">
-            Your Offer
-          </td>
-          <td style="padding:12px;border-bottom:1px solid #e5e7eb;font-weight:bold;">
-            ${formatPrice(booking.userOffer)}
-          </td>
-        </tr>
-      `;
+      priceRows += emailRow("Your Offer", formatPrice(booking.userOffer));
 
-      if (booking.finalPrice !== null && booking.finalPrice !== undefined) {
-        priceDetails += `
-          <tr>
-            <td style="padding:12px;border-bottom:1px solid #e5e7eb;color:#6b7280;">
-              Accepted Final Price
-            </td>
-            <td style="padding:12px;border-bottom:1px solid #e5e7eb;font-weight:bold;color:#059669;">
-              ${formatPrice(booking.finalPrice)}
-            </td>
-          </tr>
-        `;
+      if (hasFinalPrice) {
+        priceRows += emailRow(
+          "Accepted Final Price",
+          `<span style="color:#059669;">${formatPrice(booking.finalPrice)}</span>`,
+        );
       } else {
-        priceDetails += `
-          <tr>
-            <td style="padding:12px;border-bottom:1px solid #e5e7eb;color:#6b7280;">
-              Mechanic's Counter Offer
-            </td>
-            <td style="padding:12px;border-bottom:1px solid #e5e7eb;font-weight:bold;color:#2563eb;">
-              ${formatPrice(booking.mechanicPrice)}
-            </td>
-          </tr>
-        `;
+        priceRows += emailRow(
+          "Mechanic's Counter Offer",
+          `<span style="color:#2563eb;">${formatPrice(booking.mechanicPrice)}</span>`,
+        );
       }
     }
 
     // Final price for other statuses
-    if (
-      booking.finalPrice !== null &&
-      booking.finalPrice !== undefined &&
-      booking.status !== "accepted"
-    ) {
-      priceDetails += `
-        <tr>
-          <td style="padding:12px;border-bottom:1px solid #e5e7eb;color:#6b7280;">
-            Final Price
-          </td>
-          <td style="padding:12px;border-bottom:1px solid #e5e7eb;font-weight:bold;color:#059669;">
-            ${formatPrice(booking.finalPrice)}
-          </td>
-        </tr>
-      `;
+    if (hasFinalPrice && booking.status !== "accepted") {
+      priceRows += emailRow(
+        "Final Price",
+        `<span style="color:#059669;">${formatPrice(booking.finalPrice)}</span>`,
+      );
     }
 
-    const acceptedMessage =
-      booking.status === "accepted"
-        ? booking.finalPrice !== null && booking.finalPrice !== undefined
-          ? `
-            <div style="margin-top:22px;padding:16px;background:#ecfdf5;border-radius:9px;">
-              <p style="margin:0;font-size:13px;color:#047857;line-height:1.7;">
-                The mechanic has accepted your offer.
-                Your final price is ${formatPrice(booking.finalPrice)}.
-              </p>
-            </div>
-          `
-          : `
-            <div style="margin-top:22px;padding:16px;background:#eff6ff;border-radius:9px;">
-              <p style="margin:0;font-size:13px;color:#1e40af;line-height:1.7;">
-                The mechanic has sent you a counter offer of
-                ${formatPrice(booking.mechanicPrice)}.
-                Please log in to FixNear to review and accept the price.
-              </p>
-            </div>
-          `
-        : "";
+    let acceptedMessage = "";
 
-    const html = `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      </head>
+    if (booking.status === "accepted") {
+      acceptedMessage = hasFinalPrice
+        ? callout({
+            bg: "#ecfdf5",
+            border: "#a7f3d0",
+            color: "#047857",
+            title: "Offer accepted",
+            text: `The mechanic has accepted your offer. Your final price is <strong>${formatPrice(
+              booking.finalPrice,
+            )}</strong>.`,
+          })
+        : callout({
+            bg: "#eff6ff",
+            border: "#bfdbfe",
+            color: "#1d4ed8",
+            title: "Counter offer received",
+            text: `The mechanic has sent you a counter offer of <strong>${formatPrice(
+              booking.mechanicPrice,
+            )}</strong>. Please log in to FixNear to review and accept the price.`,
+          });
+    }
 
-      <body style="
-        margin:0;
-        padding:25px 10px;
-        background:#f4f6fb;
-        font-family:Arial,Helvetica,sans-serif;
-        color:#1f2937;
-      ">
+    const content = `
+      <!-- STATUS BANNER -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+        style="background-color:${statusInfo.background};border-radius:14px;">
+        <tr>
+          <td style="padding:16px 18px;">
+            <p style="margin:0 0 6px;color:${statusInfo.color};font-size:16px;font-weight:800;">
+              ${statusInfo.title}
+            </p>
+            <p style="margin:0;color:#374151;font-size:13px;line-height:1.7;">
+              ${statusInfo.message}
+            </p>
+          </td>
+        </tr>
+      </table>
 
-        <table width="100%" cellpadding="0" cellspacing="0">
-          <tr>
-            <td align="center">
+      ${sectionTitle("BOOKING INFORMATION")}
 
-              <table width="100%" cellpadding="0" cellspacing="0"
-                style="
-                  max-width:600px;
-                  background:#ffffff;
-                  border-radius:14px;
-                  overflow:hidden;
-                  border:1px solid #e5e7eb;
-                ">
+      ${detailsTable(`
+        ${emailRow("Booking ID", escapeHTML(booking._id))}
+        ${emailRow("Service", escapeHTML(booking.service))}
+        ${emailRow("Mechanic", escapeHTML(mechanicUser?.name || "N/A"))}
+        ${emailRow("Shop Name", escapeHTML(mechanic?.shopName || "N/A"))}
+        ${emailRow(
+          "Status",
+          statusPill(
+            escapeHTML(booking.status),
+            statusInfo.color,
+            statusInfo.background,
+          ),
+        )}
+        ${priceRows}
+      `)}
 
-                <tr>
-                  <td style="background:#2563eb;padding:28px;text-align:center;">
-                    <h1 style="margin:0;color:#ffffff;font-size:29px;">
-                      FixNear
-                    </h1>
+      ${acceptedMessage}
 
-                    <p style="color:#dbeafe;margin:8px 0 0;font-size:13px;">
-                      Reliable Repair Services Near You
-                    </p>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td style="padding:30px 25px;">
-
-                    <h2 style="margin:0 0 12px;font-size:23px;color:#111827;">
-                      Hello ${escapeHTML(user.name || "Customer")}!
-                    </h2>
-
-                    <div style="
-                      padding:17px;
-                      border-radius:10px;
-                      background:${statusInfo.background};
-                      margin-bottom:25px;
-                    ">
-
-                      <h3 style="margin:0 0 8px;color:${statusInfo.color};font-size:17px;">
-                        ${statusInfo.title}
-                      </h3>
-
-                      <p style="margin:0;color:#374151;font-size:13px;line-height:1.7;">
-                        ${statusInfo.message}
-                      </p>
-
-                    </div>
-
-                    <h3 style="font-size:16px;margin-bottom:12px;color:#111827;">
-                      Booking Information
-                    </h3>
-
-                    <table width="100%" cellpadding="0" cellspacing="0"
-                      style="border:1px solid #e5e7eb;border-collapse:collapse;font-size:13px;">
-
-                      <tr>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;color:#6b7280;">
-                          Booking ID
-                        </td>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;font-weight:bold;">
-                          ${escapeHTML(booking._id)}
-                        </td>
-                      </tr>
-
-                      <tr>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;color:#6b7280;">
-                          Service
-                        </td>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;font-weight:bold;">
-                          ${escapeHTML(booking.service)}
-                        </td>
-                      </tr>
-
-                      <tr>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;color:#6b7280;">
-                          Mechanic
-                        </td>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;font-weight:bold;">
-                          ${escapeHTML(mechanicUser?.name || "N/A")}
-                        </td>
-                      </tr>
-
-                      <tr>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;color:#6b7280;">
-                          Shop Name
-                        </td>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;font-weight:bold;">
-                          ${escapeHTML(mechanic?.shopName || "N/A")}
-                        </td>
-                      </tr>
-
-                      <tr>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;color:#6b7280;">
-                          Status
-                        </td>
-                        <td style="padding:12px;border-bottom:1px solid #e5e7eb;font-weight:bold;color:${statusInfo.color};">
-                          ${escapeHTML(booking.status)}
-                        </td>
-                      </tr>
-
-                      ${priceDetails}
-
-                    </table>
-
-                    ${acceptedMessage}
-
-                    <p style="margin-top:25px;font-size:13px;color:#6b7280;line-height:1.7;">
-                      Thank you for using FixNear. We appreciate your trust!
-                    </p>
-
-                  </td>
-                </tr>
-
-                <tr>
-                  <td style="
-                    padding:22px;
-                    text-align:center;
-                    background:#f9fafb;
-                    border-top:1px solid #e5e7eb;
-                  ">
-                    <p style="margin:0 0 7px;color:#2563eb;font-weight:bold;font-size:14px;">
-                      FixNear
-                    </p>
-
-                    <p style="margin:0;color:#9ca3af;font-size:12px;line-height:1.6;">
-                      Making repair services easier and more accessible.
-                      <br/>
-                      This is an automated email. Please do not reply.
-                    </p>
-                  </td>
-                </tr>
-
-              </table>
-
-            </td>
-          </tr>
-        </table>
-
-      </body>
-      </html>
+      <p style="margin:26px 0 22px;text-align:center;color:#8a8296;font-size:13px;line-height:1.7;">
+        Thank you for using FixNear. We appreciate your trust!
+      </p>
     `;
+
+    const html = emailShell({
+      preheader: `${statusInfo.title} Booking ${booking._id} - ${booking.service}`,
+      icon: statusInfo.icon,
+      badge: statusInfo.badge,
+      accent: statusInfo.color,
+      accentSoft: statusInfo.background,
+      title: `Hello ${escapeHTML(user.name || "Customer")}!`,
+      subtitle: "Here is the latest update on your booking.",
+      content,
+    });
 
     await sendEmail({
       to: user.email,

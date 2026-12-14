@@ -123,168 +123,172 @@ const attachBookingReviews = async (bookings) => {
 };
 
 // ======================================
-// HELPER: EMAIL DESIGN
+// EMAIL DESIGN HELPERS
 // ======================================
 
-const emailTemplate = ({ title, subtitle, content }) => {
+const emailTemplate = ({
+  preheader = "",
+  icon,
+  badge,
+  accent,
+  accentSoft,
+  title,
+  subtitle,
+  content,
+}) => {
   return `
-  <!DOCTYPE html>
-  <html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FixNear</title>
-  </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>FixNear</title>
+</head>
 
-  <body style="
-    margin:0;
-    padding:0;
-    background-color:#f4f6fb;
-    font-family:Arial,Helvetica,sans-serif;
-    color:#1f2937;
-  ">
+<body style="margin:0;padding:0;background-color:#efeaf9;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
 
-    <table width="100%" cellpadding="0" cellspacing="0"
-      style="background-color:#f4f6fb;padding:35px 12px;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#efeaf9;font-size:1px;line-height:1px;">
+    ${preheader}
+  </div>
 
-      <tr>
-        <td align="center">
-
-          <table width="100%" cellpadding="0" cellspacing="0"
-            style="
-              max-width:600px;
-              background:#ffffff;
-              border-radius:14px;
-              overflow:hidden;
-              border:1px solid #e5e7eb;
-            ">
-
-            <tr>
-              <td style="
-                background:#2563eb;
-                padding:28px 25px;
-                text-align:center;
-              ">
-
-                <h1 style="
-                  margin:0;
-                  color:#ffffff;
-                  font-size:29px;
-                  letter-spacing:1px;
-                ">
-                  FixNear
-                </h1>
-
-                <p style="
-                  color:#dbeafe;
-                  margin:8px 0 0;
-                  font-size:13px;
-                ">
-                  Reliable Repair Services Near You
-                </p>
-
-              </td>
-            </tr>
-
-            <tr>
-              <td style="padding:30px 25px;">
-
-                <h2 style="
-                  margin:0 0 10px;
-                  color:#111827;
-                  font-size:23px;
-                ">
-                  ${title}
-                </h2>
-
-                <p style="
-                  margin:0 0 25px;
-                  color:#6b7280;
-                  font-size:14px;
-                  line-height:1.6;
-                ">
-                  ${subtitle}
-                </p>
-
-                ${content}
-
-              </td>
-            </tr>
-
-            <tr>
-              <td style="
-                background:#f9fafb;
-                padding:22px;
-                text-align:center;
-                border-top:1px solid #e5e7eb;
-              ">
-
-                <p style="
-                  margin:0 0 7px;
-                  font-size:14px;
-                  font-weight:bold;
-                  color:#2563eb;
-                ">
-                  FixNear
-                </p>
-
-                <p style="
-                  margin:0;
-                  font-size:12px;
-                  color:#9ca3af;
-                  line-height:1.6;
-                ">
-                  Making repair services easier and more accessible.
-                  <br/>
-                  This is an automated email. Please do not reply.
-                </p>
-
-              </td>
-            </tr>
-
-          </table>
-
-        </td>
-      </tr>
-
-    </table>
-
-  </body>
-  </html>
-  `;
-};
-
-// ======================================
-// HELPER: DETAIL ROW
-// ======================================
-
-const emailRow = (label, value) => {
-  return `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+    style="background-color:#efeaf9;padding:32px 12px;">
     <tr>
-      <td style="
-        padding:11px 12px;
-        border-bottom:1px solid #e5e7eb;
-        color:#6b7280;
-        font-size:13px;
-        width:40%;
-        vertical-align:top;
-      ">
-        ${label}
-      </td>
+      <td align="center">
 
-      <td style="
-        padding:11px 12px;
-        border-bottom:1px solid #e5e7eb;
-        color:#111827;
-        font-size:13px;
-        font-weight:bold;
-        vertical-align:top;
-      ">
-        ${value}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+          style="max-width:600px;background-color:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(33,19,68,0.14);">
+
+          <!-- HEADER -->
+          <tr>
+            <td align="center" bgcolor="#211344"
+              style="padding:38px 24px 68px;background-color:#211344;background-image:linear-gradient(135deg,#211344 0%,#4a2a9a 55%,#7045c5 100%);">
+
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="width:52px;height:52px;background-color:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);border-radius:15px;font-size:24px;line-height:52px;text-align:center;">
+                    🔧
+                  </td>
+                </tr>
+              </table>
+
+              <h1 style="margin:14px 0 0;font-size:30px;font-weight:800;letter-spacing:1px;color:#ffffff;">
+                FixNear
+              </h1>
+
+              <p style="margin:8px 0 0;font-size:11px;font-weight:700;letter-spacing:3px;color:#d8c8ff;">
+                REPAIR. CONNECT. RELAX.
+              </p>
+            </td>
+          </tr>
+
+          <!-- FLOATING ICON -->
+          <tr>
+            <td align="center" style="padding:0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:-36px;">
+                <tr>
+                  <td align="center" style="width:72px;height:72px;background-color:#ffffff;border:4px solid #ffffff;border-radius:50%;box-shadow:0 10px 26px rgba(33,19,68,0.22);font-size:32px;line-height:72px;text-align:center;">
+                    ${icon}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- BODY -->
+          <tr>
+            <td style="padding:22px 30px 10px;">
+
+              <div style="text-align:center;">
+                <span style="display:inline-block;padding:6px 14px;background-color:${accentSoft};color:${accent};border-radius:999px;font-size:11px;font-weight:800;letter-spacing:1.5px;">
+                  ${badge}
+                </span>
+              </div>
+
+              <h2 style="margin:18px 0 8px;text-align:center;color:#1b1233;font-size:25px;font-weight:800;line-height:1.25;">
+                ${title}
+              </h2>
+
+              <p style="margin:0 0 26px;text-align:center;color:#625b70;font-size:14.5px;line-height:1.7;">
+                ${subtitle}
+              </p>
+
+              ${content}
+
+            </td>
+          </tr>
+
+          <!-- FOOTER -->
+          <tr>
+            <td align="center" style="padding:22px 20px;background-color:#f6f3fb;border-top:1px solid #eee9f6;">
+              <p style="margin:0 0 6px;color:#6b5a8e;font-size:12px;font-weight:700;">
+                Trusted mechanics. Right near you.
+              </p>
+              <p style="margin:0;color:#9a92a8;font-size:11px;line-height:1.6;">
+                &copy; ${new Date().getFullYear()} FixNear. All rights reserved.<br />
+                This is an automated email, please do not reply.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+
       </td>
     </tr>
+  </table>
+
+</body>
+</html>
   `;
 };
+
+const sectionTitle = (text) => `
+  <p style="margin:24px 0 10px;color:#6b5a8e;font-size:11px;font-weight:800;letter-spacing:2px;">
+    ${text}
+  </p>
+`;
+
+const emailRow = (label, value) => `
+  <tr>
+    <td style="padding:12px 14px;border-bottom:1px solid #eee9f6;color:#7d7590;font-size:13px;width:40%;vertical-align:top;">
+      ${label}
+    </td>
+    <td style="padding:12px 14px;border-bottom:1px solid #eee9f6;color:#1b1233;font-size:13px;font-weight:700;vertical-align:top;">
+      ${value}
+    </td>
+  </tr>
+`;
+
+const detailsTable = (rows) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+    style="background-color:#faf8ff;border:1px solid #eee9f6;border-radius:14px;border-collapse:separate;overflow:hidden;">
+    ${rows}
+  </table>
+`;
+
+const callout = ({ bg, border, color, title, text }) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+    style="margin-top:22px;background-color:${bg};border:1px solid ${border};border-left:4px solid ${color};border-radius:12px;">
+    <tr>
+      <td style="padding:14px 16px;">
+        <p style="margin:0 0 4px;color:${color};font-size:13px;font-weight:800;">
+          ${title}
+        </p>
+        <p style="margin:0;color:#374151;font-size:13px;line-height:1.7;">
+          ${text}
+        </p>
+      </td>
+    </tr>
+  </table>
+`;
+
+const statusPill = (text, color, background) => `
+  <span style="display:inline-block;padding:4px 12px;background-color:${background};color:${color};border-radius:999px;font-size:12px;font-weight:800;">
+    ${text}
+  </span>
+`;
 
 // ======================================
 // HELPER: ADDRESS HTML
@@ -303,6 +307,17 @@ const addressHTML = (address) => {
   `;
 };
 
+const addressBox = (address) => `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+    style="background-color:#faf8ff;border:1px solid #eee9f6;border-radius:14px;">
+    <tr>
+      <td style="padding:16px 18px;color:#374151;font-size:13px;line-height:1.8;">
+        📍 ${addressHTML(address)}
+      </td>
+    </tr>
+  </table>
+`;
+
 // ======================================
 // HELPER: SEND USER BOOKING EMAIL
 // ======================================
@@ -317,105 +332,51 @@ const sendUserBookingEmail = async (booking) => {
   }
 
   const content = `
-    <div style="
-      background:#ecfdf5;
-      border:1px solid #a7f3d0;
-      border-radius:10px;
-      padding:16px;
-      margin-bottom:22px;
-    ">
-      <p style="
-        margin:0;
-        color:#047857;
-        font-size:15px;
-        font-weight:bold;
-      ">
-        ✓ Booking request submitted successfully!
-      </p>
+    <!-- SUCCESS BANNER -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+      style="background-color:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;">
+      <tr>
+        <td style="padding:16px 18px;">
+          <p style="margin:0 0 6px;color:#047857;font-size:15px;font-weight:800;">
+            ✓ Booking request submitted successfully!
+          </p>
+          <p style="margin:0;color:#065f46;font-size:13px;line-height:1.7;">
+            Your booking request has been sent to the mechanic.
+            You will receive an update when the mechanic responds.
+          </p>
+        </td>
+      </tr>
+    </table>
 
-      <p style="
-        margin:7px 0 0;
-        color:#065f46;
-        font-size:13px;
-        line-height:1.5;
-      ">
-        Your booking request has been sent to the mechanic.
-        You will receive an update when the mechanic responds.
-      </p>
-    </div>
+    ${sectionTitle("BOOKING DETAILS")}
 
-    <h3 style="font-size:16px;color:#111827;margin-bottom:12px;">
-      Booking Details
-    </h3>
-
-    <table width="100%" cellpadding="0" cellspacing="0"
-      style="
-        border:1px solid #e5e7eb;
-        border-radius:8px;
-        border-collapse:collapse;
-        margin-bottom:23px;
-      ">
-
+    ${detailsTable(`
       ${emailRow("Booking ID", escapeHTML(booking._id))}
       ${emailRow("Service", escapeHTML(booking.service))}
       ${emailRow("Problem", escapeHTML(booking.description))}
       ${emailRow("Your Price Offer", formatPrice(booking.userOffer))}
-      ${emailRow("Status", "Pending")}
+      ${emailRow("Status", statusPill("Pending", "#b45309", "#fffbeb"))}
       ${emailRow("Booking Date", formatDate(booking.createdAt))}
+    `)}
 
-    </table>
+    ${sectionTitle("MECHANIC DETAILS")}
 
-    <h3 style="font-size:16px;color:#111827;margin-bottom:12px;">
-      Mechanic Details
-    </h3>
-
-    <table width="100%" cellpadding="0" cellspacing="0"
-      style="
-        border:1px solid #e5e7eb;
-        border-radius:8px;
-        border-collapse:collapse;
-        margin-bottom:23px;
-      ">
-
+    ${detailsTable(`
       ${emailRow("Shop Name", escapeHTML(mechanic?.shopName || "N/A"))}
       ${emailRow("Mechanic Name", escapeHTML(mechanicUser?.name || "N/A"))}
       ${emailRow("Contact", escapeHTML(mechanicUser?.phone || "N/A"))}
       ${emailRow("Email", escapeHTML(mechanicUser?.email || "N/A"))}
+    `)}
 
-    </table>
+    ${callout({
+      bg: "#f5f0ff",
+      border: "#e0d4fa",
+      color: "#7045c5",
+      title: "What happens next?",
+      text: "The mechanic will review your request and may accept or reject it. If accepted, the mechanic will send a price quote. You can then review and accept the quoted price.",
+    })}
 
-    <div style="
-      background:#eff6ff;
-      border-radius:9px;
-      padding:15px;
-      margin-bottom:20px;
-    ">
-      <p style="
-        margin:0 0 6px;
-        font-size:13px;
-        font-weight:bold;
-        color:#1d4ed8;
-      ">
-        What happens next?
-      </p>
-
-      <p style="
-        margin:0;
-        color:#1e40af;
-        font-size:13px;
-        line-height:1.6;
-      ">
-        The mechanic will review your request and may accept or reject it.
-        If accepted, the mechanic will send a price quote.
-        You can then review and accept the quoted price.
-      </p>
-    </div>
-
-    <p style="
-      font-size:13px;
-      color:#6b7280;
-      line-height:1.6;
-    ">
+    <p style="margin:26px 0 22px;text-align:center;color:#8a8296;font-size:13px;line-height:1.7;">
       Thank you for choosing FixNear!
     </p>
   `;
@@ -424,6 +385,11 @@ const sendUserBookingEmail = async (booking) => {
     to: user.email,
     subject: "FixNear - Your Booking Request is Confirmed",
     html: emailTemplate({
+      preheader: `Your booking request for ${booking.service} has been sent to the mechanic.`,
+      icon: "📋",
+      badge: "BOOKING CONFIRMED",
+      accent: "#7045c5",
+      accentSoft: "#f5f0ff",
       title: `Hello ${escapeHTML(user.name || "Customer")}!`,
       subtitle:
         "Thank you for choosing FixNear. Here is your booking confirmation.",
@@ -445,121 +411,72 @@ const sendMechanicBookingEmail = async (booking) => {
   }
 
   const content = `
-    <div style="
-      background:#eff6ff;
-      border:1px solid #bfdbfe;
-      border-radius:10px;
-      padding:16px;
-      margin-bottom:22px;
-    ">
-      <p style="
-        margin:0;
-        color:#1d4ed8;
-        font-size:15px;
-        font-weight:bold;
-      ">
-        New service booking received!
-      </p>
+    <!-- NEW BOOKING BANNER -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+      style="background-color:#fff7ed;border:1px solid #fed7aa;border-radius:14px;">
+      <tr>
+        <td style="padding:16px 18px;">
+          <p style="margin:0 0 6px;color:#c2410c;font-size:15px;font-weight:800;">
+            New service booking received!
+          </p>
+          <p style="margin:0;color:#9a3412;font-size:13px;line-height:1.7;">
+            A customer has requested your repair service.
+            Please review the details in your FixNear dashboard.
+          </p>
+        </td>
+      </tr>
+    </table>
 
-      <p style="
-        margin:7px 0 0;
-        color:#1e40af;
-        font-size:13px;
-        line-height:1.5;
-      ">
-        A customer has requested your repair service.
-        Please review the details in your FixNear dashboard.
-      </p>
-    </div>
+    ${sectionTitle("BOOKING DETAILS")}
 
-    <h3 style="font-size:16px;color:#111827;margin-bottom:12px;">
-      Booking Details
-    </h3>
-
-    <table width="100%" cellpadding="0" cellspacing="0"
-      style="
-        border:1px solid #e5e7eb;
-        border-radius:8px;
-        border-collapse:collapse;
-        margin-bottom:23px;
-      ">
-
+    ${detailsTable(`
       ${emailRow("Booking ID", escapeHTML(booking._id))}
       ${emailRow("Service", escapeHTML(booking.service))}
       ${emailRow("Problem", escapeHTML(booking.description))}
-      ${emailRow("Customer Offer", formatPrice(booking.userOffer))}
-      ${emailRow("Status", "Pending")}
+      ${emailRow(
+        "Customer Offer",
+        `<span style="color:#059669;">${formatPrice(booking.userOffer)}</span>`,
+      )}
+      ${emailRow("Status", statusPill("Pending", "#b45309", "#fffbeb"))}
       ${emailRow("Booking Date", formatDate(booking.createdAt))}
+    `)}
 
-    </table>
+    ${sectionTitle("CUSTOMER DETAILS")}
 
-    <h3 style="font-size:16px;color:#111827;margin-bottom:12px;">
-      Customer Details
-    </h3>
-
-    <table width="100%" cellpadding="0" cellspacing="0"
-      style="
-        border:1px solid #e5e7eb;
-        border-radius:8px;
-        border-collapse:collapse;
-        margin-bottom:23px;
-      ">
-
+    ${detailsTable(`
       ${emailRow("Customer Name", escapeHTML(user?.name || "N/A"))}
       ${emailRow("Phone", escapeHTML(user?.phone || "N/A"))}
       ${emailRow("Email", escapeHTML(user?.email || "N/A"))}
+    `)}
 
-    </table>
+    ${sectionTitle("SERVICE LOCATION")}
 
-    <h3 style="font-size:16px;color:#111827;margin-bottom:12px;">
-      Service Location
-    </h3>
+    ${addressBox(booking.userAddress)}
 
-    <div style="
-      background:#f9fafb;
-      border:1px solid #e5e7eb;
-      border-radius:9px;
-      padding:16px;
-      font-size:13px;
-      line-height:1.8;
-      color:#374151;
-      margin-bottom:23px;
-    ">
-      ${addressHTML(booking.userAddress)}
-    </div>
+    ${callout({
+      bg: "#fffbeb",
+      border: "#fde68a",
+      color: "#b45309",
+      title: "⚡ Action required",
+      text: "Review the customer's problem and offered price. You can accept the booking with your price quote or reject the request from your FixNear dashboard.",
+    })}
 
-    <div style="
-      background:#fffbeb;
-      border:1px solid #fde68a;
-      border-radius:9px;
-      padding:15px;
-    ">
-      <p style="
-        margin:0 0 6px;
-        color:#92400e;
-        font-size:13px;
-        font-weight:bold;
-      ">
-        Action Required
-      </p>
-
-      <p style="
-        margin:0;
-        color:#78350f;
-        font-size:13px;
-        line-height:1.6;
-      ">
-        Review the customer's problem and offered price.
-        You can accept the booking with your price quote or reject the request
-        from your FixNear dashboard.
-      </p>
-    </div>
+    <p style="margin:26px 0 22px;text-align:center;color:#8a8296;font-size:13px;line-height:1.7;">
+      Respond quickly to win more customers on FixNear.
+    </p>
   `;
 
   await sendEmail({
     to: mechanicUser.email,
     subject: "FixNear - New Service Booking Received",
     html: emailTemplate({
+      preheader: `New booking for ${booking.service}. Customer offer: ${formatPrice(
+        booking.userOffer,
+      )}.`,
+      icon: "🔔",
+      badge: "NEW BOOKING",
+      accent: "#ea580c",
+      accentSoft: "#fff7ed",
       title: `Hello ${escapeHTML(mechanicUser.name || "Mechanic")}!`,
       subtitle: "You have received a new service request on FixNear.",
       content,

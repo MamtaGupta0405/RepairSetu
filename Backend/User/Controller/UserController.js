@@ -23,224 +23,230 @@ const OTP_EXPIRY = 5 * 60 * 1000;
 const otpEmailTemplate = (otp, purpose = "verification") => {
   const isReset = purpose === "reset";
 
-  const heading = isReset ? "Reset Your Password" : "Verify Your Email";
+  const config = isReset
+    ? {
+        badge: "PASSWORD RESET",
+        icon: "🔐",
+        heading: "Reset your password",
+        description:
+          "We received a request to reset your FixNear account password. Use the code below to set a new one.",
+        preheader: `Your FixNear password reset code is ${otp}. Valid for 5 minutes.`,
+        accent: "#ea580c",
+        accentSoft: "#fff7ed",
+      }
+    : {
+        badge: "EMAIL VERIFICATION",
+        icon: "✉️",
+        heading: "Verify your email",
+        description:
+          "Welcome to FixNear! Use the code below to complete your registration and start finding trusted mechanics near you.",
+        preheader: `Your FixNear verification code is ${otp}. Valid for 5 minutes.`,
+        accent: "#7045c5",
+        accentSoft: "#f5f0ff",
+      };
 
-  const description = isReset
-    ? "We received a request to reset your FixNear account password."
-    : "Welcome to FixNear! Use the verification code below to complete your registration.";
+  // Each digit gets its own box
+  const otpBoxes = String(otp)
+    .split("")
+    .map(
+      (digit) => `
+        <td align="center" style="padding:0 4px;">
+          <div style="
+            width:44px;
+            height:56px;
+            line-height:56px;
+            background-color:#ffffff;
+            border:2px solid #d9c9f7;
+            border-radius:12px;
+            color:#2a1560;
+            font-size:28px;
+            font-weight:800;
+            font-family:'Courier New',Courier,monospace;
+            text-align:center;
+          ">${digit}</div>
+        </td>`,
+    )
+    .join("");
 
   return `
-  <!DOCTYPE html>
-  <html>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FixNear OTP Verification</title>
-  </head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>FixNear - ${config.heading}</title>
+</head>
 
-  <body style="
-    margin:0;
-    padding:0;
-    background-color:#f4f1fa;
-    font-family:Arial,Helvetica,sans-serif;
-  ">
+<body style="margin:0;padding:0;background-color:#efeaf9;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
 
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-      style="background-color:#f4f1fa;padding:35px 12px;">
+  <!-- Hidden preheader (inbox preview text) -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#efeaf9;font-size:1px;line-height:1px;">
+    ${config.preheader}
+  </div>
 
-      <tr>
-        <td align="center">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+    style="background-color:#efeaf9;padding:32px 12px;">
+    <tr>
+      <td align="center">
 
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-            style="
-              max-width:520px;
-              background-color:#ffffff;
-              border-radius:16px;
-              overflow:hidden;
-            ">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+          style="max-width:560px;background-color:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(33,19,68,0.14);">
 
-            <tr>
-              <td align="center"
-                style="
-                  padding:32px 20px;
-                  background-color:#211344;
-                  color:#ffffff;
-                ">
+          <!-- HEADER -->
+          <tr>
+            <td align="center" bgcolor="#211344"
+              style="padding:40px 24px 70px;background-color:#211344;background-image:linear-gradient(135deg,#211344 0%,#4a2a9a 55%,#7045c5 100%);">
 
-                <h1 style="
-                  margin:0;
-                  font-size:30px;
-                  font-weight:800;
-                  letter-spacing:1px;
-                  color:#ffffff;
-                ">
-                  FixNear
-                </h1>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="
+                    width:56px;height:56px;
+                    background-color:rgba(255,255,255,0.14);
+                    border:1px solid rgba(255,255,255,0.28);
+                    border-radius:16px;
+                    font-size:26px;line-height:56px;text-align:center;">
+                    🔧
+                  </td>
+                </tr>
+              </table>
 
-                <p style="
-                  margin:8px 0 0;
-                  font-size:12px;
-                  color:#e5d9ff;
-                  letter-spacing:1px;
-                ">
-                  REPAIR. CONNECT. RELAX.
-                </p>
+              <h1 style="margin:16px 0 0;font-size:32px;font-weight:800;letter-spacing:1px;color:#ffffff;">
+                FixNear
+              </h1>
 
-              </td>
-            </tr>
+              <p style="margin:8px 0 0;font-size:11px;font-weight:700;letter-spacing:3px;color:#d8c8ff;">
+                REPAIR. CONNECT. RELAX.
+              </p>
+            </td>
+          </tr>
 
-            <tr>
-              <td style="padding:35px 25px;">
+          <!-- FLOATING ICON -->
+          <tr>
+            <td align="center" style="padding:0;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:-36px;">
+                <tr>
+                  <td align="center" style="
+                    width:72px;height:72px;
+                    background-color:#ffffff;
+                    border:4px solid #ffffff;
+                    border-radius:50%;
+                    box-shadow:0 10px 26px rgba(33,19,68,0.22);
+                    font-size:32px;line-height:72px;text-align:center;">
+                    ${config.icon}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-                <h2 style="
-                  margin:0 0 15px;
-                  color:#241a39;
-                  font-size:24px;
-                  text-align:center;
-                ">
-                  ${heading}
-                </h2>
+          <!-- BODY -->
+          <tr>
+            <td style="padding:22px 32px 8px;">
 
-                <p style="
-                  color:#625b70;
-                  font-size:14px;
-                  line-height:1.7;
-                  text-align:center;
-                  margin:0 0 25px;
-                ">
-                  ${description}
-                </p>
-
-                <p style="
-                  color:#625b70;
-                  font-size:12px;
-                  text-align:center;
-                  margin-bottom:12px;
-                  letter-spacing:1px;
-                  font-weight:bold;
-                ">
-                  YOUR VERIFICATION CODE
-                </p>
-
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-                  style="
-                    background-color:#f5f0ff;
-                    border:1px dashed #b69ae8;
-                    border-radius:12px;
-                  ">
-
-                  <tr>
-                    <td align="center" style="padding:25px 10px;">
-
-                      <div style="
-                        color:#7045c5;
-                        font-size:36px;
-                        font-weight:800;
-                        letter-spacing:8px;
-                      ">
-                        ${otp}
-                      </div>
-
-                      <p style="
-                        margin:12px 0 0;
-                        color:#71618c;
-                        font-size:12px;
-                      ">
-                        Valid for 5 minutes
-                      </p>
-
-                    </td>
-                  </tr>
-                </table>
-
-                <p style="
-                  color:#625b70;
-                  font-size:13px;
-                  line-height:1.7;
-                  margin-top:25px;
-                ">
-                  Enter this code on the FixNear page to continue.
-                  Please do not share this code with anyone.
-                </p>
-
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0"
-                  style="
-                    margin-top:22px;
-                    background-color:#fff7ed;
-                    border-radius:10px;
-                  ">
-
-                  <tr>
-                    <td style="padding:15px;">
-
-                      <p style="
-                        margin:0;
-                        color:#9a3412;
-                        font-size:12px;
-                        line-height:1.7;
-                      ">
-                        <strong>Security Notice:</strong>
-                        Never share this OTP with anyone.
-                        FixNear will never ask you to share your OTP.
-                      </p>
-
-                    </td>
-                  </tr>
-                </table>
-
-                <p style="
-                  margin-top:25px;
-                  color:#8a8296;
-                  font-size:12px;
-                  line-height:1.7;
-                  text-align:center;
-                ">
-                  If you did not request this, you can safely
-                  ignore this email.
-                </p>
-
-                <p style="
-                  margin-top:25px;
-                  color:#241a39;
-                  font-size:14px;
-                  text-align:center;
-                ">
-                  Regards,<br />
-                  <strong style="color:#7045c5;">
-                    Team FixNear
-                  </strong>
-                </p>
-
-              </td>
-            </tr>
-
-            <tr>
-              <td align="center"
-                style="
-                  padding:20px;
-                  background-color:#f3f0f8;
-                ">
-
-                <p style="
-                  margin:0;
-                  color:#81788e;
+              <div style="text-align:center;">
+                <span style="
+                  display:inline-block;
+                  padding:6px 14px;
+                  background-color:${config.accentSoft};
+                  color:${config.accent};
+                  border-radius:999px;
                   font-size:11px;
-                ">
-                  &copy; ${new Date().getFullYear()}
-                  FixNear. All rights reserved.
-                </p>
+                  font-weight:800;
+                  letter-spacing:1.5px;">
+                  ${config.badge}
+                </span>
+              </div>
 
-              </td>
-            </tr>
+              <h2 style="margin:18px 0 10px;text-align:center;color:#1b1233;font-size:26px;font-weight:800;line-height:1.25;">
+                ${config.heading}
+              </h2>
 
-          </table>
+              <p style="margin:0 0 28px;text-align:center;color:#625b70;font-size:15px;line-height:1.7;">
+                ${config.description}
+              </p>
 
-        </td>
-      </tr>
-    </table>
+              <!-- OTP CARD -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                style="background-color:#f5f0ff;background-image:linear-gradient(180deg,#f8f4ff 0%,#efe6ff 100%);border:1px dashed #b69ae8;border-radius:18px;">
+                <tr>
+                  <td align="center" style="padding:26px 10px 22px;">
 
-  </body>
-  </html>
+                    <p style="margin:0 0 14px;color:#6b5a8e;font-size:11px;font-weight:800;letter-spacing:2px;">
+                      YOUR ONE-TIME CODE
+                    </p>
+
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>${otpBoxes}</tr>
+                    </table>
+
+                    <p style="margin:16px 0 0;color:#71618c;font-size:12.5px;">
+                      ⏱️ Expires in <strong style="color:#4a2a9a;">5 minutes</strong>
+                    </p>
+
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin:24px 0 0;text-align:center;color:#625b70;font-size:13.5px;line-height:1.7;">
+                Enter this code on the FixNear page to continue.
+              </p>
+
+              <!-- SECURITY NOTICE -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                style="margin-top:24px;background-color:#fff7ed;border:1px solid #fed7aa;border-left:4px solid #f97316;border-radius:12px;">
+                <tr>
+                  <td style="padding:14px 16px;">
+                    <p style="margin:0;color:#9a3412;font-size:12.5px;line-height:1.7;">
+                      <strong>🛡️ Security notice:</strong>
+                      Never share this OTP with anyone. The FixNear team will never ask you for it, not even over a call or chat.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- DIVIDER -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;">
+                <tr>
+                  <td style="border-top:1px solid #eee9f6;font-size:0;line-height:0;">&nbsp;</td>
+                </tr>
+              </table>
+
+              <p style="margin:16px 0 0;text-align:center;color:#8a8296;font-size:12.5px;line-height:1.7;">
+                Didn't request this? You can safely ignore this email.<br />
+                Your account stays secure.
+              </p>
+
+              <p style="margin:22px 0 22px;text-align:center;color:#241a39;font-size:14px;line-height:1.6;">
+                Regards,<br />
+                <strong style="color:#7045c5;font-size:15px;">Team FixNear</strong>
+              </p>
+
+            </td>
+          </tr>
+
+          <!-- FOOTER -->
+          <tr>
+            <td align="center" style="padding:22px 20px;background-color:#f6f3fb;border-top:1px solid #eee9f6;">
+              <p style="margin:0 0 6px;color:#6b5a8e;font-size:12px;font-weight:700;">
+                Trusted mechanics. Right near you.
+              </p>
+              <p style="margin:0;color:#9a92a8;font-size:11px;line-height:1.6;">
+                &copy; ${new Date().getFullYear()} FixNear. All rights reserved.<br />
+                This is an automated email, please do not reply.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>
   `;
 };
 
