@@ -107,7 +107,7 @@ export const NavBar = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes navDropIn {
           0% {
@@ -181,7 +181,38 @@ export const NavBar = () => {
           animation: suggestItemSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        .fn-shine::before {
+        /* Luxury Pill Search CTA (Forest Teal -> Metallic Gold Sweep + Shimmer) */
+        .fn-luxury-search-btn {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+          border: 1px solid rgba(234, 179, 8, 0.55);
+          color: #FFFFFF;
+          transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      box-shadow 0.28s ease,
+                      color 0.25s ease;
+        }
+
+        .fn-luxury-search-btn::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 0;
+        }
+
+        .fn-luxury-search-btn:hover::before {
+          transform: translateX(0);
+        }
+
+        .fn-luxury-search-btn:hover {
+          color: #141413;
+          box-shadow: 0 8px 18px -4px rgba(217, 119, 6, 0.45);
+        }
+
+        .fn-luxury-search-btn::after {
           content: "";
           position: absolute;
           top: 0;
@@ -191,10 +222,17 @@ export const NavBar = () => {
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.45),
+            rgba(255, 255, 255, 0.36),
             transparent
           );
           animation: btnShineSweep 3s infinite;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .fn-luxury-search-btn > * {
+          position: relative;
+          z-index: 2;
         }
 
         .fn-gradient-line {
@@ -208,15 +246,15 @@ export const NavBar = () => {
       `}</style>
 
       <header
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        style={{ fontFamily: "'Sora', sans-serif" }}
         className={`fn-nav-enter sticky top-0 z-50 w-full transition-all duration-300 ${
           isScrolled
-            ? "border-b border-blue-100/90 bg-white/85 shadow-[0_12px_36px_rgba(37,99,235,0.08)] backdrop-blur-xl"
-            : "border-b border-slate-200/70 bg-white/95 shadow-[0_4px_20px_rgba(15,23,42,0.03)] backdrop-blur-md"
+            ? "border-b border-[#0D3B38]/14 bg-[#FAF9F6]/90 shadow-[0_14px_38px_-10px_rgba(13,59,56,0.12)] backdrop-blur-xl"
+            : "border-b border-[#0D3B38]/10 bg-white/95 shadow-[0_4px_20px_rgba(13,59,56,0.03)] backdrop-blur-md"
         }`}
       >
-        {/* Top Animated Gradient Hairline */}
-        <div className="fn-gradient-line h-[2.5px] w-full bg-gradient-to-r from-blue-600 via-sky-400 to-indigo-600" />
+        {/* Top Animated Forest Teal & Metallic Gold Hairline */}
+        <div className="fn-gradient-line h-[2.5px] w-full bg-gradient-to-r from-[#072422] via-[#0D3B38] via-[#EAB308] to-[#0D3B38]" />
 
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 md:flex-nowrap md:gap-6 md:py-3.5 lg:px-8">
           {/* =====================================
@@ -226,26 +264,26 @@ export const NavBar = () => {
             to="/"
             className="group flex shrink-0 items-center gap-2.5 text-decoration-none"
           >
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 text-white shadow-[0_8px_18px_rgba(37,99,235,0.28)] transition-all duration-300 group-hover:scale-110 group-hover:rotate-12 group-hover:shadow-[0_12px_24px_rgba(37,99,235,0.38)]">
+            <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl border border-[#EAB308]/55 bg-[#0D3B38] text-[#EAB308] shadow-[0_8px_18px_rgba(13,59,56,0.24)] transition-all duration-300 group-hover:scale-110 group-hover:rotate-12 group-hover:shadow-[0_12px_24px_rgba(13,59,56,0.34)]">
               <Wrench
                 size={19}
                 strokeWidth={2.3}
                 className="transition-transform duration-500 group-hover:-rotate-45"
               />
               <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-300 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full border border-white bg-emerald-400" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#EAB308] opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full border border-white bg-[#10B981]" />
               </span>
             </div>
 
             <div className="flex items-baseline">
-              <span className="bg-gradient-to-r from-slate-900 via-blue-900 to-slate-800 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent transition-all duration-300 group-hover:from-blue-600 group-hover:to-sky-500">
+              <span className="text-2xl font-extrabold tracking-tight text-[#141413] transition-colors duration-300 group-hover:text-[#0D3B38]">
                 Fix
               </span>
-              <span className="bg-gradient-to-r from-blue-600 to-sky-500 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent">
+              <span className="bg-gradient-to-r from-[#0D3B38] via-[#B45309] to-[#D97706] bg-clip-text text-2xl font-extrabold tracking-tight text-transparent">
                 Near
               </span>
-              <span className="ml-0.5 inline-block h-2 w-2 rounded-full bg-sky-500 transition-transform duration-300 group-hover:scale-150" />
+              <span className="ml-0.5 inline-block h-2 w-2 rounded-full bg-[#EAB308] transition-transform duration-300 group-hover:scale-150" />
             </div>
           </NavLink>
 
@@ -261,11 +299,11 @@ export const NavBar = () => {
                 e.preventDefault();
                 handleSearch();
               }}
-              className="group/search flex h-11 w-full items-center gap-2 rounded-2xl border border-slate-200/90 bg-slate-50/80 pl-3.5 pr-1.5 transition-all duration-300 focus-within:-translate-y-0.5 focus-within:border-blue-400 focus-within:bg-white focus-within:shadow-[0_10px_28px_rgba(37,99,235,0.14)] focus-within:ring-4 focus-within:ring-blue-500/10 hover:border-blue-300 hover:bg-white"
+              className="group/search flex h-11 w-full items-center gap-2 rounded-full border border-[#0D3B38]/16 bg-[#FAF9F6] pl-4 pr-1.5 transition-all duration-300 focus-within:-translate-y-0.5 focus-within:border-[#0D3B38] focus-within:bg-white focus-within:shadow-[0_12px_28px_-6px_rgba(13,59,56,0.14)] focus-within:ring-4 focus-within:ring-[#EAB308]/25 hover:border-[#0D3B38]/35 hover:bg-white"
             >
               <Search
-                size={18}
-                className="shrink-0 text-blue-600 transition-transform duration-300 group-focus-within/search:scale-115 group-focus-within/search:rotate-12"
+                size={17}
+                className="shrink-0 text-[#0D3B38] transition-transform duration-300 group-focus-within/search:scale-115 group-focus-within/search:rotate-12 group-focus-within/search:text-[#D97706]"
               />
 
               <input
@@ -278,7 +316,7 @@ export const NavBar = () => {
                 }}
                 onFocus={() => setShowSuggestions(true)}
                 autoComplete="off"
-                className="h-full w-full min-w-0 bg-transparent text-xs font-semibold text-slate-800 outline-none placeholder:font-medium placeholder:text-slate-400 sm:text-sm"
+                className="h-full w-full min-w-0 bg-transparent text-xs font-semibold text-[#141413] outline-none placeholder:font-medium placeholder:text-[#71717A] sm:text-sm"
               />
 
               {searchValue && (
@@ -288,7 +326,7 @@ export const NavBar = () => {
                     setSearchValue("");
                     setShowSuggestions(false);
                   }}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 transition-all duration-200 hover:rotate-90 hover:bg-slate-100 hover:text-blue-600 active:scale-90"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#71717A] transition-all duration-200 hover:rotate-90 hover:bg-[#FAF9F6] hover:text-[#0D3B38] active:scale-90"
                   aria-label="Clear search"
                 >
                   <X size={15} />
@@ -297,7 +335,7 @@ export const NavBar = () => {
 
               <button
                 type="submit"
-                className="fn-shine relative inline-flex h-8.5 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-3.5 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(37,99,235,0.28)] transition-all duration-200 hover:scale-[1.03] hover:shadow-[0_10px_22px_rgba(37,99,235,0.38)] active:scale-95"
+                className="fn-luxury-search-btn inline-flex h-8.5 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-extrabold shadow-[0_6px_16px_rgba(13,59,56,0.24)] hover:scale-[1.03] active:scale-95"
               >
                 <Search size={13} />
                 <span>Search</span>
@@ -306,12 +344,12 @@ export const NavBar = () => {
 
             {/* ANIMATED SUGGESTIONS DROPDOWN */}
             {showSuggestions && (
-              <div className="fn-suggest-pop absolute left-0 right-0 top-[calc(100%+10px)] z-50 overflow-hidden rounded-2xl border border-blue-100 bg-white/95 p-2 shadow-[0_20px_50px_rgba(15,23,42,0.14)] backdrop-blur-xl">
+              <div className="fn-suggest-pop absolute left-0 right-0 top-[calc(100%+10px)] z-50 overflow-hidden rounded-[24px] border border-[#0D3B38]/16 bg-white/98 p-2 shadow-[0_24px_55px_-12px_rgba(13,59,56,0.2)] backdrop-blur-xl">
                 <div className="flex items-center justify-between px-3 py-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-blue-600">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
                     <Sparkles
                       size={11}
-                      className="animate-spin"
+                      className="animate-spin text-[#D97706]"
                       style={{ animationDuration: "6s" }}
                     />
                     {searchValue.trim()
@@ -319,7 +357,7 @@ export const NavBar = () => {
                       : "Popular Repair Services"}
                   </span>
 
-                  <span className="text-[10px] font-semibold text-slate-400">
+                  <span className="text-[10px] font-semibold text-[#71717A]">
                     ESC to close
                   </span>
                 </div>
@@ -333,10 +371,10 @@ export const NavBar = () => {
                         style={{ animationDelay: `${idx * 35}ms` }}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => handleSuggestionClick(item)}
-                        className="fn-suggest-row group/item flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-bold text-slate-700 transition-all duration-200 hover:translate-x-1 hover:bg-blue-50/90 hover:text-blue-700 sm:text-sm"
+                        className="fn-suggest-row group/item flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-left text-xs font-bold text-[#141413] transition-all duration-200 hover:translate-x-1 hover:bg-[#FAF9F6] hover:text-[#0D3B38] sm:text-sm"
                       >
                         <span className="flex items-center gap-2.5">
-                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition-all duration-200 group-hover/item:scale-110 group-hover/item:bg-blue-600 group-hover/item:text-white">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-xl border border-[#0D3B38]/12 bg-[#FAF9F6] text-[#0D3B38] transition-all duration-200 group-hover/item:scale-110 group-hover/item:border-[#EAB308] group-hover/item:bg-[#0D3B38] group-hover/item:text-[#EAB308]">
                             <Search size={13} />
                           </span>
                           {item}
@@ -344,14 +382,14 @@ export const NavBar = () => {
 
                         <ArrowUpRight
                           size={15}
-                          className="text-slate-300 transition-all duration-200 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-blue-600"
+                          className="text-[#71717A]/60 transition-all duration-200 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 group-hover/item:text-[#D97706]"
                         />
                       </button>
                     ))
                   ) : (
-                    <div className="rounded-xl bg-slate-50 px-3.5 py-4 text-center text-xs font-medium text-slate-500">
+                    <div className="rounded-2xl border border-[#0D3B38]/10 bg-[#FAF9F6] px-3.5 py-4 text-center text-xs font-medium text-[#71717A]">
                       No exact match found. Press{" "}
-                      <span className="font-extrabold text-blue-600">
+                      <span className="font-extrabold text-[#0D3B38]">
                         Enter
                       </span>{" "}
                       to search "{searchValue.trim()}".
@@ -367,17 +405,17 @@ export const NavBar = () => {
           ====================================== */}
           <div className="order-2 flex shrink-0 items-center gap-2 sm:gap-4 md:order-3 lg:gap-6">
             {/* DESKTOP NAV LINKS */}
-            <nav className="hidden items-center gap-1 rounded-2xl border border-slate-200/70 bg-slate-50/70 p-1 md:flex">
+            <nav className="hidden items-center gap-1 rounded-full border border-[#0D3B38]/14 bg-[#FAF9F6] p-1 md:flex">
               {navItems.map(({ to, label, end }) => (
                 <NavLink
                   key={to}
                   to={to}
                   end={end}
                   className={({ isActive }) =>
-                    `relative rounded-xl px-3.5 py-2 text-xs font-extrabold transition-all duration-250 lg:px-4 lg:text-sm ${
+                    `relative rounded-full px-4 py-2 text-xs font-extrabold transition-all duration-250 lg:px-4.5 lg:text-sm ${
                       isActive
-                        ? "bg-white text-blue-600 shadow-[0_4px_12px_rgba(37,99,235,0.12)]"
-                        : "text-slate-600 hover:-translate-y-0.5 hover:text-blue-600"
+                        ? "border border-[#EAB308]/45 bg-[#0D3B38] text-white shadow-[0_6px_14px_rgba(13,59,56,0.22)]"
+                        : "text-[#3F3F46] hover:-translate-y-0.5 hover:text-[#0D3B38]"
                     }`
                   }
                 >
@@ -385,7 +423,7 @@ export const NavBar = () => {
                     <span className="relative flex items-center gap-1.5">
                       {label}
                       {isActive && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#EAB308]" />
                       )}
                     </span>
                   )}
@@ -401,9 +439,9 @@ export const NavBar = () => {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 transition-all duration-200 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 active:scale-90 md:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#0D3B38]/18 bg-[#FAF9F6] text-[#0D3B38] transition-all duration-200 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] active:scale-90 md:hidden"
             >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
         </div>
@@ -412,7 +450,7 @@ export const NavBar = () => {
             MOBILE SLIDE-DOWN NAVIGATION DRAWER
         ====================================== */}
         {mobileMenuOpen && (
-          <div className="fn-mobile-drawer border-t border-slate-100 bg-white/95 px-4 pb-4 pt-2 backdrop-blur-xl md:hidden">
+          <div className="fn-mobile-drawer border-t border-[#0D3B38]/10 bg-white/98 px-4 pb-4 pt-2.5 backdrop-blur-xl md:hidden">
             <nav className="flex flex-col gap-1.5">
               {navItems.map(({ to, label, icon: Icon, end }) => (
                 <NavLink
@@ -420,18 +458,32 @@ export const NavBar = () => {
                   to={to}
                   end={end}
                   className={({ isActive }) =>
-                    `flex items-center justify-between rounded-xl px-4 py-3 text-sm font-extrabold transition-all duration-200 ${
+                    `flex items-center justify-between rounded-full px-4 py-3 text-sm font-extrabold transition-all duration-200 ${
                       isActive
-                        ? "bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-sm"
-                        : "text-slate-700 hover:bg-blue-50 hover:text-blue-600"
+                        ? "border border-[#EAB308]/50 bg-[#0D3B38] text-white shadow-sm"
+                        : "text-[#141413] hover:bg-[#FAF9F6] hover:text-[#0D3B38]"
                     }`
                   }
                 >
-                  <span className="flex items-center gap-3">
-                    <Icon size={17} />
-                    {label}
-                  </span>
-                  <ArrowUpRight size={15} className="opacity-70" />
+                  {({ isActive }) => (
+                    <>
+                      <span className="flex items-center gap-3">
+                        <Icon
+                          size={17}
+                          className={
+                            isActive ? "text-[#EAB308]" : "text-[#0D3B38]"
+                          }
+                        />
+                        {label}
+                      </span>
+                      <ArrowUpRight
+                        size={15}
+                        className={
+                          isActive ? "text-[#FEF08A]" : "text-[#71717A]"
+                        }
+                      />
+                    </>
+                  )}
                 </NavLink>
               ))}
             </nav>

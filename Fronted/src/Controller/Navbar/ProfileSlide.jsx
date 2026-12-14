@@ -15,14 +15,14 @@ export const ProfileSlide = ({ user, closeDropdown }) => {
       title: "My Profile",
       path: "/profile",
       iconStyle:
-        "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white",
+        "border-[#0D3B38]/12 bg-[#FAF9F6] text-[#0D3B38] group-hover:border-[#EAB308]/60 group-hover:bg-[#0D3B38] group-hover:text-[#EAB308]",
     },
     {
       icon: CalendarCheck2,
       title: "My Bookings",
       path: "/my-bookings",
       iconStyle:
-        "bg-emerald-50 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white",
+        "border-[#EAB308]/35 bg-[#FEFCE8] text-[#B45309] group-hover:border-[#EAB308] group-hover:bg-[#0D3B38] group-hover:text-[#FEF08A]",
     },
   ];
 
@@ -32,21 +32,21 @@ export const ProfileSlide = ({ user, closeDropdown }) => {
       title: "Mechanic Dashboard",
       path: "/mechanic/dashboard",
       iconStyle:
-        "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white",
+        "border-[#0D3B38]/12 bg-[#FAF9F6] text-[#0D3B38] group-hover:border-[#EAB308]/60 group-hover:bg-[#0D3B38] group-hover:text-[#EAB308]",
     },
     {
       icon: CalendarCheck2,
       title: "My Bookings",
       path: "/mechanic/my-bookings",
       iconStyle:
-        "bg-sky-50 text-sky-600 group-hover:bg-sky-500 group-hover:text-white",
+        "border-[#EAB308]/35 bg-[#FEFCE8] text-[#B45309] group-hover:border-[#EAB308] group-hover:bg-[#0D3B38] group-hover:text-[#FEF08A]",
     },
     {
       icon: UserRound,
       title: "My Profile",
       path: "/profile",
       iconStyle:
-        "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white",
+        "border-[#0D3B38]/12 bg-[#FAF9F6] text-[#0D3B38] group-hover:border-[#EAB308]/60 group-hover:bg-[#0D3B38] group-hover:text-[#EAB308]",
     },
   ];
 
@@ -56,21 +56,21 @@ export const ProfileSlide = ({ user, closeDropdown }) => {
       title: "Admin Dashboard",
       path: "/admin/dashboard",
       iconStyle:
-        "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white",
+        "border-[#0D3B38]/12 bg-[#FAF9F6] text-[#0D3B38] group-hover:border-[#EAB308]/60 group-hover:bg-[#0D3B38] group-hover:text-[#EAB308]",
     },
     {
       icon: Wrench,
       title: "Manage Mechanics",
       path: "/admin/mechanics",
       iconStyle:
-        "bg-sky-50 text-sky-600 group-hover:bg-sky-500 group-hover:text-white",
+        "border-[#EAB308]/35 bg-[#FEFCE8] text-[#B45309] group-hover:border-[#EAB308] group-hover:bg-[#0D3B38] group-hover:text-[#FEF08A]",
     },
     {
       icon: UserRound,
       title: "My Profile",
       path: "/profile",
       iconStyle:
-        "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white",
+        "border-[#0D3B38]/12 bg-[#FAF9F6] text-[#0D3B38] group-hover:border-[#EAB308]/60 group-hover:bg-[#0D3B38] group-hover:text-[#EAB308]",
     },
   ];
 
@@ -84,6 +84,8 @@ export const ProfileSlide = ({ user, closeDropdown }) => {
   return (
     <>
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+
         @keyframes psRowStagger {
           0% {
             opacity: 0;
@@ -101,7 +103,10 @@ export const ProfileSlide = ({ user, closeDropdown }) => {
         }
       `}</style>
 
-      <nav className="flex flex-col gap-1">
+      <nav
+        style={{ fontFamily: "'Sora', sans-serif" }}
+        className="flex flex-col gap-1.5"
+      >
         {menuItems.map((item, index) => {
           const Icon = item.icon;
           return (
@@ -112,10 +117,10 @@ export const ProfileSlide = ({ user, closeDropdown }) => {
               onClick={closeDropdown}
               style={{ animationDelay: `${index * 45}ms` }}
               className={({ isActive }) =>
-                `ps-row-in group flex items-center justify-between rounded-2xl px-2.5 py-2 transition-all duration-200 active:scale-[0.98] ${
+                `ps-row-in group flex items-center justify-between rounded-2xl border px-2.5 py-2 transition-all duration-200 active:scale-[0.98] ${
                   isActive
-                    ? "bg-blue-50/90 text-blue-700"
-                    : "text-slate-700 hover:translate-x-1 hover:bg-slate-50 hover:text-blue-700"
+                    ? "border-[#EAB308]/55 bg-[#0D3B38] text-white shadow-[0_8px_18px_-6px_rgba(13,59,56,0.3)]"
+                    : "border-transparent text-[#141413] hover:translate-x-1 hover:border-[#0D3B38]/12 hover:bg-[#FAF9F6] hover:text-[#0D3B38]"
                 }`
               }
             >
@@ -123,30 +128,30 @@ export const ProfileSlide = ({ user, closeDropdown }) => {
                 <>
                   <div className="flex items-center gap-3">
                     <span
-                      className={`flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl transition-all duration-200 group-hover:scale-105 ${
+                      className={`flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 group-hover:scale-105 ${
                         isActive
-                          ? "bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-xs"
+                          ? "border-[#EAB308]/65 bg-[#EAB308]/16 text-[#EAB308] shadow-2xs"
                           : item.iconStyle
                       }`}
                     >
                       <Icon size={16} />
                     </span>
 
-                    <span className="text-xs font-bold sm:text-sm">
+                    <span className="text-xs font-extrabold sm:text-sm">
                       {item.title}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-1.5">
                     {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#EAB308]" />
                     )}
                     <ChevronRight
                       size={15}
                       className={`transition-transform duration-200 ${
                         isActive
-                          ? "text-blue-600"
-                          : "text-slate-300 group-hover:translate-x-0.5 group-hover:text-blue-600"
+                          ? "text-[#FEF08A]"
+                          : "text-[#71717A]/60 group-hover:translate-x-0.5 group-hover:text-[#D97706]"
                       }`}
                     />
                   </div>
