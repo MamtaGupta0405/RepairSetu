@@ -65,20 +65,22 @@ const InfoCard = ({
 }) => (
   <div
     style={{ "--d": delay }}
-    className="fx-rise group relative overflow-hidden rounded-2xl border border-[#DBEAFE] bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#93C5FD] hover:shadow-[0_18px_36px_rgba(37,99,235,0.16)]"
+    className="fx-rise group relative overflow-hidden rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-5 transition-all duration-300 hover:-translate-y-1 hover:border-[#0D3B38]/35 hover:bg-white hover:shadow-[0_18px_36px_rgba(13,59,56,0.12)]"
   >
-    <span className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] transition-transform duration-500 group-hover:scale-x-100" />
+    <span className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-[#0D3B38] via-[#EAB308] to-[#0D3B38] transition-transform duration-500 group-hover:scale-x-100" />
 
     <div className="flex items-start gap-4">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAF2FF] text-[#2563EB] transition-all duration-300 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-gradient-to-br group-hover:from-[#2563EB] group-hover:to-[#0EA5E9] group-hover:text-white">
-        <Icon size={21} />
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#EAB308]/35 bg-[#0D3B38] text-[#EAB308] shadow-2xs transition-all duration-300 group-hover:-rotate-6 group-hover:scale-110">
+        <Icon size={20} />
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-medium text-[#6B7C99]">{label}</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-[#71717A]">
+          {label}
+        </p>
         <p
-          className={`mt-1 break-words text-[15px] font-semibold sm:text-base ${
-            muted ? "text-[#9BA9C2]" : "text-[#0B1B3A]"
+          className={`mt-1 break-words text-[15px] font-bold sm:text-base ${
+            muted ? "text-[#71717A]/70" : "text-[#141413]"
           }`}
         >
           {value}
@@ -90,12 +92,12 @@ const InfoCard = ({
           type="button"
           onClick={onCopy}
           aria-label={`Copy ${label.toLowerCase()}`}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF2FF] text-[#2563EB] transition-all duration-200 hover:bg-[#2563EB] hover:text-white focus-visible:opacity-100 active:scale-90 sm:opacity-0 sm:group-hover:opacity-100"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#0D3B38]/15 bg-white text-[#0D3B38] transition-all duration-200 hover:border-[#EAB308] hover:bg-[#0D3B38] hover:text-[#FEF08A] focus-visible:opacity-100 active:scale-90 sm:opacity-0 sm:group-hover:opacity-100"
         >
           {copied ? (
-            <Check key="done" size={15} className="fx-tick" strokeWidth={2.8} />
+            <Check key="done" size={14} className="fx-tick" strokeWidth={2.8} />
           ) : (
-            <Copy size={14} />
+            <Copy size={13} />
           )}
         </button>
       )}
@@ -253,13 +255,13 @@ export const Profile = () => {
     }
   };
 
-  const fontStyle = { fontFamily: "'DM Sans', sans-serif" };
+  const fontStyle = { fontFamily: "'Sora', sans-serif" };
 
   const styles = (
     <style>{`
-      @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
-      .fx-display { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+      .fx-display { font-family: 'Sora', sans-serif; }
 
       /* ---------- KEYFRAMES ---------- */
       @keyframes fxRise {
@@ -285,16 +287,11 @@ export const Profile = () => {
       }
       @keyframes fxFloat {
         0%, 100% { transform: translateY(0); }
-        50%      { transform: translateY(-12px); }
+        50%      { transform: translateY(-10px); }
       }
       @keyframes fxAurora {
         0%   { background-position: 0% 50%; }
         100% { background-position: 100% 50%; }
-      }
-      @keyframes fxBlob {
-        0%, 100% { transform: translate(0, 0) scale(1); }
-        33%      { transform: translate(30px, -14px) scale(1.12); }
-        66%      { transform: translate(-22px, 12px) scale(0.94); }
       }
       @keyframes fxPing {
         0%        { transform: scale(1); opacity: 0.7; }
@@ -339,10 +336,9 @@ export const Profile = () => {
       .fx-card       { animation: fxCardIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
       .fx-banner     { animation: fxBanner 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
       .fx-avatar-pop { animation: fxAvatarPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
-      .fx-spin       { animation: fxSpin 7s linear infinite; }
-      .fx-spin-slow  { animation: fxSpin 40s linear infinite; }
+      .fx-spin       { animation: fxSpin 8s linear infinite; }
+      .fx-spin-slow  { animation: fxSpin 36s linear infinite; }
       .fx-float      { animation: fxFloat 6s ease-in-out infinite; }
-      .fx-blob       { animation: fxBlob 14s ease-in-out infinite; }
       .fx-ping       { animation: fxPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
       .fx-radar      { animation: fxRadar 2.4s ease-out infinite; }
       .fx-tick       { animation: fxTick 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -350,20 +346,72 @@ export const Profile = () => {
       .fx-modal      { animation: fxModalIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
       .fx-shake      { animation: fxShake 0.6s ease 0.35s both; }
 
+      .fx-shell-bg {
+        background: radial-gradient(circle at 12% 10%, #F0F5F3 0%, #FAF9F6 50%, #F5F2EA 100%);
+      }
+      .fx-bg-dots {
+        background-image: radial-gradient(rgba(13, 59, 56, 0.085) 1px, transparent 1px);
+        background-size: 26px 26px;
+      }
       .fx-aurora {
-        background: linear-gradient(115deg, #1E3A8A, #1D4ED8, #2563EB, #0EA5E9, #2563EB, #1D4ED8, #1E3A8A);
-        background-size: 300% 300%;
+        background: linear-gradient(125deg, #072422, #0D3B38, #134E4A, #0D3B38, #072422);
+        background-size: 250% 250%;
         animation: fxAurora 14s ease-in-out infinite alternate;
       }
       .fx-dots {
-        background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1.2px, transparent 1.2px);
+        background-image: radial-gradient(rgba(234, 179, 8, 0.28) 1px, transparent 1px);
         background-size: 20px 20px;
       }
       .fx-shimmer-line {
-        background: linear-gradient(90deg, #1D4ED8, #38BDF8, #E0F2FE, #38BDF8, #1D4ED8);
+        background: linear-gradient(90deg, #0D3B38, #EAB308, #FEF08A, #EAB308, #0D3B38);
         background-size: 200% 100%;
         animation: fxShimmer 4s linear infinite;
       }
+
+      /* Luxury Pill CTA (Forest Teal -> Metallic Gold Sweep + Shimmer) */
+      .fx-luxury-btn {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+        border: 1.5px solid rgba(234, 179, 8, 0.55);
+        color: #FFFFFF;
+        transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                    box-shadow 0.32s ease,
+                    color 0.3s ease;
+      }
+      .fx-luxury-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+        transform: translateX(-101%);
+        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        z-index: 0;
+      }
+      .fx-luxury-btn:hover:not(:disabled)::before {
+        transform: translateX(0);
+      }
+      .fx-luxury-btn:hover:not(:disabled) {
+        color: #141413;
+        box-shadow: 0 14px 28px -8px rgba(217, 119, 6, 0.45);
+      }
+      .fx-luxury-btn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 40%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+        animation: fxShine 3.2s ease-in-out infinite;
+        z-index: 1;
+        pointer-events: none;
+      }
+      .fx-luxury-btn > * {
+        position: relative;
+        z-index: 2;
+      }
+
       .fx-shine { position: relative; overflow: hidden; }
       .fx-shine::before {
         content: "";
@@ -377,7 +425,7 @@ export const Profile = () => {
       }
 
       @media (prefers-reduced-motion: reduce) {
-        [class*="fx-"], [class*="fx-"]::before { animation: none !important; }
+        [class*="fx-"], [class*="fx-"]::before, [class*="fx-"]::after { animation: none !important; }
       }
     `}</style>
   );
@@ -389,26 +437,26 @@ export const Profile = () => {
         {styles}
         <div
           style={fontStyle}
-          className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#EAF2FF] to-[#F6F9FF] p-5"
+          className="fx-shell-bg flex min-h-screen items-center justify-center p-5"
         >
-          <div className="fx-card w-full max-w-sm overflow-hidden rounded-[28px] bg-white text-center shadow-[0_24px_60px_rgba(37,99,235,0.18)]">
-            <div className="fx-shimmer-line h-2 w-full" />
+          <div className="fx-card w-full max-w-sm overflow-hidden rounded-[30px] border border-[#0D3B38]/15 bg-white text-center shadow-[0_24px_60px_-15px_rgba(13,59,56,0.18)]">
+            <div className="fx-shimmer-line h-1.5 w-full" />
             <div className="p-8">
-              <div className="fx-float mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white shadow-[0_10px_24px_rgba(37,99,235,0.35)]">
+              <div className="fx-float mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#EAB308]/50 bg-[#0D3B38] text-[#EAB308] shadow-lg">
                 <UserRound size={30} />
               </div>
-              <h2 className="fx-display text-2xl font-extrabold text-[#0B1B3A]">
+              <h2 className="fx-display text-2xl font-extrabold text-[#141413]">
                 Log in to see your profile
               </h2>
-              <p className="mt-2 text-sm text-[#6B7C99]">
+              <p className="mt-2 text-sm text-[#71717A]">
                 Your profile and account details are available after you log in.
               </p>
               <button
                 onClick={() => navigate(-1)}
-                className="fx-shine mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] py-3.5 text-sm font-bold text-white shadow-[0_10px_22px_rgba(37,99,235,0.30)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] active:scale-[0.98]"
+                className="fx-luxury-btn mt-6 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-extrabold shadow-[0_12px_26px_-8px_rgba(13,59,56,0.4)] hover:-translate-y-0.5 active:scale-[0.98]"
               >
-                <ArrowLeft size={18} />
-                Go back
+                <ArrowLeft size={17} />
+                <span>Go back</span>
               </button>
             </div>
           </div>
@@ -425,14 +473,9 @@ export const Profile = () => {
 
       <div
         style={fontStyle}
-        className="relative min-h-screen overflow-x-hidden bg-gradient-to-b from-[#EAF2FF] to-[#F6F9FF] px-4 py-6 sm:px-6 sm:py-10"
+        className="fx-shell-bg relative min-h-screen overflow-x-hidden px-4 py-6 text-[#141413] sm:px-6 sm:py-10"
       >
-        {/* Soft background glows */}
-        <div className="fx-blob pointer-events-none fixed -left-28 top-10 h-80 w-80 rounded-full bg-[#93C5FD]/30 blur-3xl" />
-        <div
-          className="fx-blob pointer-events-none fixed -bottom-28 -right-20 h-96 w-96 rounded-full bg-[#7DD3FC]/30 blur-3xl"
-          style={{ animationDelay: "-6s" }}
-        />
+        <div className="fx-bg-dots pointer-events-none fixed inset-0 z-0" />
 
         <div className="relative z-10 mx-auto max-w-5xl">
           {/* TOP BAR */}
@@ -444,55 +487,50 @@ export const Profile = () => {
               type="button"
               onClick={() => navigate(-1)}
               aria-label="Go back"
-              className="group inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#1D4ED8] shadow-[0_2px_8px_rgba(37,99,235,0.10)] transition hover:bg-[#2563EB] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] active:scale-[0.98]"
+              className="group inline-flex items-center gap-2 rounded-full border border-[#0D3B38]/18 bg-white/95 px-4 py-2 text-sm font-bold text-[#0D3B38] shadow-2xs transition hover:-translate-x-1 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-white active:scale-[0.98]"
             >
               <ArrowLeft
-                size={17}
-                className="transition-transform duration-200 group-hover:-translate-x-1"
+                size={16}
+                strokeWidth={2.5}
+                className="transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-[#EAB308]"
               />
               Back
             </button>
 
-            <div className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-[#1F7A56] shadow-[0_2px_8px_rgba(37,99,235,0.08)]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#10B981]/30 bg-white px-4 py-1.5 text-xs font-extrabold text-[#059669] shadow-2xs">
               <span className="relative flex h-2 w-2">
-                <span className="fx-ping absolute inline-flex h-full w-full rounded-full bg-[#34D399]" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#1F9D6B]" />
+                <span className="fx-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981]" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#059669]" />
               </span>
               Account active
             </div>
           </div>
 
           {/* MAIN CARD */}
-          <div className="fx-card overflow-hidden rounded-[28px] bg-white shadow-[0_30px_80px_rgba(37,99,235,0.20)]">
+          <div className="fx-card overflow-hidden rounded-[30px] border border-[#0D3B38]/14 bg-white shadow-[0_28px_75px_-18px_rgba(13,59,56,0.18)]">
             {/* ============ COVER BANNER ============ */}
             <div className="fx-banner fx-aurora relative h-44 overflow-hidden sm:h-56">
               <div className="fx-dots pointer-events-none absolute inset-0" />
 
-              <div className="fx-blob pointer-events-none absolute -left-10 -top-16 h-56 w-56 rounded-full bg-[#7DD3FC]/45 blur-2xl" />
-              <div
-                className="fx-blob pointer-events-none absolute -bottom-20 right-1/4 h-60 w-60 rounded-full bg-[#2563EB]/60 blur-2xl"
-                style={{ animationDelay: "-5s" }}
-              />
-
-              {/* Decorative rings */}
-              <span className="fx-spin-slow pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full border-2 border-dashed border-white/25" />
-              <span className="fx-spin-slow pointer-events-none absolute -right-4 -top-8 h-48 w-48 rounded-full border border-white/20 [animation-direction:reverse]" />
+              {/* Decorative gold rings */}
+              <span className="fx-spin-slow pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full border-2 border-dashed border-[#EAB308]/35" />
+              <span className="fx-spin-slow pointer-events-none absolute -right-4 -top-8 h-48 w-48 rounded-full border border-white/15 [animation-direction:reverse]" />
 
               {/* Wrench watermark */}
               <Wrench
                 size={150}
                 strokeWidth={1.2}
-                className="fx-float pointer-events-none absolute bottom-[-24px] right-[12%] hidden rotate-12 text-white/15 sm:block"
+                className="fx-float pointer-events-none absolute bottom-[-24px] right-[12%] hidden rotate-12 text-[#EAB308]/15 sm:block"
               />
 
               {/* Edit profile */}
               <button
                 type="button"
                 onClick={() => dispatch(openEditProfilePopup())}
-                className="group absolute right-4 top-4 inline-flex items-center gap-2 rounded-xl bg-white/20 px-4 py-2.5 text-sm font-bold text-white backdrop-blur-md transition-all duration-200 hover:bg-white hover:text-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95 sm:right-6 sm:top-6"
+                className="group absolute right-4 top-4 inline-flex items-center gap-2 rounded-full border border-[#EAB308]/50 bg-[#EAB308]/15 px-4 py-2 text-xs font-extrabold text-[#FEF08A] backdrop-blur-md transition-all duration-200 hover:bg-[#EAB308] hover:text-[#141413] active:scale-95 sm:right-6 sm:top-6 sm:text-sm"
               >
                 <Pencil
-                  size={15}
+                  size={14}
                   className="transition-transform duration-200 group-hover:-rotate-12"
                 />
                 Edit profile
@@ -508,11 +546,11 @@ export const Profile = () => {
                     className="fx-spin absolute -inset-[6px] rounded-full"
                     style={{
                       background:
-                        "conic-gradient(from 0deg, #2563EB, #38BDF8, #E0F2FE, #38BDF8, #2563EB)",
+                        "conic-gradient(from 0deg, #0D3B38, #EAB308, #FEF08A, #EAB308, #0D3B38)",
                     }}
                   />
 
-                  <div className="relative h-full w-full overflow-hidden rounded-full border-[5px] border-white bg-[#DBEAFE] shadow-[0_18px_40px_rgba(37,99,235,0.30)]">
+                  <div className="relative h-full w-full overflow-hidden rounded-full border-[5px] border-white bg-[#FAF9F6] shadow-[0_18px_40px_rgba(13,59,56,0.28)]">
                     {hasProfilePhoto ? (
                       <img
                         src={user.profilePhoto}
@@ -520,16 +558,16 @@ export const Profile = () => {
                         className="h-full w-full object-cover transition-transform duration-500 hover:scale-110"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#DBEAFE] to-[#BAE6FD] text-[#2563EB]">
+                      <div className="flex h-full w-full items-center justify-center bg-[#0D3B38] text-[#EAB308]">
                         <UserRound size={60} strokeWidth={1.4} />
                       </div>
                     )}
 
                     {loading && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-[#0B1B3A]/60">
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#072422]/65">
                         <Loader2
                           size={28}
-                          className="animate-spin text-white"
+                          className="animate-spin text-[#EAB308]"
                         />
                       </div>
                     )}
@@ -540,7 +578,7 @@ export const Profile = () => {
                     disabled={loading}
                     onClick={() => fileInputRef.current?.click()}
                     aria-label="Change profile photo"
-                    className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white shadow-[0_8px_18px_rgba(37,99,235,0.40)] transition-all duration-200 hover:scale-110 hover:rotate-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] active:scale-95 disabled:opacity-50"
+                    className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-full border-4 border-white bg-[#0D3B38] text-[#EAB308] shadow-[0_8px_18px_rgba(13,59,56,0.38)] transition-all duration-200 hover:scale-110 hover:rotate-6 hover:bg-[#EAB308] hover:text-[#141413] active:scale-95 disabled:opacity-50"
                   >
                     <Camera size={15} />
                   </button>
@@ -550,14 +588,14 @@ export const Profile = () => {
                 <div className="min-w-0 flex-1 md:pt-5">
                   <h1
                     style={{ "--d": "0.6s" }}
-                    className="fx-rise fx-display break-words text-3xl font-extrabold leading-tight tracking-tight text-[#0B1B3A] sm:text-[34px]"
+                    className="fx-rise fx-display break-words text-3xl font-extrabold leading-tight tracking-tight text-[#141413] sm:text-[34px]"
                   >
                     {user.name}
                   </h1>
 
                   <p
                     style={{ "--d": "0.68s" }}
-                    className="fx-rise mt-1 break-all text-sm text-[#6B7C99]"
+                    className="fx-rise mt-1 break-all text-sm font-medium text-[#71717A]"
                   >
                     {user.email}
                   </p>
@@ -566,13 +604,13 @@ export const Profile = () => {
                     style={{ "--d": "0.76s" }}
                     className="fx-rise mt-3 flex flex-wrap items-center justify-center gap-2 md:justify-start"
                   >
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_6px_14px_rgba(37,99,235,0.28)]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAB308]/50 bg-[#0D3B38] px-3.5 py-1.5 text-xs font-extrabold text-[#FEF08A] shadow-2xs">
                       <RoleIcon role={user.role} size={13} />
                       {roleLabel[user.role] || user.role}
                     </span>
 
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF2FF] px-3.5 py-1.5 text-xs font-bold text-[#1D4ED8]">
-                      <BadgeCheck size={14} className="text-[#1F9D6B]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#ECFDF5] px-3.5 py-1.5 text-xs font-extrabold text-[#059669]">
+                      <BadgeCheck size={14} className="text-[#10B981]" />
                       Verified
                     </span>
                   </div>
@@ -595,13 +633,15 @@ export const Profile = () => {
                     type="button"
                     disabled={loading}
                     onClick={() => fileInputRef.current?.click()}
-                    className="fx-shine group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] px-5 py-2.5 text-sm font-bold text-white shadow-[0_10px_22px_rgba(37,99,235,0.30)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(37,99,235,0.40)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] active:scale-[0.98] disabled:opacity-50"
+                    className="fx-luxury-btn group inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold shadow-[0_10px_22px_-6px_rgba(13,59,56,0.36)] hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-50 sm:text-sm"
                   >
                     <ImagePlus
                       size={16}
                       className="transition-transform duration-200 group-hover:scale-110"
                     />
-                    {hasProfilePhoto ? "Change photo" : "Upload photo"}
+                    <span>
+                      {hasProfilePhoto ? "Change photo" : "Upload photo"}
+                    </span>
                   </button>
 
                   {hasProfilePhoto && (
@@ -609,10 +649,10 @@ export const Profile = () => {
                       type="button"
                       disabled={loading}
                       onClick={() => setIsDeletePopupOpen(true)}
-                      className="group inline-flex items-center justify-center gap-2 rounded-xl border border-[#F5C2C2] bg-white px-4 py-2.5 text-sm font-semibold text-[#D64545] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FDECEC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D64545] active:scale-[0.98] disabled:opacity-50"
+                      className="group inline-flex items-center justify-center gap-2 rounded-full border border-red-200 bg-white px-4 py-2.5 text-xs font-extrabold text-red-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-50 active:scale-[0.98] disabled:opacity-50 sm:text-sm"
                     >
                       <Trash2
-                        size={16}
+                        size={15}
                         className="transition-transform duration-200 group-hover:-rotate-12"
                       />
                       Remove
@@ -623,9 +663,9 @@ export const Profile = () => {
 
               <p
                 style={{ "--d": "0.9s" }}
-                className="fx-rise mt-4 flex items-center justify-center gap-1.5 text-xs text-[#8A98B3] md:justify-end"
+                className="fx-rise mt-4 flex items-center justify-center gap-1.5 text-xs font-medium text-[#71717A] md:justify-end"
               >
-                <BadgeInfo size={13} />
+                <BadgeInfo size={13} className="text-[#D97706]" />
                 JPG, PNG or WebP, up to 2 MB
               </p>
             </div>
@@ -637,10 +677,10 @@ export const Profile = () => {
               {/* Personal information */}
               <section>
                 <div style={{ "--d": "0.95s" }} className="fx-rise mb-5">
-                  <h2 className="fx-display text-2xl font-extrabold tracking-tight text-[#0B1B3A]">
+                  <h2 className="fx-display text-2xl font-extrabold tracking-tight text-[#141413]">
                     Personal information
                   </h2>
-                  <p className="mt-1 text-sm text-[#6B7C99]">
+                  <p className="mt-1 text-sm text-[#71717A]">
                     The name and contact details linked to your account.
                   </p>
                 </div>
@@ -685,12 +725,12 @@ export const Profile = () => {
               {/* Profile strength */}
               <aside
                 style={{ "--d": "1.05s" }}
-                className="fx-rise h-fit rounded-3xl border border-[#DBEAFE] bg-gradient-to-b from-[#F3F8FF] to-white p-6"
+                className="fx-rise h-fit rounded-[26px] border border-[#0D3B38]/12 bg-[#FAF9F6] p-6"
               >
-                <h3 className="fx-display text-lg font-extrabold text-[#0B1B3A]">
+                <h3 className="fx-display text-lg font-extrabold text-[#141413]">
                   Profile strength
                 </h3>
-                <p className="mt-1 text-xs leading-5 text-[#6B7C99]">
+                <p className="mt-1 text-xs leading-5 text-[#71717A]">
                   A complete profile makes it easier for people to reach you.
                 </p>
 
@@ -703,8 +743,9 @@ export const Profile = () => {
                   >
                     <defs>
                       <linearGradient id="fxRing" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="#2563EB" />
-                        <stop offset="100%" stopColor="#0EA5E9" />
+                        <stop offset="0%" stopColor="#0D3B38" />
+                        <stop offset="55%" stopColor="#D97706" />
+                        <stop offset="100%" stopColor="#EAB308" />
                       </linearGradient>
                     </defs>
                     <circle
@@ -712,7 +753,7 @@ export const Profile = () => {
                       cy="64"
                       r={RING_RADIUS}
                       fill="none"
-                      stroke="#DBEAFE"
+                      stroke="rgba(13, 59, 56, 0.12)"
                       strokeWidth="10"
                     />
                     <circle
@@ -730,12 +771,12 @@ export const Profile = () => {
 
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <span
-                      className="fx-display text-3xl font-extrabold text-[#0B1B3A]"
+                      className="fx-display text-3xl font-extrabold text-[#141413]"
                       aria-label={`${percent} percent complete`}
                     >
                       {shownPercent}%
                     </span>
-                    <span className="text-[11px] font-medium text-[#6B7C99]">
+                    <span className="text-[11px] font-bold text-[#0D3B38]">
                       {percent === 100 ? "Complete" : `${stepsLeft} left`}
                     </span>
                   </div>
@@ -753,10 +794,10 @@ export const Profile = () => {
                           style={rowStyle}
                           className="fx-rise flex items-center gap-3 rounded-xl px-3 py-2"
                         >
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#EAB308]/50 bg-[#0D3B38] text-[#EAB308]">
                             <Check size={13} strokeWidth={3} />
                           </span>
-                          <span className="text-sm font-semibold text-[#0B1B3A]">
+                          <span className="text-sm font-bold text-[#141413]">
                             {item.label}
                           </span>
                         </li>
@@ -768,17 +809,17 @@ export const Profile = () => {
                         <button
                           type="button"
                           onClick={item.action}
-                          className="group flex w-full items-center gap-3 rounded-xl border border-dashed border-[#93C5FD] bg-white px-3 py-2 text-left transition-all duration-200 hover:border-solid hover:border-[#2563EB] hover:bg-[#EAF2FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+                          className="group flex w-full items-center gap-3 rounded-xl border border-dashed border-[#0D3B38]/30 bg-white px-3 py-2 text-left transition-all duration-200 hover:border-solid hover:border-[#0D3B38] hover:bg-[#0D3B38]/5"
                         >
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EAF2FF] text-[#2563EB] transition-all duration-200 group-hover:rotate-90 group-hover:bg-[#2563EB] group-hover:text-white">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0D3B38]/10 text-[#0D3B38] transition-all duration-200 group-hover:rotate-90 group-hover:bg-[#0D3B38] group-hover:text-[#EAB308]">
                             <Plus size={14} strokeWidth={2.8} />
                           </span>
-                          <span className="flex-1 text-sm font-semibold text-[#1D4ED8]">
+                          <span className="flex-1 text-sm font-bold text-[#0D3B38]">
                             {item.label}
                           </span>
                           <ChevronRight
                             size={15}
-                            className="text-[#2563EB] transition-transform duration-200 group-hover:translate-x-1"
+                            className="text-[#D97706] transition-transform duration-200 group-hover:translate-x-1"
                           />
                         </button>
                       </li>
@@ -793,30 +834,30 @@ export const Profile = () => {
               <div className="px-6 pb-8 sm:px-10">
                 <div
                   style={{ "--d": "1.5s" }}
-                  className="fx-rise relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#0EA5E9] p-6 text-white shadow-[0_20px_44px_rgba(37,99,235,0.30)]"
+                  className="fx-rise relative overflow-hidden rounded-[28px] border border-[#EAB308]/45 bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] p-6 text-white shadow-[0_22px_50px_-14px_rgba(13,59,56,0.38)]"
                 >
-                  <div className="fx-dots pointer-events-none absolute inset-0" />
-                  <span className="fx-spin-slow pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full border-2 border-dashed border-white/25" />
+                  <div className="fx-dots pointer-events-none absolute inset-0 opacity-25" />
+                  <span className="fx-spin-slow pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full border-2 border-dashed border-[#EAB308]/35" />
 
                   <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                     <div className="flex items-start gap-5">
                       {/* Radar pin */}
                       <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
-                        <span className="fx-radar absolute inset-0 rounded-full bg-white/40" />
+                        <span className="fx-radar absolute inset-0 rounded-full bg-[#EAB308]/35" />
                         <span
-                          className="fx-radar absolute inset-0 rounded-full bg-white/40"
+                          className="fx-radar absolute inset-0 rounded-full bg-[#EAB308]/35"
                           style={{ animationDelay: "1.2s" }}
                         />
-                        <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#2563EB] shadow-[0_10px_24px_rgba(15,23,80,0.30)]">
+                        <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-[#EAB308]/60 bg-[#EAB308] text-[#141413] shadow-[0_10px_24px_rgba(217,119,6,0.35)]">
                           <MapPin size={26} />
                         </span>
                       </div>
 
                       <div>
-                        <h3 className="fx-display text-xl font-extrabold">
+                        <h3 className="fx-display text-xl font-extrabold text-white">
                           Shop location
                         </h3>
-                        <p className="mt-1 max-w-md text-sm leading-6 text-white/85">
+                        <p className="mt-1 max-w-md text-sm leading-6 text-white/80">
                           Customers nearby find you using this address. Keep it
                           up to date so they can reach your workshop.
                         </p>
@@ -826,7 +867,7 @@ export const Profile = () => {
                     <button
                       type="button"
                       onClick={() => dispatch(openEditAddressPopup())}
-                      className="fx-shine group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#1D4ED8] shadow-[0_10px_22px_rgba(15,23,80,0.25)] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.98]"
+                      className="fx-shine group inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#EAB308] bg-gradient-to-r from-[#D97706] via-[#EAB308] to-[#FACC15] px-6 py-3 text-sm font-extrabold text-[#141413] shadow-[0_12px_26px_rgba(217,119,6,0.38)] transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98]"
                     >
                       <MapPin size={16} />
                       Change address
@@ -841,7 +882,7 @@ export const Profile = () => {
             )}
 
             {/* FOOTER */}
-            <div className="border-t border-[#E4ECFA] bg-[#F8FAFF] px-6 py-4 text-xs text-[#8A98B3] sm:px-10">
+            <div className="border-t border-[#0D3B38]/10 bg-[#FAF9F6] px-6 py-4 text-xs font-medium text-[#71717A] sm:px-10">
               Your details are only used to run your FixNear account.
             </div>
           </div>
@@ -854,31 +895,31 @@ export const Profile = () => {
         {isEditAddressPopupOpen && (
           <div
             onClick={() => dispatch(closeEditAddressPopup())}
-            className="fx-backdrop fixed inset-0 z-40 flex items-center justify-center bg-[#0B1B3A]/55 p-4 backdrop-blur-sm"
+            className="fx-backdrop fixed inset-0 z-40 flex items-center justify-center bg-[#072422]/65 p-4 backdrop-blur-md"
           >
             <div
               role="dialog"
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
-              className="fx-modal w-full max-w-sm overflow-hidden rounded-[24px] bg-white text-center shadow-2xl"
+              className="fx-modal w-full max-w-sm overflow-hidden rounded-[28px] border border-[#EAB308]/40 bg-white text-center shadow-[0_32px_80px_rgba(7,36,34,0.4)]"
             >
-              <div className="fx-shimmer-line h-2 w-full" />
+              <div className="fx-shimmer-line h-1.5 w-full" />
               <div className="p-7">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF2FF] text-[#2563EB]">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#EAB308]/50 bg-[#0D3B38] text-[#EAB308]">
                   <MapPin size={26} />
                 </div>
-                <h3 className="fx-display text-xl font-extrabold text-[#0B1B3A]">
+                <h3 className="fx-display text-xl font-extrabold text-[#141413]">
                   Update shop address
                 </h3>
-                <p className="mt-2 text-sm text-[#6B7C99]">
+                <p className="mt-2 text-sm text-[#71717A]">
                   Connect your UpdateAddressPopup component here.
                 </p>
                 <button
                   type="button"
                   onClick={() => dispatch(closeEditAddressPopup())}
-                  className="mt-6 w-full rounded-xl bg-[#2563EB] py-3 text-sm font-bold text-white transition hover:bg-[#1D4ED8] active:scale-[0.98]"
+                  className="fx-luxury-btn mt-6 w-full rounded-full py-3 text-sm font-extrabold active:scale-[0.98]"
                 >
-                  Close
+                  <span>Close</span>
                 </button>
               </div>
             </div>
@@ -888,19 +929,19 @@ export const Profile = () => {
         {/* DELETE PHOTO CONFIRMATION */}
         {isDeletePopupOpen && (
           <div
-            className="fx-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B3A]/55 p-4 backdrop-blur-sm"
+            className="fx-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#072422]/65 p-4 backdrop-blur-md"
             onClick={() => !isDeletingPhoto && setIsDeletePopupOpen(false)}
           >
             <div
               role="dialog"
               aria-modal="true"
-              className="fx-modal w-full max-w-sm overflow-hidden rounded-[24px] bg-white shadow-2xl"
+              className="fx-modal w-full max-w-sm overflow-hidden rounded-[28px] border border-red-200 bg-white shadow-[0_32px_80px_rgba(7,36,34,0.4)]"
               onClick={(event) => event.stopPropagation()}
             >
-              <div className="fx-shimmer-line h-1.5 w-full" />
+              <div className="h-1.5 w-full bg-gradient-to-r from-[#B91C1C] to-[#DC2626]" />
 
               <div className="flex items-center justify-between px-6 pt-5">
-                <span className="text-sm font-bold text-[#0B1B3A]">
+                <span className="text-sm font-extrabold text-[#141413]">
                   Remove profile photo
                 </span>
                 <button
@@ -908,22 +949,22 @@ export const Profile = () => {
                   onClick={() => setIsDeletePopupOpen(false)}
                   disabled={isDeletingPhoto}
                   aria-label="Close"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B7C99] transition hover:rotate-90 hover:bg-[#EAF2FF] hover:text-[#1D4ED8] disabled:opacity-50"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#0D3B38]/12 bg-[#FAF9F6] text-[#3F3F46] transition hover:rotate-90 hover:bg-[#0D3B38] hover:text-[#EAB308] disabled:opacity-50"
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </div>
 
               <div className="p-6 text-center">
-                <div className="fx-shake mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FDECEC] text-[#D64545]">
+                <div className="fx-shake mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-red-200 bg-red-50 text-red-600">
                   <AlertTriangle size={26} />
                 </div>
 
-                <h3 className="fx-display text-xl font-extrabold text-[#0B1B3A]">
+                <h3 className="fx-display text-xl font-extrabold text-[#141413]">
                   Remove your photo?
                 </h3>
 
-                <p className="mt-2 text-sm leading-6 text-[#6B7C99]">
+                <p className="mt-2 text-sm leading-6 text-[#71717A]">
                   Your profile will show a default icon until you upload a new
                   photo.
                 </p>
@@ -933,7 +974,7 @@ export const Profile = () => {
                     type="button"
                     onClick={() => setIsDeletePopupOpen(false)}
                     disabled={isDeletingPhoto}
-                    className="flex-1 rounded-xl border border-[#CFE0FB] bg-white py-3 text-sm font-semibold text-[#1D4ED8] transition hover:bg-[#EAF2FF] active:scale-[0.98] disabled:opacity-50"
+                    className="flex-1 rounded-full border border-[#0D3B38]/18 bg-white py-3 text-sm font-extrabold text-[#0D3B38] transition hover:bg-[#FAF9F6] active:scale-[0.98] disabled:opacity-50"
                   >
                     Keep photo
                   </button>
@@ -942,7 +983,7 @@ export const Profile = () => {
                     type="button"
                     onClick={handleDeletePhoto}
                     disabled={isDeletingPhoto}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#EF4444] to-[#D64545] py-3 text-sm font-bold text-white shadow-[0_10px_22px_rgba(214,69,69,0.30)] transition hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:hover:translate-y-0"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#DC2626] py-3 text-sm font-extrabold text-white shadow-[0_10px_22px_rgba(220,38,38,0.3)] transition hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 disabled:hover:translate-y-0"
                   >
                     {isDeletingPhoto ? (
                       <>

@@ -22,7 +22,7 @@ import { closeEditProfilePopup } from "../../Store/User/userSlice";
 import { UpdateProfileThunk } from "../../Store/User/userApi";
 
 const getPasswordStrength = (pwd) => {
-  if (!pwd) return { score: 0, label: "", color: "bg-slate-200", text: "" };
+  if (!pwd) return { score: 0, label: "", color: "bg-[#0D3B38]/12", text: "" };
 
   let score = 0;
   if (pwd.length >= 8) score += 1;
@@ -32,9 +32,9 @@ const getPasswordStrength = (pwd) => {
 
   const levels = {
     1: { label: "Weak", color: "bg-red-500", text: "text-red-600" },
-    2: { label: "Fair", color: "bg-amber-500", text: "text-amber-600" },
-    3: { label: "Good", color: "bg-sky-500", text: "text-sky-600" },
-    4: { label: "Strong", color: "bg-emerald-500", text: "text-emerald-600" },
+    2: { label: "Fair", color: "bg-[#D97706]", text: "text-[#B45309]" },
+    3: { label: "Good", color: "bg-[#0D3B38]", text: "text-[#0D3B38]" },
+    4: { label: "Strong", color: "bg-[#10B981]", text: "text-[#059669]" },
   };
 
   return { score, ...(levels[score] || levels[1]) };
@@ -159,12 +159,12 @@ export const UpdateProfilePopup = () => {
   if (!user) return null;
 
   const inputClass =
-    "peer w-full rounded-2xl border border-slate-200 bg-slate-50/70 py-3.5 pl-11 pr-4 text-sm font-semibold text-slate-800 outline-none transition-all duration-250 placeholder:font-normal placeholder:text-slate-400 focus:-translate-y-0.5 focus:border-blue-500 focus:bg-white focus:shadow-[0_8px_20px_rgba(37,99,235,0.1)] focus:ring-4 focus:ring-blue-500/15";
+    "peer w-full rounded-2xl border border-[#0D3B38]/15 bg-[#FAF9F6] py-3.5 pl-11 pr-4 text-sm font-semibold text-[#141413] outline-none transition-all duration-250 placeholder:font-normal placeholder:text-[#71717A] focus:-translate-y-0.5 focus:border-[#0D3B38] focus:bg-white focus:shadow-[0_10px_22px_rgba(13,59,56,0.08)] focus:ring-4 focus:ring-[#EAB308]/25";
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes uppOverlayIn {
           from { opacity: 0; }
@@ -174,11 +174,11 @@ export const UpdateProfilePopup = () => {
         @keyframes uppModalSpring {
           0% {
             opacity: 0;
-            transform: translateY(34px) scale(0.9);
+            transform: translateY(30px) scale(0.92);
           }
           68% {
             opacity: 1;
-            transform: translateY(-5px) scale(1.012);
+            transform: translateY(-4px) scale(1.01);
           }
           100% {
             opacity: 1;
@@ -208,6 +208,7 @@ export const UpdateProfilePopup = () => {
         }
 
         .upp-overlay {
+          font-family: 'Sora', sans-serif;
           animation: uppOverlayIn 0.25s ease-out forwards;
         }
 
@@ -226,14 +227,45 @@ export const UpdateProfilePopup = () => {
         }
 
         .upp-orbit-cw {
-          animation: uppOrbitSpin 22s linear infinite;
+          animation: uppOrbitSpin 24s linear infinite;
         }
 
         .upp-orbit-ccw {
-          animation: uppOrbitSpin 15s linear infinite reverse;
+          animation: uppOrbitSpin 16s linear infinite reverse;
         }
 
-        .upp-save-shine::before {
+        /* Luxury Pill Save CTA (Forest Teal -> Metallic Gold Sweep + Shimmer) */
+        .upp-luxury-save {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+          border: 1.5px solid rgba(234, 179, 8, 0.55);
+          color: #FFFFFF;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      box-shadow 0.32s ease,
+                      color 0.3s ease;
+        }
+
+        .upp-luxury-save::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 0;
+        }
+
+        .upp-luxury-save:hover:not(:disabled)::before {
+          transform: translateX(0);
+        }
+
+        .upp-luxury-save:hover:not(:disabled) {
+          color: #141413;
+          box-shadow: 0 16px 32px -8px rgba(217, 119, 6, 0.48);
+        }
+
+        .upp-luxury-save::after {
           content: "";
           position: absolute;
           top: 0;
@@ -243,40 +275,55 @@ export const UpdateProfilePopup = () => {
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.46),
+            rgba(255, 255, 255, 0.36),
             transparent
           );
-          animation: uppBtnShine 2.9s infinite;
+          animation: uppBtnShine 3s infinite;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .upp-luxury-save > * {
+          position: relative;
+          z-index: 2;
         }
       `}</style>
 
       <div
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="upp-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-3 backdrop-blur-md sm:p-5"
+        className="upp-overlay fixed inset-0 z-50 flex items-center justify-center bg-[#072422]/65 p-3 backdrop-blur-md sm:p-5"
         onClick={handleClose}
       >
         <div
           role="dialog"
           aria-modal="true"
-          className="upp-modal flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-[0_30px_75px_rgba(15,23,42,0.3)]"
+          className="upp-modal flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-[30px] border border-[#EAB308]/40 bg-white shadow-[0_32px_80px_rgba(7,36,34,0.42)]"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* GRADIENT HERO HEADER */}
-          <div className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 px-5 py-5 text-white sm:px-7">
-            <div className="upp-orbit-cw pointer-events-none absolute -bottom-16 -right-12 h-44 w-44 rounded-full border-2 border-dashed border-white/25" />
-            <div className="upp-orbit-ccw pointer-events-none absolute -bottom-10 -right-6 h-28 w-28 rounded-full border border-white/25" />
+          {/* DEEP FOREST TEAL HERO HEADER */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] px-5 py-5 text-white sm:px-7">
+            <div
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(234, 179, 8, 0.28) 1px, transparent 1px)",
+                backgroundSize: "18px 18px",
+              }}
+            />
+
+            <div className="upp-orbit-cw pointer-events-none absolute -bottom-16 -right-12 h-44 w-44 rounded-full border-2 border-dashed border-[#EAB308]/35" />
+            <div className="upp-orbit-ccw pointer-events-none absolute -bottom-10 -right-6 h-28 w-28 rounded-full border border-white/15" />
 
             <div className="relative z-10 flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-xs transition-transform duration-300 hover:scale-110 hover:rotate-3">
-                  <UserRound size={23} className="text-white" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#EAB308]/50 bg-[#EAB308]/14 text-[#EAB308] backdrop-blur-xs transition-transform duration-300 hover:scale-110 hover:rotate-3">
+                  <UserRound size={22} />
                 </div>
 
                 <div>
-                  <div className="mb-0.5 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-blue-100">
+                  <div className="mb-0.5 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[1.6px] text-[#FEF08A]">
                     <Sparkles
                       size={11}
-                      className="animate-spin"
+                      className="animate-spin text-[#EAB308]"
                       style={{ animationDuration: "6s" }}
                     />
                     Account Settings
@@ -286,7 +333,7 @@ export const UpdateProfilePopup = () => {
                     Edit Profile
                   </h2>
 
-                  <p className="mt-0.5 text-xs font-medium text-blue-100">
+                  <p className="mt-0.5 text-xs font-medium text-white/75">
                     Update your personal details & security
                   </p>
                 </div>
@@ -297,7 +344,7 @@ export const UpdateProfilePopup = () => {
                 onClick={handleClose}
                 disabled={loading}
                 aria-label="Close modal"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-white transition-all duration-200 hover:rotate-90 hover:bg-white hover:text-blue-600 active:scale-90 disabled:opacity-50"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-all duration-200 hover:rotate-90 hover:border-[#EAB308] hover:bg-[#EAB308] hover:text-[#141413] active:scale-90 disabled:opacity-50"
               >
                 <X size={18} />
               </button>
@@ -313,16 +360,16 @@ export const UpdateProfilePopup = () => {
             {/* PERSONAL INFORMATION */}
             <section className="upp-sec-1">
               <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                  <UserRound size={17} />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#EAB308]/35 bg-[#0D3B38] text-[#EAB308]">
+                  <UserRound size={16} />
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">
+                  <h3 className="text-sm font-extrabold text-[#141413]">
                     Personal Information
                   </h3>
 
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-xs font-medium text-[#71717A]">
                     Your basic FixNear profile details
                   </p>
                 </div>
@@ -331,7 +378,7 @@ export const UpdateProfilePopup = () => {
               <div className="space-y-4">
                 {/* NAME */}
                 <div>
-                  <label className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  <label className="mb-2 block text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
                     Full Name
                   </label>
 
@@ -350,14 +397,14 @@ export const UpdateProfilePopup = () => {
 
                     <UserRound
                       size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-all duration-200 peer-focus:scale-110 peer-focus:text-blue-600"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#71717A] transition-all duration-200 peer-focus:scale-110 peer-focus:text-[#0D3B38]"
                     />
                   </div>
                 </div>
 
                 {/* PHONE */}
                 <div>
-                  <label className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  <label className="mb-2 block text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
                     Phone Number
                   </label>
 
@@ -376,32 +423,32 @@ export const UpdateProfilePopup = () => {
 
                     <Phone
                       size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-all duration-200 peer-focus:scale-110 peer-focus:text-blue-600"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#71717A] transition-all duration-200 peer-focus:scale-110 peer-focus:text-[#0D3B38]"
                     />
                   </div>
                 </div>
 
                 {/* EMAIL */}
                 <div>
-                  <label className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  <label className="mb-2 block text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
                     Email Address
                   </label>
 
                   <div className="relative">
                     <Mail
                       size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#71717A]"
                     />
 
                     <input
                       type="email"
                       value={user.email || ""}
                       disabled
-                      className="w-full cursor-not-allowed rounded-2xl border border-slate-200 bg-slate-100/90 py-3.5 pl-11 pr-4 text-sm font-semibold text-slate-500"
+                      className="w-full cursor-not-allowed rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6]/70 py-3.5 pl-11 pr-4 text-sm font-semibold text-[#71717A]"
                     />
                   </div>
 
-                  <p className="mt-1.5 text-[11px] font-medium text-slate-400">
+                  <p className="mt-1.5 text-[11px] font-medium text-[#71717A]">
                     Primary email address cannot be modified.
                   </p>
                 </div>
@@ -409,28 +456,31 @@ export const UpdateProfilePopup = () => {
             </section>
 
             {/* SECURITY */}
-            <section className="upp-sec-2 border-t border-slate-100 pt-6">
+            <section className="upp-sec-2 border-t border-[#0D3B38]/10 pt-6">
               <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                  <ShieldCheck size={18} />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#EAB308]/35 bg-[#0D3B38] text-[#EAB308]">
+                  <ShieldCheck size={17} />
                 </div>
 
                 <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">
+                  <h3 className="text-sm font-extrabold text-[#141413]">
                     Account Security
                   </h3>
 
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-xs font-medium text-[#71717A]">
                     Update your login password
                   </p>
                 </div>
               </div>
 
               {/* PASSWORD INFO */}
-              <div className="mb-4 flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-3.5">
-                <KeyRound size={16} className="mt-0.5 shrink-0 text-blue-600" />
+              <div className="mb-4 flex items-start gap-3 rounded-2xl border border-[#EAB308]/45 bg-[#FAF9F6] p-3.5">
+                <KeyRound
+                  size={16}
+                  className="mt-0.5 shrink-0 text-[#D97706]"
+                />
 
-                <p className="text-xs font-medium leading-5 text-blue-800">
+                <p className="text-xs font-medium leading-5 text-[#3F3F46]">
                   Leave both password fields blank if you only want to update
                   your name or phone number.
                 </p>
@@ -439,7 +489,7 @@ export const UpdateProfilePopup = () => {
               <div className="space-y-4">
                 {/* CURRENT PASSWORD */}
                 <div>
-                  <label className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  <label className="mb-2 block text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
                     Current Password
                   </label>
 
@@ -456,13 +506,13 @@ export const UpdateProfilePopup = () => {
 
                     <LockKeyhole
                       size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-all duration-200 peer-focus:scale-110 peer-focus:text-blue-600"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#71717A] transition-all duration-200 peer-focus:scale-110 peer-focus:text-[#0D3B38]"
                     />
 
                     <button
                       type="button"
                       onClick={() => setShowCurrentPassword((prev) => !prev)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition-transform duration-200 hover:scale-110 hover:text-blue-600"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#71717A] transition-transform duration-200 hover:scale-110 hover:text-[#0D3B38]"
                     >
                       {showCurrentPassword ? (
                         <EyeOff size={18} />
@@ -476,13 +526,13 @@ export const UpdateProfilePopup = () => {
                 {/* NEW PASSWORD */}
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <label className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                    <label className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
                       New Password
                     </label>
 
                     {strength.label && (
                       <span
-                        className={`rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-extrabold transition-all duration-300 ${strength.text}`}
+                        className={`rounded-full border border-[#0D3B38]/12 bg-[#FAF9F6] px-2.5 py-0.5 text-[11px] font-extrabold transition-all duration-300 ${strength.text}`}
                       >
                         {strength.label}
                       </span>
@@ -502,13 +552,13 @@ export const UpdateProfilePopup = () => {
 
                     <LockKeyhole
                       size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-all duration-200 peer-focus:scale-110 peer-focus:text-blue-600"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#71717A] transition-all duration-200 peer-focus:scale-110 peer-focus:text-[#0D3B38]"
                     />
 
                     <button
                       type="button"
                       onClick={() => setShowNewPassword((prev) => !prev)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition-transform duration-200 hover:scale-110 hover:text-blue-600"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#71717A] transition-transform duration-200 hover:scale-110 hover:text-[#0D3B38]"
                     >
                       {showNewPassword ? (
                         <EyeOff size={18} />
@@ -527,14 +577,14 @@ export const UpdateProfilePopup = () => {
                           className={`h-1.5 rounded-full transition-all duration-300 ${
                             level <= strength.score
                               ? `${strength.color} scale-y-110`
-                              : "bg-slate-200"
+                              : "bg-[#0D3B38]/12"
                           }`}
                         />
                       ))}
                     </div>
                   )}
 
-                  <p className="mt-1.5 text-[11px] font-medium text-slate-400">
+                  <p className="mt-1.5 text-[11px] font-medium text-[#71717A]">
                     Use at least 8 characters with uppercase, numbers & symbols.
                   </p>
                 </div>
@@ -543,13 +593,13 @@ export const UpdateProfilePopup = () => {
           </form>
 
           {/* FOOTER */}
-          <div className="border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-7">
+          <div className="border-t border-[#0D3B38]/10 bg-[#FAF9F6] px-5 py-4 sm:px-7">
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={handleClose}
                 disabled={loading}
-                className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-extrabold text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50 active:scale-95 disabled:opacity-50"
+                className="rounded-full border border-[#0D3B38]/18 bg-white px-6 py-3 text-sm font-extrabold text-[#0D3B38] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#FAF9F6] active:scale-95 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -558,16 +608,16 @@ export const UpdateProfilePopup = () => {
                 type="submit"
                 form="profile-update-form"
                 disabled={loading}
-                className="upp-save-shine group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-3 text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(37,99,235,0.3)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(37,99,235,0.42)] active:scale-95 disabled:opacity-60"
+                className="upp-luxury-save group inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-extrabold shadow-[0_14px_28px_-8px_rgba(13,59,56,0.4)] hover:-translate-y-0.5 active:scale-95 disabled:opacity-60"
               >
                 {loading ? (
                   <>
                     <Loader2 size={17} className="animate-spin" />
-                    Saving Changes...
+                    <span>Saving Changes...</span>
                   </>
                 ) : (
                   <>
-                    <Save size={17} />
+                    <Save size={16} />
                     <span>Save Changes</span>
                     <ArrowRight
                       size={16}
