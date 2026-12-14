@@ -83,18 +83,22 @@ export const MechanicDetails = () => {
   if (detailsLoading) {
     return (
       <div
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#eef6ff] via-white to-[#f0f7ff]"
+        style={{
+          fontFamily: "'Sora', sans-serif",
+          background:
+            "radial-gradient(circle at 15% 15%, #F0F5F3 0%, #FAF9F6 55%, #F5F2EA 100%)",
+        }}
+        className="flex min-h-screen items-center justify-center px-4"
       >
-        <div className="animate-bounce rounded-3xl border border-blue-100 bg-white px-10 py-8 text-center shadow-[0_20px_50px_rgba(37,99,235,0.12)]">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-md">
-            <Loader2 size={28} className="animate-spin" />
+        <div className="rounded-[28px] border border-[#0D3B38]/15 bg-white/95 px-10 py-9 text-center shadow-[0_24px_55px_-15px_rgba(13,59,56,0.16)]">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#EAB308]/45 bg-[#0D3B38] text-[#EAB308] shadow-lg">
+            <Loader2 size={30} className="animate-spin" />
           </div>
 
-          <p className="text-sm font-extrabold text-slate-800">
+          <p className="text-base font-extrabold text-[#141413]">
             Loading mechanic profile...
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#71717A]">
             Fetching verified credentials and reviews
           </p>
         </div>
@@ -106,24 +110,28 @@ export const MechanicDetails = () => {
   if (detailsError || !mechanicDetails) {
     return (
       <div
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#eef6ff] via-white to-[#f0f7ff] px-4"
+        style={{
+          fontFamily: "'Sora', sans-serif",
+          background:
+            "radial-gradient(circle at 15% 15%, #F0F5F3 0%, #FAF9F6 55%, #F5F2EA 100%)",
+        }}
+        className="flex min-h-screen items-center justify-center px-4"
       >
-        <div className="w-full max-w-sm rounded-3xl border border-blue-100 bg-white p-8 text-center shadow-[0_18px_45px_rgba(37,99,235,0.08)]">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+        <div className="w-full max-w-sm rounded-[28px] border border-[#0D3B38]/15 bg-white p-8 text-center shadow-[0_24px_55px_-15px_rgba(13,59,56,0.14)]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[#EAB308]/45 bg-[#0D3B38] text-[#EAB308]">
             <Wrench size={28} />
           </div>
 
-          <h2 className="mt-4 text-xl font-extrabold text-slate-900">
+          <h2 className="mt-4 text-xl font-extrabold text-[#141413]">
             Mechanic Not Found
           </h2>
 
-          <p className="mt-2 text-sm text-slate-500">{errorMessage}</p>
+          <p className="mt-2 text-sm text-[#71717A]">{errorMessage}</p>
 
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-6 py-2.5 text-sm font-bold text-white shadow-[0_10px_22px_rgba(37,99,235,0.28)] transition hover:-translate-y-0.5"
+            className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#EAB308]/45 bg-[#0D3B38] px-7 py-3 text-sm font-bold text-white shadow-[0_12px_26px_-8px_rgba(13,59,56,0.4)] transition hover:-translate-y-0.5 hover:bg-[#EAB308] hover:text-[#141413]"
           >
             <ArrowLeft size={16} />
             Go Back
@@ -160,45 +168,37 @@ export const MechanicDetails = () => {
       label: "Experience",
       value: `${mechanic.experience ?? "N/A"} Years`,
       icon: BriefcaseBusiness,
-      accent:
-        "bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white",
     },
     {
       label: "Service Charges",
       value: formatPrice(mechanic.serviceCharges),
       icon: IndianRupee,
-      accent:
-        "bg-sky-50 text-sky-600 group-hover:bg-sky-500 group-hover:text-white",
     },
     {
       label: "Customer Rating",
       value: `${averageRating} / 5`,
       icon: Star,
-      accent:
-        "bg-amber-50 text-amber-500 group-hover:bg-amber-500 group-hover:text-white",
     },
     {
       label: "Repairs Done",
       value: mechanic.completedRepairs ?? 0,
       icon: CheckCircle,
-      accent:
-        "bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white",
     },
   ];
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes mdSpringUp {
           0% {
             opacity: 0;
-            transform: translateY(32px) scale(0.96);
+            transform: translateY(28px) scale(0.97);
           }
           70% {
             opacity: 1;
-            transform: translateY(-4px) scale(1.004);
+            transform: translateY(-3px) scale(1.003);
           }
           100% {
             opacity: 1;
@@ -209,7 +209,7 @@ export const MechanicDetails = () => {
         @keyframes mdFadeSlide {
           from {
             opacity: 0;
-            transform: translateY(18px);
+            transform: translateY(16px);
           }
           to {
             opacity: 1;
@@ -217,14 +217,9 @@ export const MechanicDetails = () => {
           }
         }
 
-        @keyframes mdOrbitSpin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-
         @keyframes mdFloatSlow {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-7px); }
+          50% { transform: translateY(-6px); }
         }
 
         @keyframes mdShineSweep {
@@ -232,33 +227,86 @@ export const MechanicDetails = () => {
           55%, 100% { left: 150%; }
         }
 
+        .md-shell {
+          font-family: 'Sora', sans-serif;
+          background: radial-gradient(circle at 12% 10%, #F0F5F3 0%, #FAF9F6 50%, #F5F2EA 100%);
+          color: #141413;
+        }
+
+        .md-dots {
+          background-image: radial-gradient(rgba(13, 59, 56, 0.09) 1px, transparent 1px);
+          background-size: 26px 26px;
+        }
+
         .md-card-enter {
           animation: mdSpringUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        .md-stagger-1 { opacity: 0; animation: mdFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards; }
-        .md-stagger-2 { opacity: 0; animation: mdFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards; }
-        .md-stagger-3 { opacity: 0; animation: mdFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards; }
-        .md-stagger-4 { opacity: 0; animation: mdFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards; }
-
-        .md-orbit-cw {
-          animation: mdOrbitSpin 24s linear infinite;
-        }
-
-        .md-orbit-ccw {
-          animation: mdOrbitSpin 16s linear infinite reverse;
-        }
+        .md-stagger-1 { opacity: 0; animation: mdFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards; }
+        .md-stagger-2 { opacity: 0; animation: mdFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards; }
+        .md-stagger-3 { opacity: 0; animation: mdFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards; }
+        .md-stagger-4 { opacity: 0; animation: mdFadeSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards; }
 
         .md-rating-float {
-          animation: mdFloatSlow 3.6s ease-in-out infinite;
+          animation: mdFloatSlow 3.8s ease-in-out infinite;
         }
 
-        .md-cta-shimmer {
+        /* Stat Card Gold Underline Draw */
+        .md-stat-tile {
           position: relative;
           overflow: hidden;
         }
 
-        .md-cta-shimmer::after {
+        .md-stat-tile::after {
+          content: "";
+          position: absolute;
+          left: 16px;
+          right: 16px;
+          bottom: 0;
+          height: 2.5px;
+          border-radius: 2px 2px 0 0;
+          background: linear-gradient(90deg, #0D3B38, #EAB308);
+          transform: scaleX(0);
+          transform-origin: left;
+          transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .md-stat-tile:hover::after {
+          transform: scaleX(1);
+        }
+
+        /* Luxury Pill CTA (Forest Teal -> Gold Sweep + Shimmer) */
+        .md-cta-luxury {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+          border: 1.5px solid rgba(234, 179, 8, 0.55);
+          color: #FFFFFF;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      box-shadow 0.32s ease,
+                      color 0.3s ease;
+        }
+
+        .md-cta-luxury::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 0;
+        }
+
+        .md-cta-luxury:hover:not(:disabled)::before {
+          transform: translateX(0);
+        }
+
+        .md-cta-luxury:hover:not(:disabled) {
+          color: #141413;
+          box-shadow: 0 18px 36px -10px rgba(217, 119, 6, 0.5);
+        }
+
+        .md-cta-luxury::after {
           content: "";
           position: absolute;
           top: 0;
@@ -268,22 +316,24 @@ export const MechanicDetails = () => {
           background: linear-gradient(
             120deg,
             transparent,
-            rgba(255, 255, 255, 0.45),
+            rgba(255, 255, 255, 0.35),
             transparent
           );
           animation: mdShineSweep 3.4s infinite;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .md-cta-luxury > * {
+          position: relative;
+          z-index: 2;
         }
       `}</style>
 
       <NavBar />
 
-      <div
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#eef6ff] via-white to-[#f0f7ff] px-4 py-6 sm:py-8"
-      >
-        {/* Ambient Glow */}
-        <div className="pointer-events-none fixed -left-24 -top-24 h-96 w-96 animate-pulse rounded-full bg-blue-400/15 blur-3xl" />
-        <div className="pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 animate-pulse rounded-full bg-sky-400/15 blur-3xl" />
+      <div className="md-shell relative min-h-screen overflow-x-hidden px-4 py-6 sm:py-8">
+        <div className="md-dots pointer-events-none fixed inset-0 z-0" />
 
         <div className="relative z-10 mx-auto max-w-5xl">
           {/* Top Bar */}
@@ -291,18 +341,18 @@ export const MechanicDetails = () => {
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="group inline-flex items-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-xs transition-all duration-250 hover:-translate-x-1 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 hover:shadow-md"
+              className="group inline-flex items-center gap-2 rounded-full border border-[#0D3B38]/18 bg-white/95 px-4 py-2 text-sm font-bold text-[#0D3B38] shadow-xs transition-all duration-250 hover:-translate-x-1 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-white hover:shadow-md"
             >
               <ArrowLeft
-                size={17}
-                strokeWidth={2.4}
-                className="transition-transform duration-250 group-hover:-translate-x-1"
+                size={16}
+                strokeWidth={2.5}
+                className="transition-transform duration-250 group-hover:-translate-x-0.5 group-hover:text-[#EAB308]"
               />
               Back to Mechanics
             </button>
 
-            <span className="hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white px-3.5 py-1.5 text-xs font-bold text-blue-700 shadow-xs sm:inline-flex">
-              <ShieldCheck size={15} className="text-blue-600" />
+            <span className="hidden items-center gap-2 rounded-full border border-[#EAB308]/45 bg-[#0D3B38] px-4 py-1.5 text-xs font-bold text-white shadow-xs sm:inline-flex">
+              <ShieldCheck size={14} className="text-[#EAB308]" />
               Verified FixNear Specialist
             </span>
           </div>
@@ -311,98 +361,98 @@ export const MechanicDetails = () => {
           <div
             onMouseMove={handleHeroMouseMove}
             onMouseLeave={handleHeroMouseLeave}
-            className="md-card-enter overflow-hidden rounded-3xl border border-blue-100/90 bg-white shadow-[0_24px_60px_rgba(37,99,235,0.1)]"
+            className="md-card-enter overflow-hidden rounded-[30px] border border-[#0D3B38]/14 bg-white shadow-[0_26px_65px_-16px_rgba(13,59,56,0.16)]"
           >
-            {/* Hero Gradient Top Strip with Rotating Orbits */}
-            <div className="relative h-32 overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 sm:h-36">
-              <div className="md-orbit-cw pointer-events-none absolute -bottom-24 -right-16 h-64 w-64 rounded-full border-2 border-dashed border-white/25" />
-              <div className="md-orbit-ccw pointer-events-none absolute -bottom-14 -right-6 h-44 w-44 rounded-full border border-white/25" />
-              <div className="pointer-events-none absolute left-10 top-6 h-24 w-24 rounded-full bg-white/10 blur-xl" />
-            </div>
+            {/* Slim Top Accent Line */}
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#0D3B38] via-[#EAB308] to-[#0D3B38]" />
 
             {/* Profile Header Content */}
-            <div className="px-5 pb-6 sm:px-8">
+            <div className="px-5 pb-6 pt-6 sm:px-8 sm:pt-8">
               <div
                 style={{
                   transform: `perspective(1000px) rotateY(${heroTilt.x * 0.35}deg) rotateX(${heroTilt.y * 0.35}deg)`,
                   transition: "transform 0.2s ease-out",
                 }}
-                className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between"
+                className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                  {user.profilePhoto ? (
-                    <img
-                      src={user.profilePhoto}
-                      alt={user.name || "Mechanic"}
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                      className="h-24 w-24 rounded-3xl border-4 border-white bg-slate-50 object-cover shadow-[0_12px_28px_rgba(37,99,235,0.22)] transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28"
-                    />
-                  ) : (
-                    <div className="flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-white bg-gradient-to-br from-blue-50 to-sky-100 text-blue-600 shadow-[0_12px_28px_rgba(37,99,235,0.2)] transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28">
-                      <UserRound size={42} />
-                    </div>
-                  )}
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                  {/* Avatar */}
+                  <div className="shrink-0">
+                    {user.profilePhoto ? (
+                      <img
+                        src={user.profilePhoto}
+                        alt={user.name || "Mechanic"}
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                        className="h-24 w-24 rounded-3xl border-2 border-[#EAB308]/70 bg-[#FAF9F6] object-cover shadow-[0_12px_28px_-6px_rgba(13,59,56,0.2)] transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28"
+                      />
+                    ) : (
+                      <div className="flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-[#EAB308]/70 bg-[#0D3B38] text-[#EAB308] shadow-[0_12px_28px_-6px_rgba(13,59,56,0.2)] transition-transform duration-300 hover:scale-105 sm:h-28 sm:w-28">
+                        <UserRound size={42} />
+                      </div>
+                    )}
+                  </div>
 
-                  <div className="min-w-0 pt-1">
+                  {/* Badges, Name & Shop */}
+                  <div className="min-w-0">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       {mechanic.isApproved && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-blue-700">
-                          <ShieldCheck size={12} />
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#EAB308]/50 bg-[#0D3B38] px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#FEF08A]">
+                          <ShieldCheck size={12} className="text-[#EAB308]" />
                           VERIFIED
                         </span>
                       )}
 
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold tracking-wide ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wider ${
                           mechanic.isAvailable
-                            ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border border-amber-200 bg-amber-50 text-amber-700"
+                            ? "border border-[#10B981]/30 bg-[#10B981]/10 text-[#059669]"
+                            : "border border-[#D97706]/30 bg-[#FEF3C7] text-[#B45309]"
                         }`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
                             mechanic.isAvailable
-                              ? "animate-ping bg-emerald-500"
-                              : "bg-amber-500"
+                              ? "animate-ping bg-[#10B981]"
+                              : "bg-[#D97706]"
                           }`}
                         />
                         {mechanic.isAvailable ? "AVAILABLE NOW" : "UNAVAILABLE"}
                       </span>
                     </div>
 
-                    <h1 className="truncate text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                    <h1 className="truncate text-2xl font-extrabold tracking-tight text-[#141413] sm:text-3xl">
                       {user.name || "Mechanic"}
                     </h1>
 
-                    <p className="mt-0.5 text-sm font-bold text-blue-600">
+                    <p className="mt-0.5 text-sm font-bold text-[#0D3B38]">
                       {mechanic.shopName || "Authorized Repair Service"}
                     </p>
 
-                    <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                      <MapPin size={14} className="text-blue-600" />
+                    <div className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#71717A]">
+                      <MapPin size={14} className="text-[#D97706]" />
                       {address.city || "Location not available"}
                       {address.state ? `, ${address.state}` : ""}
                     </div>
                   </div>
                 </div>
 
-                {/* Floating Rating Pill */}
-                <div className="md-rating-float flex items-center gap-3 self-start rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50 to-orange-50/70 px-4 py-3 shadow-[0_8px_20px_rgba(245,158,11,0.12)] sm:self-end">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/20 text-amber-500">
-                    <Star size={20} fill="#f59e0b" />
+                {/* Floating Gold Rating Pill */}
+                <div className="md-rating-float flex items-center gap-3 self-start rounded-2xl border border-[#EAB308]/50 bg-[#FAF9F6] px-4 py-3 shadow-[0_12px_26px_-8px_rgba(217,119,6,0.22)] sm:self-center">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
+                    <Star size={19} fill="#EAB308" />
                   </div>
 
                   <div>
-                    <p className="text-base font-extrabold leading-none text-slate-900">
+                    <p className="text-base font-extrabold leading-none text-[#141413]">
                       {averageRating}
-                      <span className="text-xs font-semibold text-slate-500">
+                      <span className="text-xs font-semibold text-[#71717A]">
                         /5
                       </span>
                     </p>
 
-                    <p className="mt-1 text-[11px] font-bold text-slate-500">
+                    <p className="mt-1 text-[11px] font-bold text-[#3F3F46]">
                       {totalReviews} Reviews
                     </p>
                   </div>
@@ -410,13 +460,13 @@ export const MechanicDetails = () => {
               </div>
 
               {/* About */}
-              <div className="md-stagger-1 mt-6 rounded-2xl border border-blue-100/70 bg-gradient-to-r from-slate-50/90 to-blue-50/40 p-4 sm:p-5">
-                <h2 className="mb-1.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-600">
+              <div className="md-stagger-1 mt-6 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-4 sm:p-5">
+                <h2 className="mb-1.5 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[1.6px] text-[#D97706]">
                   <Sparkles size={13} />
                   About Specialist
                 </h2>
 
-                <p className="text-sm leading-6 text-slate-600">
+                <p className="text-sm leading-6 text-[#3F3F46]">
                   {mechanic.bio ||
                     "Experienced repair specialist committed to reliable, transparent, and timely doorstep service."}
                 </p>
@@ -432,21 +482,19 @@ export const MechanicDetails = () => {
                   return (
                     <div
                       key={index}
-                      className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_4px_15px_rgba(15,23,42,0.03)] transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_14px_28px_rgba(37,99,235,0.12)]"
+                      className="md-stat-tile group rounded-2xl border border-[#0D3B38]/12 bg-white p-4 shadow-[0_6px_18px_rgba(13,59,56,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0D3B38]/35 hover:shadow-[0_16px_30px_-10px_rgba(13,59,56,0.16)]"
                     >
                       <div className="mb-2.5 flex items-center gap-2.5">
-                        <div
-                          className={`flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 ${stat.accent}`}
-                        >
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D3B38]/8 text-[#0D3B38] transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-[#0D3B38] group-hover:text-[#EAB308]">
                           <Icon size={17} />
                         </div>
 
-                        <span className="text-xs font-semibold text-slate-500">
+                        <span className="text-xs font-semibold text-[#71717A]">
                           {stat.label}
                         </span>
                       </div>
 
-                      <p className="break-words text-lg font-extrabold text-slate-900">
+                      <p className="break-words text-lg font-extrabold text-[#141413]">
                         {stat.value}
                       </p>
                     </div>
@@ -456,17 +504,17 @@ export const MechanicDetails = () => {
             </div>
 
             {/* Details Grid */}
-            <div className="md-stagger-3 grid gap-8 border-t border-slate-100 px-5 py-7 sm:px-8 md:grid-cols-2">
+            <div className="md-stagger-3 grid gap-8 border-t border-[#0D3B38]/10 px-5 py-7 sm:px-8 md:grid-cols-2">
               {/* Left Column */}
               <div>
                 {/* Services */}
                 <div>
                   <div className="mb-3.5 flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
                       <Wrench size={16} />
                     </div>
 
-                    <h2 className="text-base font-extrabold text-slate-900">
+                    <h2 className="text-base font-extrabold text-[#141413]">
                       Services Offered
                     </h2>
                   </div>
@@ -476,13 +524,13 @@ export const MechanicDetails = () => {
                       mechanic.services.map((service, index) => (
                         <span
                           key={index}
-                          className="rounded-xl border border-blue-200/80 bg-blue-50/80 px-3.5 py-2 text-xs font-bold text-blue-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-600 hover:text-white hover:shadow-sm"
+                          className="rounded-full border border-[#0D3B38]/20 bg-[#0D3B38]/6 px-3.5 py-2 text-xs font-bold text-[#0D3B38] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#EAB308] hover:shadow-sm"
                         >
                           {service}
                         </span>
                       ))
                     ) : (
-                      <p className="text-sm text-slate-400">
+                      <p className="text-sm text-[#71717A]">
                         No services listed.
                       </p>
                     )}
@@ -492,11 +540,11 @@ export const MechanicDetails = () => {
                 {/* Skills */}
                 <div className="mt-7">
                   <div className="mb-3.5 flex items-center gap-2.5">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#EAB308]/45 bg-[#FEFCE8] text-[#D97706]">
                       <Award size={16} />
                     </div>
 
-                    <h2 className="text-base font-extrabold text-slate-900">
+                    <h2 className="text-base font-extrabold text-[#141413]">
                       Skills & Expertise
                     </h2>
                   </div>
@@ -506,13 +554,13 @@ export const MechanicDetails = () => {
                       mechanic.skills.map((skill, index) => (
                         <span
                           key={index}
-                          className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700"
+                          className="rounded-full border border-[#0D3B38]/14 bg-[#FAF9F6] px-3.5 py-2 text-xs font-semibold text-[#3F3F46] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#EAB308] hover:bg-[#FEFCE8] hover:text-[#141413]"
                         >
                           {skill}
                         </span>
                       ))
                     ) : (
-                      <p className="text-sm text-slate-400">
+                      <p className="text-sm text-[#71717A]">
                         No skills listed.
                       </p>
                     )}
@@ -524,38 +572,38 @@ export const MechanicDetails = () => {
               <div>
                 {/* Contact */}
                 <div>
-                  <h2 className="mb-3.5 text-base font-extrabold text-slate-900">
+                  <h2 className="mb-3.5 text-base font-extrabold text-[#141413]">
                     Contact Information
                   </h2>
 
                   <div className="space-y-3">
-                    <div className="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 transition-all duration-250 hover:border-blue-200 hover:bg-blue-50/40">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-xs transition-transform duration-250 group-hover:scale-110">
-                        <Phone size={17} />
+                    <div className="group flex items-center gap-3.5 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3.5 transition-all duration-250 hover:border-[#0D3B38]/35 hover:bg-white">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308] shadow-xs transition-transform duration-250 group-hover:scale-110">
+                        <Phone size={16} />
                       </div>
 
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold text-slate-400">
+                        <p className="text-[11px] font-semibold text-[#71717A]">
                           Phone Number
                         </p>
 
-                        <p className="break-all text-sm font-bold text-slate-800">
+                        <p className="break-all text-sm font-bold text-[#141413]">
                           {user.phone || "Not available"}
                         </p>
                       </div>
                     </div>
 
-                    <div className="group flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 transition-all duration-250 hover:border-blue-200 hover:bg-blue-50/40">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-xs transition-transform duration-250 group-hover:scale-110">
-                        <Mail size={17} />
+                    <div className="group flex items-center gap-3.5 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3.5 transition-all duration-250 hover:border-[#0D3B38]/35 hover:bg-white">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308] shadow-xs transition-transform duration-250 group-hover:scale-110">
+                        <Mail size={16} />
                       </div>
 
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold text-slate-400">
+                        <p className="text-[11px] font-semibold text-[#71717A]">
                           Email Address
                         </p>
 
-                        <p className="break-all text-sm font-bold text-slate-800">
+                        <p className="break-all text-sm font-bold text-[#141413]">
                           {user.email || "Not available"}
                         </p>
                       </div>
@@ -565,22 +613,22 @@ export const MechanicDetails = () => {
 
                 {/* Address */}
                 <div className="mt-6">
-                  <h2 className="mb-3.5 text-base font-extrabold text-slate-900">
+                  <h2 className="mb-3.5 text-base font-extrabold text-[#141413]">
                     Shop Address
                   </h2>
 
-                  <div className="group flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 transition-all duration-250 hover:border-blue-200 hover:bg-blue-50/40">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-xs transition-transform duration-250 group-hover:scale-110">
-                      <MapPin size={18} />
+                  <div className="group flex items-start gap-3.5 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3.5 transition-all duration-250 hover:border-[#0D3B38]/35 hover:bg-white">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308] shadow-xs transition-transform duration-250 group-hover:scale-110">
+                      <MapPin size={17} />
                     </div>
 
                     <div>
-                      <p className="text-sm font-medium leading-6 text-slate-700">
+                      <p className="text-sm font-medium leading-6 text-[#3F3F46]">
                         {fullAddress || "Address not available"}
                       </p>
 
-                      <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-blue-600">
-                        <Navigation size={12} />
+                      <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-bold text-[#0D3B38]">
+                        <Navigation size={12} className="text-[#D97706]" />
                         Registered workshop location
                       </p>
                     </div>
@@ -590,22 +638,22 @@ export const MechanicDetails = () => {
             </div>
 
             {/* Reviews & Ratings */}
-            <div className="md-stagger-4 border-t border-slate-100 px-5 py-7 sm:px-8">
+            <div className="md-stagger-4 border-t border-[#0D3B38]/10 px-5 py-7 sm:px-8">
               <div className="mb-5 flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                  <MessageSquare size={17} />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
+                  <MessageSquare size={16} />
                 </div>
 
-                <h2 className="text-base font-extrabold text-slate-900">
+                <h2 className="text-base font-extrabold text-[#141413]">
                   Reviews & Ratings
                 </h2>
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
                 {/* Rating Summary */}
-                <div className="flex flex-col justify-center rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/70 via-sky-50/40 to-white p-6">
+                <div className="flex flex-col justify-center rounded-2xl border border-[#EAB308]/40 bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] p-6 text-white shadow-[0_14px_30px_-10px_rgba(13,59,56,0.35)]">
                   <div className="flex items-center gap-4">
-                    <h3 className="text-4xl font-extrabold text-slate-900">
+                    <h3 className="text-4xl font-extrabold text-[#EAB308]">
                       {averageRating}
                     </h3>
 
@@ -617,28 +665,28 @@ export const MechanicDetails = () => {
                             size={17}
                             fill={
                               star <= Math.round(averageRating)
-                                ? "#f59e0b"
+                                ? "#EAB308"
                                 : "none"
                             }
-                            className="text-amber-500 transition-transform duration-200 hover:scale-125"
+                            className="text-[#EAB308] transition-transform duration-200 hover:scale-125"
                           />
                         ))}
                       </div>
 
-                      <p className="mt-1 text-xs font-semibold text-slate-500">
+                      <p className="mt-1 text-xs font-semibold text-white/70">
                         Out of 5 stars
                       </p>
                     </div>
                   </div>
 
-                  <p className="mt-4 text-sm font-bold text-slate-700">
+                  <p className="mt-4 text-sm font-bold text-[#FEF08A]">
                     Based on {totalReviews} Customer Reviews
                   </p>
                 </div>
 
                 {/* Customer Feedback */}
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
-                  <h3 className="mb-3 text-sm font-extrabold text-slate-800">
+                <div className="rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-5">
+                  <h3 className="mb-3 text-sm font-extrabold text-[#141413]">
                     Customer Feedback
                   </h3>
 
@@ -647,27 +695,27 @@ export const MechanicDetails = () => {
                       {reviewItems.map((review, index) => (
                         <div
                           key={review._id || index}
-                          className="border-b border-slate-100 pb-3 last:border-0 last:pb-0"
+                          className="border-b border-[#0D3B38]/10 pb-3 last:border-0 last:pb-0"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-bold text-slate-800">
+                            <p className="text-sm font-bold text-[#141413]">
                               {review.user?.name || "Customer"}
                             </p>
 
-                            <div className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2 py-0.5">
+                            <div className="inline-flex items-center gap-1 rounded-full bg-[#0D3B38] px-2.5 py-0.5">
                               <Star
-                                size={12}
-                                fill="#f59e0b"
-                                className="text-amber-500"
+                                size={11}
+                                fill="#EAB308"
+                                className="text-[#EAB308]"
                               />
 
-                              <span className="text-xs font-bold text-amber-800">
+                              <span className="text-xs font-bold text-[#FEF08A]">
                                 {review.rating}/5
                               </span>
                             </div>
                           </div>
 
-                          <p className="mt-2 text-xs leading-5 text-slate-600">
+                          <p className="mt-2 text-xs leading-5 text-[#3F3F46]">
                             {review.comment}
                           </p>
                         </div>
@@ -675,15 +723,15 @@ export const MechanicDetails = () => {
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center py-6 text-center">
-                      <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
-                        <MessageSquare size={22} />
+                      <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#0D3B38]/12 bg-white text-[#71717A]">
+                        <MessageSquare size={21} />
                       </div>
 
-                      <p className="text-sm font-bold text-slate-700">
+                      <p className="text-sm font-bold text-[#141413]">
                         No reviews yet
                       </p>
 
-                      <p className="mt-1 text-xs text-slate-400">
+                      <p className="mt-1 text-xs text-[#71717A]">
                         Customer feedback will appear here after completed jobs.
                       </p>
                     </div>
@@ -692,15 +740,15 @@ export const MechanicDetails = () => {
               </div>
             </div>
 
-            {/* Liquid Shimmer Booking Footer */}
-            <div className="border-t border-blue-100/80 bg-gradient-to-r from-blue-50/80 via-sky-50/50 to-white px-5 py-5 sm:px-8">
+            {/* Luxury Booking Footer */}
+            <div className="border-t border-[#0D3B38]/12 bg-gradient-to-r from-[#FAF9F6] via-[#F0F5F3] to-[#FAF9F6] px-5 py-5 sm:px-8">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="text-base font-extrabold text-slate-900">
+                  <h2 className="text-base font-extrabold text-[#141413]">
                     Need a quick doorstep repair?
                   </h2>
 
-                  <p className="mt-0.5 text-xs font-medium text-slate-500">
+                  <p className="mt-0.5 text-xs font-medium text-[#71717A]">
                     Book {user.name || "this mechanic"} now for fast inspection
                     and service.
                   </p>
@@ -710,22 +758,24 @@ export const MechanicDetails = () => {
                   type="button"
                   onClick={handleBookService}
                   disabled={!mechanic.isAvailable}
-                  className="md-cta-shimmer group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-7 py-3.5 text-sm font-bold text-white shadow-[0_12px_26px_rgba(37,99,235,0.32)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(37,99,235,0.42)] active:scale-98 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
+                  className="md-cta-luxury group inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-4 text-sm font-bold shadow-[0_14px_30px_-8px_rgba(13,59,56,0.4)] hover:-translate-y-1 active:scale-98 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
                 >
                   <CalendarCheck
                     size={18}
                     className="transition-transform duration-300 group-hover:scale-110"
                   />
 
-                  {mechanic.isAvailable
-                    ? "Book Service Now"
-                    : "Currently Unavailable"}
+                  <span>
+                    {mechanic.isAvailable
+                      ? "Book Service Now"
+                      : "Currently Unavailable"}
+                  </span>
                 </button>
               </div>
             </div>
           </div>
 
-          <p className="mt-4 text-center text-xs font-medium text-slate-400">
+          <p className="mt-4 text-center text-xs font-medium text-[#71717A]">
             Final service charges may depend on repair requirements and on-site
             inspection.
           </p>

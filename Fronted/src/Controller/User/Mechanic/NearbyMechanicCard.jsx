@@ -52,12 +52,49 @@ export const NearbyMechanicCard = ({ mechanic, address, distance }) => {
   return (
     <>
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+
         @keyframes nmcShimmer {
           0% { transform: translateX(-140%) skewX(-18deg); }
           55%, 100% { transform: translateX(260%) skewX(-18deg); }
         }
 
-        .nmc-btn-shine::before {
+        .nmc-card {
+          font-family: 'Sora', sans-serif;
+        }
+
+        /* Luxury Pill CTA (Forest Teal -> Metallic Gold Sweep + Shimmer) */
+        .nmc-luxury-btn {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+          border: 1px solid rgba(234, 179, 8, 0.5);
+          color: #FFFFFF;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      box-shadow 0.32s ease,
+                      color 0.3s ease;
+        }
+
+        .nmc-luxury-btn::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 0;
+        }
+
+        .nmc-luxury-btn:hover::before {
+          transform: translateX(0);
+        }
+
+        .nmc-luxury-btn:hover {
+          color: #141413;
+          box-shadow: 0 14px 28px -8px rgba(217, 119, 6, 0.45);
+        }
+
+        .nmc-luxury-btn::after {
           content: "";
           position: absolute;
           top: 0;
@@ -67,53 +104,69 @@ export const NearbyMechanicCard = ({ mechanic, address, distance }) => {
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.42),
+            rgba(255, 255, 255, 0.35),
             transparent
           );
           animation: nmcShimmer 3.2s infinite;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .nmc-luxury-btn > * {
+          position: relative;
+          z-index: 2;
         }
       `}</style>
 
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_10px_30px_rgba(37,99,235,0.06)] transition-all duration-300 ease-out hover:-translate-y-2 hover:border-blue-300 hover:shadow-[0_24px_50px_rgba(37,99,235,0.16)]"
+        className="nmc-card group relative flex h-full flex-col justify-between overflow-hidden rounded-[28px] border border-[#0D3B38]/14 bg-white shadow-[0_14px_35px_-12px_rgba(13,59,56,0.1)] transition-all duration-300 ease-out hover:-translate-y-2 hover:border-[#EAB308]/70 hover:shadow-[0_26px_55px_-14px_rgba(13,59,56,0.22)]"
       >
-        {/* Top Gradient Accent Bar */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400" />
+        {/* Top Metallic Gold Accent Bar */}
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#0D3B38] via-[#EAB308] to-[#0D3B38]" />
 
         {/* Cursor Spotlight Glow */}
         <div
           className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
           style={{
             opacity: spotlight.active ? 1 : 0,
-            background: `radial-gradient(280px circle at ${spotlight.x}% ${spotlight.y}%, rgba(37, 99, 235, 0.08), transparent 70%)`,
+            background: `radial-gradient(290px circle at ${spotlight.x}% ${spotlight.y}%, rgba(234, 179, 8, 0.11), transparent 70%)`,
           }}
         />
 
         <div className="relative z-20">
-          {/* PROFILE HEADER */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-blue-50/95 via-sky-50/80 to-indigo-50/60 px-5 pb-5 pt-4">
-            {/* Decorative Animated Orbit Ring */}
-            <div className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full border border-dashed border-blue-300/50 transition-transform duration-700 ease-out group-hover:rotate-90 group-hover:scale-110" />
+          {/* PROFILE HEADER (Deep Forest Teal) */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] px-5 pb-5 pt-4 text-white">
+            {/* Subtle Gold Dot Pattern */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(234, 179, 8, 0.28) 1px, transparent 1px)",
+                backgroundSize: "18px 18px",
+              }}
+            />
+
+            {/* Decorative Animated Gold Orbit Ring */}
+            <div className="pointer-events-none absolute -bottom-12 -right-12 h-32 w-32 rounded-full border border-dashed border-[#EAB308]/35 transition-transform duration-700 ease-out group-hover:rotate-90 group-hover:scale-110" />
 
             {/* Top Row: Status + Rating */}
-            <div className="mb-3.5 flex items-center justify-between gap-2">
+            <div className="relative z-10 mb-3.5 flex items-center justify-between gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border bg-white/95 px-2.5 py-1 text-[10px] font-extrabold tracking-wide shadow-2xs ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-extrabold tracking-wider backdrop-blur-sm ${
                   mechanic?.isAvailable
-                    ? "border-emerald-200 text-emerald-700"
-                    : "border-amber-200 text-amber-700"
+                    ? "border-[#10B981]/40 bg-[#10B981]/15 text-[#A7F3D0]"
+                    : "border-[#EAB308]/40 bg-[#EAB308]/15 text-[#FEF08A]"
                 }`}
               >
                 <span className="relative flex h-2 w-2">
                   {mechanic?.isAvailable && (
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75" />
                   )}
                   <span
                     className={`relative inline-flex h-2 w-2 rounded-full ${
-                      mechanic?.isAvailable ? "bg-emerald-500" : "bg-amber-500"
+                      mechanic?.isAvailable ? "bg-[#10B981]" : "bg-[#EAB308]"
                     }`}
                   />
                 </span>
@@ -121,20 +174,20 @@ export const NearbyMechanicCard = ({ mechanic, address, distance }) => {
               </span>
 
               {rating != null && Number(rating) > 0 && (
-                <div className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-slate-800 shadow-2xs">
-                  <Star size={12} fill="#f59e0b" className="text-amber-500" />
+                <div className="inline-flex items-center gap-1 rounded-full border border-[#EAB308]/50 bg-[#EAB308]/15 px-2.5 py-1 text-[11px] font-extrabold text-[#FEF08A] backdrop-blur-sm">
+                  <Star size={12} fill="#EAB308" className="text-[#EAB308]" />
                   <span>{Number(rating).toFixed(1)}</span>
                 </div>
               )}
             </div>
 
             {/* Avatar + Name + Shop */}
-            <div className="flex items-center gap-3.5">
+            <div className="relative z-10 flex items-center gap-3.5">
               {profilePhoto ? (
                 <img
                   src={profilePhoto}
                   alt={mechanicName}
-                  className="h-16 w-16 shrink-0 rounded-2xl border-2 border-white object-cover shadow-[0_8px_20px_rgba(37,99,235,0.18)] transition-transform duration-300 group-hover:scale-105"
+                  className="h-16 w-16 shrink-0 rounded-2xl border-2 border-[#EAB308]/70 bg-[#FAF9F6] object-cover shadow-[0_10px_22px_rgba(0,0,0,0.28)] transition-transform duration-300 group-hover:scale-105"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                     if (e.currentTarget.nextElementSibling) {
@@ -146,31 +199,31 @@ export const NearbyMechanicCard = ({ mechanic, address, distance }) => {
 
               <div
                 style={{ display: profilePhoto ? "none" : "flex" }}
-                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-white bg-white text-blue-600 shadow-[0_8px_20px_rgba(37,99,235,0.15)] transition-transform duration-300 group-hover:scale-105"
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-[#EAB308]/60 bg-[#FAF9F6] text-[#0D3B38] shadow-[0_10px_22px_rgba(0,0,0,0.25)] transition-transform duration-300 group-hover:scale-105"
               >
-                <UserRound size={30} />
+                <UserRound size={29} />
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <h3 className="truncate text-base font-extrabold text-slate-900 transition-colors duration-200 group-hover:text-blue-700 sm:text-lg">
+                  <h3 className="truncate text-base font-extrabold text-white transition-colors duration-200 group-hover:text-[#FEF08A] sm:text-lg">
                     {mechanicName}
                   </h3>
                   {mechanic?.isApproved && (
                     <ShieldCheck
                       size={16}
-                      className="shrink-0 text-blue-600"
+                      className="shrink-0 text-[#EAB308]"
                       title="Verified Mechanic"
                     />
                   )}
                 </div>
 
-                <p className="mt-0.5 truncate text-xs font-bold text-blue-600">
+                <p className="mt-0.5 truncate text-xs font-bold text-[#FEF08A]/90">
                   {mechanic?.shopName || "Repair Service"}
                 </p>
 
-                <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-slate-500">
-                  <MapPin size={13} className="shrink-0 text-blue-600" />
+                <div className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-white/75">
+                  <MapPin size={13} className="shrink-0 text-[#EAB308]" />
                   <span className="truncate">
                     {address?.city || "Location unavailable"}
                     {address?.state ? `, ${address.state}` : ""}
@@ -183,10 +236,10 @@ export const NearbyMechanicCard = ({ mechanic, address, distance }) => {
           {/* MAIN DETAILS */}
           <div className="p-5">
             {/* SERVICES */}
-            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold text-slate-700">
+            <div className="mb-2.5 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#0D3B38]">
               <Wrench
-                size={14}
-                className="text-blue-600 transition-transform duration-300 group-hover:-rotate-12"
+                size={13}
+                className="text-[#D97706] transition-transform duration-300 group-hover:-rotate-12"
               />
               Services Offered
             </div>
@@ -197,20 +250,20 @@ export const NearbyMechanicCard = ({ mechanic, address, distance }) => {
                   {services.slice(0, 2).map((service, index) => (
                     <span
                       key={index}
-                      className="rounded-lg border border-blue-100 bg-blue-50/80 px-2.5 py-1 text-[11px] font-bold text-blue-700 transition-colors duration-200 group-hover:border-blue-200 group-hover:bg-blue-50"
+                      className="rounded-full border border-[#0D3B38]/16 bg-[#0D3B38]/6 px-3 py-1 text-[11px] font-bold text-[#0D3B38] transition-colors duration-200 group-hover:border-[#0D3B38]/30 group-hover:bg-[#0D3B38]/10"
                     >
                       {service}
                     </span>
                   ))}
 
                   {services.length > 2 && (
-                    <span className="rounded-lg border border-sky-100 bg-sky-50 px-2.5 py-1 text-[11px] font-extrabold text-sky-700">
+                    <span className="rounded-full border border-[#EAB308]/45 bg-[#FEFCE8] px-2.5 py-1 text-[11px] font-extrabold text-[#B45309]">
                       +{services.length - 2} more
                     </span>
                   )}
                 </>
               ) : (
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-[#71717A]">
                   Services not specified
                 </span>
               )}
@@ -218,24 +271,24 @@ export const NearbyMechanicCard = ({ mechanic, address, distance }) => {
 
             {/* PRICE AND EXPERIENCE */}
             <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 transition-all duration-250 group-hover:border-blue-100 group-hover:bg-blue-50/35">
-                <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                  <IndianRupee size={13} className="text-blue-600" />
+              <div className="rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3 transition-all duration-250 group-hover:border-[#EAB308]/50 group-hover:bg-white">
+                <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#71717A]">
+                  <IndianRupee size={13} className="text-[#0D3B38]" />
                   Service Charges
                 </div>
 
-                <div className="text-base font-extrabold text-slate-900">
+                <div className="text-base font-extrabold text-[#141413]">
                   {formatPrice(mechanic?.serviceCharges)}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3 transition-all duration-250 group-hover:border-blue-100 group-hover:bg-blue-50/35">
-                <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                  <BriefcaseBusiness size={13} className="text-sky-600" />
+              <div className="rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3 transition-all duration-250 group-hover:border-[#EAB308]/50 group-hover:bg-white">
+                <div className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-[#71717A]">
+                  <BriefcaseBusiness size={13} className="text-[#D97706]" />
                   Experience
                 </div>
 
-                <div className="text-base font-extrabold text-slate-900">
+                <div className="text-base font-extrabold text-[#141413]">
                   {mechanic?.experience != null
                     ? `${mechanic.experience} years`
                     : "Not specified"}
@@ -246,9 +299,9 @@ export const NearbyMechanicCard = ({ mechanic, address, distance }) => {
         </div>
 
         {/* FOOTER */}
-        <div className="relative z-20 flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-5 py-3.5">
-          <div className="flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-xs font-bold text-slate-600 shadow-2xs">
-            <Navigation size={13} className="shrink-0 text-blue-600" />
+        <div className="relative z-20 flex items-center justify-between gap-3 border-t border-[#0D3B38]/10 bg-[#FAF9F6] px-5 py-3.5">
+          <div className="flex items-center gap-1.5 rounded-full border border-[#0D3B38]/14 bg-white px-3 py-1.5 text-xs font-bold text-[#3F3F46] shadow-2xs">
+            <Navigation size={13} className="shrink-0 text-[#D97706]" />
             <span>{formatDistance(distance)}</span>
           </div>
 
@@ -257,7 +310,7 @@ export const NearbyMechanicCard = ({ mechanic, address, distance }) => {
             onClick={() => {
               navigate(`/mechanic-detail/${mechanic?._id}`);
             }}
-            className="nmc-btn-shine relative inline-flex items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_18px_rgba(37,99,235,0.26)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_rgba(37,99,235,0.38)] active:scale-95"
+            className="nmc-luxury-btn inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4.5 py-2.5 text-xs font-bold shadow-[0_10px_20px_-6px_rgba(13,59,56,0.35)] hover:-translate-y-0.5 active:scale-95"
           >
             <span>View Details</span>
             <ArrowRight
