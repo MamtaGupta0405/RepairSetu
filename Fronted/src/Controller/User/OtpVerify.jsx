@@ -14,23 +14,13 @@ export const OtpVerify = () => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(60);
   const [isResending, setIsResending] = useState(false);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
   const inputRefs = useRef([]);
 
   const { loading } = useSelector((state) => state.userReducer);
 
-  // Subtle 3D interactive tilt for the left showcase card
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * -10;
-    setTilt({ x, y });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ x: 0, y: 0 });
-  };
+  const filledCount = otp.filter(Boolean).length;
+  const isComplete = filledCount === 6;
 
   // Countdown timer
   useEffect(() => {
@@ -133,13 +123,8 @@ export const OtpVerify = () => {
 
       toast.success(result.message || "New OTP sent successfully!");
 
-      // Clear previous OTP
       setOtp(["", "", "", "", "", ""]);
-
-      // Restart countdown after successful API response
       setTimer(60);
-
-      // Focus first input
       inputRefs.current[0]?.focus();
     } catch (error) {
       toast.error(error?.message || "Unable to resend OTP");
@@ -148,924 +133,829 @@ export const OtpVerify = () => {
     }
   };
 
+  const ringCircumference = 2 * Math.PI * 14;
+  const ringOffset = ringCircumference - (timer / 60) * ringCircumference;
+
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
-        * {
+        .ov-layout, .ov-layout * {
           box-sizing: border-box;
           margin: 0;
           padding: 0;
         }
 
-        .fn-wrapper {
+        .ov-layout {
+          --teal: #0D3B38;
+          --teal-deep: #072624;
+          --teal-mid: #134E4A;
+          --ink: #141413;
+          --steel: #3F3F46;
+          --muted: #71717A;
+          --paper: #FAF9F6;
+          --gold: #D97706;
+          --gold-bright: #EAB308;
+          --emerald: #10B981;
+
           min-height: 100vh;
           width: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 24px;
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          background: linear-gradient(125deg, #eef6ff 0%, #ffffff 48%, #f3f0ff 100%);
-          position: relative;
-          overflow: hidden;
-        }
-
-        /* Animated Floating Background Shapes */
-        .fn-bg-shape {
-          position: absolute;
-          border-radius: 50%;
-          filter: blur(65px);
-          z-index: 0;
-          animation: auroraDrift 11s infinite alternate ease-in-out;
-        }
-
-        .shape-1 {
-          width: 420px;
-          height: 420px;
-          background: rgba(59, 130, 246, 0.22);
-          top: -110px;
-          left: -90px;
-        }
-
-        .shape-2 {
-          width: 380px;
-          height: 380px;
-          background: rgba(99, 102, 241, 0.2);
-          bottom: -100px;
-          right: -70px;
-          animation-delay: -4s;
-        }
-
-        .shape-3 {
-          width: 240px;
-          height: 240px;
-          background: rgba(14, 165, 233, 0.18);
-          top: 60%;
-          left: 12%;
-          animation-duration: 14s;
-        }
-
-        @keyframes auroraDrift {
-          0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-          50% { transform: translate(35px, -30px) scale(1.1) rotate(8deg); }
-          100% { transform: translate(-20px, 25px) scale(0.95) rotate(-5deg); }
-        }
-
-        /* Floating Micro Particles in Background */
-        .fn-float-badge {
-          position: absolute;
-          z-index: 1;
-          background: rgba(255, 255, 255, 0.85);
-          backdrop-filter: blur(8px);
-          border: 1px solid rgba(37, 99, 235, 0.14);
-          box-shadow: 0 10px 25px rgba(37, 99, 235, 0.08);
-          border-radius: 16px;
-          padding: 10px 14px;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-size: 12px;
-          font-weight: 700;
-          color: #1e3a8a;
-          pointer-events: none;
-        }
-
-        .badge-top-right {
-          top: 34px;
-          right: 45px;
-          animation: bobbing 4.5s ease-in-out infinite;
-        }
-
-        .badge-bottom-left {
-          bottom: 34px;
-          left: 45px;
-          animation: bobbing 5.2s ease-in-out infinite reverse;
-        }
-
-        @keyframes bobbing {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50% { transform: translateY(-12px) rotate(2deg); }
-        }
-
-        /* Main Card with Spring Entrance */
-        .fn-card-shell {
-          position: relative;
-          z-index: 2;
-          width: 100%;
-          max-width: 1080px;
           display: grid;
-          grid-template-columns: 1.02fr 0.98fr;
-          background: rgba(255, 255, 255, 0.96);
-          border-radius: 30px;
-          border: 1.5px solid #e2e8f0;
-          box-shadow:
-            0 28px 70px rgba(37, 99, 235, 0.11),
-            0 8px 20px rgba(15, 23, 42, 0.04);
-          overflow: hidden;
-          animation: springCardIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          grid-template-columns: 0.92fr 1.08fr;
+          font-family: 'Sora', sans-serif;
+          background: var(--paper);
+          color: var(--ink);
+          overflow-x: hidden;
         }
 
-        @keyframes springCardIn {
-          0% {
-            opacity: 0;
-            transform: translateY(40px) scale(0.94);
-          }
-          70% {
-            opacity: 1;
-            transform: translateY(-4px) scale(1.005);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
-        }
-
-        /* Left Interactive Animated Showcase */
-        .fn-left-hero {
-          padding: 46px 42px;
-          background: linear-gradient(145deg, #2563eb 0%, #3b82f6 45%, #0ea5e9 100%);
-          color: #ffffff;
+        /* ================= LEFT VAULT STAGE ================= */
+        .ov-vault {
+          position: relative;
+          background: linear-gradient(155deg, var(--teal-deep) 0%, var(--teal) 52%, var(--teal-mid) 100%);
+          color: #FFFFFF;
+          padding: 38px 46px;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          position: relative;
           overflow: hidden;
-          perspective: 1000px;
         }
 
-        .fn-left-hero::before {
+        /* Architectural Diagonal Grid Lines */
+        .ov-vault-grid {
+          position: absolute;
+          inset: 0;
+          background-image:
+            linear-gradient(rgba(234, 179, 8, 0.06) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(234, 179, 8, 0.06) 1px, transparent 1px);
+          background-size: 38px 38px;
+          mask-image: radial-gradient(circle at 35% 45%, #000 18%, transparent 78%);
+          -webkit-mask-image: radial-gradient(circle at 35% 45%, #000 18%, transparent 78%);
+          pointer-events: none;
+        }
+
+        /* Rotating Concentric Dial Rings */
+        .ov-dial {
+          position: absolute;
+          right: -130px;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 440px;
+          height: 440px;
+          pointer-events: none;
+        }
+
+        .ov-dial-ring {
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          border: 1.5px dashed rgba(234, 179, 8, 0.28);
+          animation: dialSpin 34s linear infinite;
+        }
+
+        .ov-dial-ring.r2 {
+          inset: 46px;
+          border-style: solid;
+          border-color: rgba(255, 255, 255, 0.08);
+          animation: dialSpin 22s linear infinite reverse;
+        }
+
+        .ov-dial-ring.r3 {
+          inset: 96px;
+          border: 1px dashed rgba(16, 185, 129, 0.35);
+          animation: dialSpin 16s linear infinite;
+        }
+
+        @keyframes dialSpin {
+          from { transform: rotate(0deg); }
+          to   { transform: rotate(360deg); }
+        }
+
+        /* Brand Header */
+        .ov-brand {
+          position: relative;
+          z-index: 2;
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          font-size: 22px;
+          font-weight: 800;
+          letter-spacing: -0.6px;
+          color: #FFFFFF;
+          text-decoration: none;
+          animation: slideInLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .ov-brand-badge {
+          width: 42px;
+          height: 42px;
+          border-radius: 14px;
+          background: rgba(234, 179, 8, 0.14);
+          border: 1px solid rgba(234, 179, 8, 0.45);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--gold-bright);
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+        }
+
+        .ov-brand span { color: var(--gold-bright); }
+
+        @keyframes slideInLeft {
+          from { opacity: 0; transform: translateX(-22px); }
+          to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Center Security Showcase */
+        .ov-vault-center {
+          position: relative;
+          z-index: 2;
+          max-width: 410px;
+          margin: 32px 0;
+          animation: slideInLeft 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+        }
+
+        .ov-shield-orb {
+          position: relative;
+          width: 72px;
+          height: 72px;
+          border-radius: 22px;
+          background: linear-gradient(135deg, rgba(234, 179, 8, 0.22), rgba(16, 185, 129, 0.16));
+          border: 1.5px solid rgba(234, 179, 8, 0.5);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--gold-bright);
+          margin-bottom: 24px;
+          box-shadow: 0 18px 36px rgba(0, 0, 0, 0.25);
+          animation: floatOrb 4s ease-in-out infinite;
+        }
+
+        .ov-shield-orb::after {
           content: "";
           position: absolute;
-          top: -50%;
-          left: -50%;
-          width: 200%;
-          height: 200%;
-          background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.18), transparent 55%);
-          animation: sweepGlow 9s ease-in-out infinite alternate;
-          pointer-events: none;
+          inset: -6px;
+          border-radius: 26px;
+          border: 1px solid rgba(234, 179, 8, 0.3);
+          animation: pulseAura 2.6s ease-out infinite;
         }
 
-        @keyframes sweepGlow {
-          0% { transform: translate(-10%, -10%); }
-          100% { transform: translate(12%, 12%); }
-        }
-
-        /* Orbiting Rings */
-        .fn-orbit {
-          position: absolute;
-          border-radius: 50%;
-          border: 1.5px dashed rgba(255, 255, 255, 0.22);
-          pointer-events: none;
-        }
-
-        .orbit-1 {
-          width: 320px;
-          height: 320px;
-          right: -120px;
-          bottom: -120px;
-          animation: rotateOrbit 22s linear infinite;
-        }
-
-        .orbit-2 {
-          width: 210px;
-          height: 210px;
-          right: -65px;
-          bottom: -65px;
-          border-style: solid;
-          border-color: rgba(255, 255, 255, 0.15);
-          animation: rotateOrbit 15s linear infinite reverse;
-        }
-
-        @keyframes rotateOrbit {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-
-        .fn-logo-wrap {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          font-size: 27px;
-          font-weight: 800;
-          letter-spacing: -0.6px;
-          position: relative;
-          z-index: 2;
-        }
-
-        .fn-logo-box {
-          width: 46px;
-          height: 46px;
-          border-radius: 15px;
-          background: rgba(255, 255, 255, 0.22);
-          backdrop-filter: blur(10px);
-          border: 1px solid rgba(255, 255, 255, 0.35);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-          animation: wrenchWiggle 3.5s ease-in-out infinite;
-        }
-
-        @keyframes wrenchWiggle {
-          0%, 100% { transform: rotate(0deg) scale(1); }
-          25% { transform: rotate(-10deg) scale(1.06); }
-          50% { transform: rotate(8deg) scale(1.06); }
-          75% { transform: rotate(-4deg) scale(1); }
-        }
-
-        .fn-logo-wrap span {
-          color: #bae6fd;
-        }
-
-        /* 3D Interactive Card Inside Left Panel */
-        .fn-tilt-stage {
-          margin: 30px 0;
-          position: relative;
-          z-index: 2;
-          transition: transform 0.2s ease-out;
-        }
-
-        .fn-live-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          background: rgba(255, 255, 255, 0.18);
-          border: 1px solid rgba(255, 255, 255, 0.3);
-          padding: 6px 14px;
-          border-radius: 999px;
-          font-size: 12px;
-          font-weight: 700;
-          margin-bottom: 18px;
-          backdrop-filter: blur(6px);
-        }
-
-        .fn-pulse-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          background: #4ade80;
-          box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
-          animation: dotPulse 1.8s infinite;
-        }
-
-        @keyframes dotPulse {
-          0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
-          70% { box-shadow: 0 0 0 9px rgba(74, 222, 128, 0); }
-          100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
-        }
-
-        .fn-tilt-stage h1 {
-          font-size: 36px;
-          line-height: 1.22;
-          font-weight: 800;
-          margin-bottom: 14px;
-          letter-spacing: -0.6px;
-        }
-
-        .fn-tilt-stage p {
-          font-size: 14.5px;
-          line-height: 1.7;
-          color: #e0f2fe;
-          max-width: 380px;
-        }
-
-        /* Animated Floating Feature Cards */
-        .fn-cards-row {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 14px;
-          margin-top: 28px;
-        }
-
-        .fn-glass-tile {
-          background: rgba(255, 255, 255, 0.15);
-          border: 1px solid rgba(255, 255, 255, 0.28);
-          backdrop-filter: blur(10px);
-          border-radius: 18px;
-          padding: 15px;
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-          animation: tileFloat 4s ease-in-out infinite;
-        }
-
-        .fn-glass-tile:nth-child(2) {
-          animation-delay: -2s;
-        }
-
-        @keyframes tileFloat {
+        @keyframes floatOrb {
           0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-6px); }
+          50%      { transform: translateY(-8px); }
         }
 
-        .fn-glass-tile:hover {
-          transform: translateY(-6px) scale(1.03);
-          background: rgba(255, 255, 255, 0.25);
-          box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        @keyframes pulseAura {
+          0%   { transform: scale(0.95); opacity: 0.85; }
+          100% { transform: scale(1.22); opacity: 0; }
         }
 
-        .fn-tile-icon {
-          width: 40px;
-          height: 40px;
-          border-radius: 12px;
-          background: #ffffff;
-          color: #2563eb;
+        .ov-vault-center h2 {
+          font-size: 36px;
+          font-weight: 800;
+          line-height: 1.12;
+          letter-spacing: -1.2px;
+          margin-bottom: 14px;
+        }
+
+        .ov-vault-center h2 em {
+          font-style: normal;
+          color: var(--gold-bright);
+        }
+
+        .ov-vault-center p {
+          font-size: 14px;
+          line-height: 1.7;
+          color: rgba(255, 255, 255, 0.76);
+          margin-bottom: 28px;
+        }
+
+        /* Live Interactive OTP Telemetry Widget */
+        .ov-telemetry-card {
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          backdrop-filter: blur(12px);
+          border-radius: 20px;
+          padding: 18px 20px;
+        }
+
+        .ov-tel-top {
           display: flex;
           align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .fn-glass-tile h4 {
-          font-size: 13.5px;
-          font-weight: 700;
-          color: #ffffff;
-        }
-
-        .fn-glass-tile span {
+          justify-content: space-between;
           font-size: 11.5px;
-          color: #e0f2fe;
-        }
-
-        .fn-left-footer {
-          font-size: 12px;
-          color: #bae6fd;
-          position: relative;
-          z-index: 2;
-        }
-
-        /* Right Form Side */
-        .fn-right-form {
-          padding: 40px 48px;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          background: #ffffff;
-          position: relative;
-          z-index: 5;
-        }
-
-        /* Back to Home Button (Left Arrow + Home Icon) */
-        .fn-nav-header {
-          display: flex;
-          align-items: center;
-          justify-content: flex-start;
-          margin-bottom: 24px;
-        }
-
-        .fn-back-home {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 9px 16px;
-          border-radius: 14px;
-          background: #f8fafc;
-          border: 1.5px solid #cbd5e1;
-          color: #1e293b;
-          font-size: 13.5px;
           font-weight: 700;
-          text-decoration: none;
-          cursor: pointer;
-          transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-          box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+          text-transform: uppercase;
+          letter-spacing: 1.3px;
+          color: #FEF08A;
+          margin-bottom: 12px;
         }
 
-        .fn-back-home svg {
-          display: inline-block;
-          flex-shrink: 0;
-        }
-
-        .fn-back-home:hover {
-          background: #eff6ff;
-          border-color: #3b82f6;
-          color: #2563eb;
-          transform: translateX(-4px);
-          box-shadow: 0 6px 16px rgba(37, 99, 235, 0.14);
-        }
-
-        .fn-back-home .icon-left-arrow {
-          color: #2563eb;
-          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .fn-back-home:hover .icon-left-arrow {
-          transform: translateX(-4px);
-        }
-
-        .fn-back-home .icon-home {
-          color: #2563eb;
-          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .fn-back-home:hover .icon-home {
-          transform: scale(1.18);
-        }
-
-        /* Cascading Form Entrance Animations */
-        .cascade-1 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards; }
-        .cascade-2 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards; }
-        .cascade-3 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
-        .cascade-4 { opacity: 0; animation: cascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards; }
-
-        @keyframes cascadeIn {
-          from {
-            opacity: 0;
-            transform: translateY(18px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        .fn-header-block {
-          margin-bottom: 24px;
-        }
-
-        .fn-header-badge {
+        .ov-tel-status {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          padding: 5px 12px;
-          border-radius: 10px;
-          background: #eff6ff;
-          color: #2563eb;
-          font-size: 12px;
-          font-weight: 700;
-          margin-bottom: 10px;
+          color: var(--emerald);
         }
 
-        .fn-header-block h2 {
-          font-size: 30px;
-          font-weight: 800;
-          color: #0f172a;
-          margin-bottom: 8px;
-          letter-spacing: -0.5px;
+        .ov-tel-status i {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: var(--emerald);
+          box-shadow: 0 0 8px var(--emerald);
+          animation: blinkDot 1.6s infinite;
         }
 
-        .fn-header-block p {
-          font-size: 14px;
-          line-height: 1.65;
-          color: #64748b;
+        @keyframes blinkDot {
+          0%, 100% { opacity: 0.4; }
+          50%      { opacity: 1; }
         }
 
-        .fn-email-pill {
-          display: inline-block;
-          margin-top: 6px;
-          padding: 5px 12px;
-          border-radius: 10px;
-          background: #eff6ff;
-          border: 1px solid #bfdbfe;
-          color: #2563eb;
-          font-weight: 700;
-          font-size: 13.5px;
-          word-break: break-all;
-        }
-
-        /* 6-Digit OTP Boxes */
-        .fn-otp-grid {
+        .ov-tel-bars {
           display: grid;
           grid-template-columns: repeat(6, 1fr);
-          gap: 10px;
-          margin: 26px 0 28px;
+          gap: 8px;
         }
 
-        .fn-otp-box {
-          width: 100%;
-          min-width: 0;
-          height: 60px;
-          border-radius: 15px;
-          border: 1.5px solid #cbd5e1;
-          background: #f8fafc;
-          text-align: center;
-          font-size: 24px;
-          font-weight: 800;
-          font-family: inherit;
-          color: #2563eb;
-          outline: none;
-          transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        .ov-tel-seg {
+          height: 6px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.14);
+          transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        .fn-otp-box:hover {
-          border-color: #93c5fd;
-          background: #ffffff;
+        .ov-tel-seg.filled {
+          background: linear-gradient(90deg, var(--gold-bright), var(--emerald));
+          box-shadow: 0 0 12px rgba(234, 179, 8, 0.55);
+          transform: scaleY(1.25);
         }
 
-        .fn-otp-box:focus {
-          border-color: #2563eb;
-          background: #ffffff;
-          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
-          transform: translateY(-3px) scale(1.03);
-        }
-
-        .fn-otp-box.has-digit {
-          border-color: #3b82f6;
-          background: #eff6ff;
-        }
-
-        /* Animated Liquid Shimmer Submit Button */
-        .fn-submit-action {
+        .ov-vault-footer {
           position: relative;
-          width: 100%;
-          height: 55px;
-          border: none;
-          border-radius: 15px;
-          background: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #0ea5e9 100%);
-          background-size: 200% auto;
-          color: #ffffff;
-          font-size: 15.5px;
-          font-weight: 700;
-          font-family: inherit;
-          cursor: pointer;
-          overflow: hidden;
+          z-index: 2;
           display: flex;
           align-items: center;
-          justify-content: center;
-          gap: 10px;
-          box-shadow: 0 12px 26px rgba(37, 99, 235, 0.3);
-          transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+          justify-content: space-between;
+          font-size: 12px;
+          color: rgba(255, 255, 255, 0.58);
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          padding-top: 18px;
         }
 
-        .fn-submit-action::before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: -120%;
-          width: 65%;
-          height: 100%;
-          background: linear-gradient(
-            120deg,
-            transparent,
-            rgba(255, 255, 255, 0.42),
-            transparent
-          );
-          transition: left 0.65s ease;
+        /* ================= RIGHT STUDIO PANEL ================= */
+        .ov-studio {
+          position: relative;
+          background: radial-gradient(circle at 85% 15%, #F1F6F4 0%, #FAF9F6 55%, #F5F2EA 100%);
+          padding: 36px 52px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
         }
 
-        .fn-submit-action:hover::before {
-          left: 140%;
+        .ov-studio-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          animation: fadeDown 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        .fn-submit-action:hover:not(:disabled) {
-          background-position: right center;
-          transform: translateY(-3px);
-          box-shadow: 0 16px 32px rgba(37, 99, 235, 0.4);
+        @keyframes fadeDown {
+          from { opacity: 0; transform: translateY(-14px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
 
-        .fn-submit-action:active:not(:disabled) {
-          transform: translateY(0px) scale(0.99);
-        }
-
-        .fn-submit-action .submit-arrow {
-          transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .fn-submit-action:hover:not(:disabled) .submit-arrow {
-          transform: translateX(5px);
-        }
-
-        .fn-submit-action:disabled {
-          opacity: 0.65;
-          cursor: not-allowed;
-          transform: none;
-        }
-
-        .fn-spin-ring {
-          width: 19px;
-          height: 19px;
-          border: 2.5px solid rgba(255, 255, 255, 0.35);
-          border-top-color: #ffffff;
-          border-radius: 50%;
-          animation: spinRing 0.7s linear infinite;
-        }
-
-        @keyframes spinRing {
-          to { transform: rotate(360deg); }
-        }
-
-        /* Resend Section */
-        .fn-resend-row {
-          text-align: center;
-          margin-top: 24px;
-          font-size: 13.5px;
-          color: #64748b;
-        }
-
-        .fn-resend-btn {
-          border: none;
-          background: transparent;
-          color: #2563eb;
-          font-weight: 700;
-          font-size: 13.5px;
-          font-family: inherit;
-          cursor: pointer;
-          margin-left: 4px;
-          transition: color 0.2s ease;
-        }
-
-        .fn-resend-btn:hover:not(:disabled) {
-          color: #1d4ed8;
-          text-decoration: underline;
-        }
-
-        .fn-resend-btn:disabled {
-          color: #94a3b8;
-          cursor: not-allowed;
-        }
-
-        .fn-register-row {
-          text-align: center;
-          margin-top: 16px;
-          font-size: 13.5px;
-        }
-
-        .fn-register-row a {
-          color: #475569;
-          font-weight: 700;
-          text-decoration: none;
+        .ov-nav-pill {
           display: inline-flex;
           align-items: center;
-          gap: 6px;
-          padding: 7px 14px;
-          border-radius: 10px;
-          transition: all 0.25s ease;
+          gap: 8px;
+          padding: 9px 18px;
+          border-radius: 999px;
+          background: #FFFFFF;
+          border: 1px solid rgba(13, 59, 56, 0.16);
+          color: var(--teal);
+          font-size: 13px;
+          font-weight: 700;
+          text-decoration: none;
+          box-shadow: 0 4px 12px rgba(13, 59, 56, 0.05);
+          transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .fn-register-row a:hover {
-          color: #2563eb;
-          background: #eff6ff;
+        .ov-nav-pill:hover {
+          background: var(--teal);
+          color: #FFFFFF;
+          border-color: var(--teal);
           transform: translateX(-3px);
         }
 
-        /* Responsive */
-        @media (max-width: 900px) {
-          .fn-float-badge {
-            display: none;
-          }
+        .ov-nav-pill svg { transition: transform 0.3s ease; }
+        .ov-nav-pill:hover svg { transform: translateX(-3px); stroke: var(--gold-bright); }
 
-          .fn-card-shell {
+        /* 3-Step Horizontal Timeline */
+        .ov-steps {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 11.5px;
+          font-weight: 700;
+        }
+
+        .ov-step {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 5px 11px;
+          border-radius: 999px;
+          color: var(--muted);
+          background: rgba(13, 59, 56, 0.04);
+        }
+
+        .ov-step.done {
+          color: var(--emerald);
+          background: rgba(16, 185, 129, 0.1);
+        }
+
+        .ov-step.active {
+          color: #FFFFFF;
+          background: var(--teal);
+          border: 1px solid rgba(234, 179, 8, 0.5);
+          box-shadow: 0 4px 12px rgba(13, 59, 56, 0.18);
+        }
+
+        /* Center Form Container */
+        .ov-form-box {
+          width: 100%;
+          max-width: 460px;
+          margin: 28px auto;
+          animation: stageRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+        }
+
+        @keyframes stageRise {
+          from { opacity: 0; transform: translateY(24px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .ov-kicker {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 2px;
+          text-transform: uppercase;
+          color: var(--gold);
+          margin-bottom: 12px;
+        }
+
+        .ov-form-box h1 {
+          font-size: 38px;
+          font-weight: 800;
+          letter-spacing: -1.4px;
+          line-height: 1.08;
+          color: var(--ink);
+          margin-bottom: 12px;
+        }
+
+        .ov-form-box h1 span {
+          color: var(--teal);
+        }
+
+        .ov-desc {
+          font-size: 14px;
+          line-height: 1.65;
+          color: var(--steel);
+          margin-bottom: 16px;
+        }
+
+        .ov-email-tag {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          padding: 8px 16px;
+          border-radius: 14px;
+          background: #FFFFFF;
+          border: 1.5px solid rgba(13, 59, 56, 0.14);
+          color: var(--teal);
+          font-size: 13.5px;
+          font-weight: 700;
+          box-shadow: 0 6px 16px rgba(13, 59, 56, 0.05);
+          word-break: break-all;
+        }
+
+        /* 6-Digit Sculpted OTP Matrix */
+        .ov-otp-matrix {
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          gap: 11px;
+          margin: 28px 0 14px;
+        }
+
+        .ov-digit {
+          width: 100%;
+          min-width: 0;
+          height: 66px;
+          border-radius: 18px;
+          border: 1.5px solid #DCD9D0;
+          background: #FFFFFF;
+          text-align: center;
+          font-family: inherit;
+          font-size: 25px;
+          font-weight: 800;
+          color: var(--ink);
+          outline: none;
+          box-shadow: 0 4px 12px rgba(20, 20, 19, 0.03);
+          transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ov-digit:hover {
+          border-color: var(--teal);
+          transform: translateY(-2px);
+        }
+
+        .ov-digit:focus {
+          border-color: var(--teal);
+          box-shadow:
+            0 12px 24px -6px rgba(13, 59, 56, 0.2),
+            0 0 0 3px rgba(234, 179, 8, 0.35);
+          transform: translateY(-5px) scale(1.04);
+        }
+
+        .ov-digit.active-val {
+          border-color: var(--gold-bright);
+          background: linear-gradient(180deg, #FFFFFF 0%, #FEFCE8 100%);
+          color: var(--teal);
+          animation: digitPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes digitPop {
+          0%   { transform: scale(0.88); }
+          60%  { transform: scale(1.08); }
+          100% { transform: scale(1); }
+        }
+
+        /* Ready Status Bar */
+        .ov-ready-bar {
+          min-height: 26px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 20px;
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--muted);
+        }
+
+        .ov-ready-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          color: var(--emerald);
+          font-weight: 700;
+          animation: fadeInScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        @keyframes fadeInScale {
+          from { opacity: 0; transform: scale(0.85); }
+          to   { opacity: 1; transform: scale(1); }
+        }
+
+        /* Luxury Pill CTA Button */
+        .ov-cta {
+          position: relative;
+          width: 100%;
+          height: 62px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 9px 0 30px;
+          border: 1px solid rgba(234, 179, 8, 0.4);
+          border-radius: 999px;
+          background: linear-gradient(135deg, var(--teal) 0%, var(--teal-mid) 100%);
+          color: #FFFFFF;
+          font-family: inherit;
+          font-size: 15.5px;
+          font-weight: 700;
+          cursor: pointer;
+          overflow: hidden;
+          box-shadow: 0 18px 36px -12px rgba(13, 59, 56, 0.45);
+          transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ov-cta::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ov-cta:hover:not(:disabled)::before { transform: translateX(0); }
+
+        .ov-cta:hover:not(:disabled) {
+          transform: translateY(-3px);
+          color: var(--ink);
+          border-color: var(--gold-bright);
+          box-shadow: 0 22px 44px -12px rgba(217, 119, 6, 0.5);
+        }
+
+        .ov-cta:disabled {
+          opacity: 0.75;
+          cursor: not-allowed;
+        }
+
+        .ov-cta > * { position: relative; z-index: 1; }
+
+        .ov-cta-orb {
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          background: var(--gold-bright);
+          color: var(--ink);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ov-cta:hover:not(:disabled) .ov-cta-orb {
+          background: var(--teal);
+          color: var(--gold-bright);
+          transform: rotate(-45deg) scale(1.06);
+        }
+
+        .ov-spin { animation: dialSpin 1s linear infinite; }
+
+        /* Resend Card with SVG Ring Timer */
+        .ov-resend-card {
+          margin-top: 24px;
+          padding: 14px 18px;
+          border-radius: 18px;
+          background: #FFFFFF;
+          border: 1px solid rgba(13, 59, 56, 0.1);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        .ov-resend-left {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-size: 13px;
+          color: var(--steel);
+          font-weight: 500;
+        }
+
+        .ov-timer-ring {
+          position: relative;
+          width: 34px;
+          height: 34px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .ov-timer-ring svg {
+          transform: rotate(-90deg);
+        }
+
+        .ov-timer-num {
+          position: absolute;
+          font-size: 10px;
+          font-weight: 800;
+          color: var(--teal);
+        }
+
+        .ov-resend-trigger {
+          padding: 8px 16px;
+          border-radius: 999px;
+          border: 1.5px solid var(--teal);
+          background: var(--teal);
+          color: #FFFFFF;
+          font-family: inherit;
+          font-size: 12.5px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.25s ease;
+        }
+
+        .ov-resend-trigger:hover:not(:disabled) {
+          background: var(--gold-bright);
+          border-color: var(--gold-bright);
+          color: var(--ink);
+        }
+
+        .ov-resend-trigger:disabled {
+          background: transparent;
+          border-color: #E2DFD7;
+          color: var(--muted);
+          cursor: not-allowed;
+        }
+
+        /* Studio Bottom Link */
+        .ov-studio-bottom {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 13px;
+          color: var(--muted);
+          border-top: 1px solid rgba(13, 59, 56, 0.08);
+          padding-top: 16px;
+        }
+
+        .ov-reg-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          color: var(--teal);
+          font-weight: 700;
+          text-decoration: none;
+          transition: color 0.2s ease;
+        }
+
+        .ov-reg-link:hover { color: var(--gold); }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 960px) {
+          .ov-layout {
             grid-template-columns: 1fr;
-            max-width: 490px;
           }
 
-          .fn-left-hero {
-            padding: 32px;
+          .ov-vault {
+            padding: 28px 24px;
           }
 
-          .fn-tilt-stage {
-            margin: 18px 0 0;
+          .ov-vault-center {
+            margin: 20px 0 10px;
           }
 
-          .fn-tilt-stage h1 {
-            font-size: 26px;
+          .ov-vault-center h2 {
+            font-size: 28px;
           }
 
-          .fn-cards-row,
-          .fn-left-footer {
+          .ov-dial,
+          .ov-vault-footer {
             display: none;
           }
 
-          .fn-right-form {
-            padding: 34px 28px;
+          .ov-studio {
+            padding: 28px 22px;
           }
         }
 
-        @media (max-width: 450px) {
-          .fn-wrapper {
-            padding: 14px;
-          }
-
-          .fn-right-form {
-            padding: 26px 18px;
-          }
-
-          .fn-otp-grid {
-            gap: 6px;
-          }
-
-          .fn-otp-box {
-            height: 52px;
-            border-radius: 11px;
-            font-size: 20px;
-          }
-
-          .fn-header-block h2 {
-            font-size: 25px;
-          }
+        @media (max-width: 480px) {
+          .ov-steps { display: none; }
+          .ov-form-box h1 { font-size: 30px; }
+          .ov-otp-matrix { gap: 7px; }
+          .ov-digit { height: 54px; border-radius: 13px; font-size: 21px; }
+          .ov-resend-card { flex-direction: column; align-items: stretch; text-align: center; }
+          .ov-resend-left { justify-content: center; }
         }
       `}</style>
 
-      <div className="fn-wrapper">
-        {/* Soft Pastel Aurora Blobs */}
-        <div className="fn-bg-shape shape-1"></div>
-        <div className="fn-bg-shape shape-2"></div>
-        <div className="fn-bg-shape shape-3"></div>
+      <div className="ov-layout">
+        {/* LEFT INTERACTIVE SECURITY VAULT */}
+        <aside className="ov-vault">
+          <div className="ov-vault-grid"></div>
+          <div className="ov-dial">
+            <div className="ov-dial-ring"></div>
+            <div className="ov-dial-ring r2"></div>
+            <div className="ov-dial-ring r3"></div>
+          </div>
 
-        {/* Floating Decorative Badges */}
-        <div className="fn-float-badge badge-top-right">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#2563eb"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-          </svg>
-          Verified Account Protection
-        </div>
-
-        <div className="fn-float-badge badge-bottom-left">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#0ea5e9"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-          </svg>
-          Instant 6-Digit Verification
-        </div>
-
-        <div className="fn-card-shell">
-          {/* LEFT INTERACTIVE SHOWCASE */}
-          <div
-            className="fn-left-hero"
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
-          >
-            <div className="fn-orbit orbit-1"></div>
-            <div className="fn-orbit orbit-2"></div>
-
-            <div>
-              <div className="fn-logo-wrap">
-                <div className="fn-logo-box">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeWidth="2.3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-                  </svg>
-                </div>
-                Fix<span>Near</span>.
-              </div>
-
-              <div
-                className="fn-tilt-stage"
-                style={{
-                  transform: `rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`,
-                }}
+          <Link to="/" className="ov-brand">
+            <div className="ov-brand-badge">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                <div className="fn-live-pill">
-                  <span className="fn-pulse-dot"></span>
-                  Final Step Verification
-                </div>
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+              </svg>
+            </div>
+            Fix<span>Near</span>.
+          </Link>
 
-                <h1>One step away from getting started.</h1>
-                <p>
-                  Verify your email address and join FixNear. Your trusted home
-                  repair solution is just a moment away.
-                </p>
-
-                <div className="fn-cards-row">
-                  <div className="fn-glass-tile">
-                    <div className="fn-tile-icon">
-                      <svg
-                        width="19"
-                        height="19"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <rect width="20" height="16" x="2" y="4" rx="2" />
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h4>Check Inbox</h4>
-                      <span>6-digit OTP sent</span>
-                    </div>
-                  </div>
-
-                  <div className="fn-glass-tile">
-                    <div className="fn-tile-icon">
-                      <svg
-                        width="19"
-                        height="19"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                        <polyline points="22 4 12 14.01 9 11.01" />
-                      </svg>
-                    </div>
-                    <div>
-                      <h4>Ready to Book</h4>
-                      <span>Instant access</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div className="ov-vault-center">
+            <div className="ov-shield-orb">
+              <svg
+                width="30"
+                height="30"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
             </div>
 
-            <div className="fn-left-footer">
-              © 2026 FixNear. All rights reserved.
+            <h2>
+              Final step to <em>unlock</em> your doorstep service.
+            </h2>
+            <p>
+              We verify every FixNear member to ensure safe, transparent, and
+              priority technician dispatch for your AC, refrigerator, and home
+              appliances.
+            </p>
+
+            {/* Live Interactive OTP Progress Telemetry */}
+            <div className="ov-telemetry-card">
+              <div className="ov-tel-top">
+                <span>Code Progress ({filledCount}/6)</span>
+                <span className="ov-tel-status">
+                  <i></i>
+                  {isComplete ? "Ready to Verify" : "Awaiting Digits"}
+                </span>
+              </div>
+              <div className="ov-tel-bars">
+                {otp.map((d, idx) => (
+                  <div
+                    key={idx}
+                    className={`ov-tel-seg ${d ? "filled" : ""}`}
+                  ></div>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* RIGHT LIGHT FORM */}
-          <div className="fn-right-form">
-            {/* TOP BAR WITH LEFT ARROW + HOME ICON */}
-            <div className="fn-nav-header">
-              <Link to="/" className="fn-back-home">
-                <svg
-                  className="icon-left-arrow"
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#2563eb"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="19" y1="12" x2="5" y2="12" />
-                  <polyline points="12 19 5 12 12 5" />
-                </svg>
-                <svg
-                  className="icon-home"
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#2563eb"
-                  strokeWidth="2.3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-                <span>Back to Home</span>
-              </Link>
-            </div>
+          <div className="ov-vault-footer">
+            <span>256-Bit Encrypted Verification</span>
+            <span>© 2026 FixNear</span>
+          </div>
+        </aside>
 
-            <div className="fn-header-block cascade-1">
-              <div className="fn-header-badge">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-                Email Verification
-              </div>
-              <h2>Verify your email</h2>
-              <p>
-                We've sent a 6-digit verification code to
-                <br />
-                <span className="fn-email-pill">{email}</span>
-              </p>
+        {/* RIGHT STUDIO VERIFICATION PANEL */}
+        <main className="ov-studio">
+          <div className="ov-studio-top">
+            <Link to="/" className="ov-nav-pill">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+              </svg>
+              Back to Home
+            </Link>
+
+            <div className="ov-steps">
+              <span className="ov-step done">✓ Details</span>
+              <span className="ov-step active">2. Verify OTP</span>
+              <span className="ov-step">3. Done</span>
+            </div>
+          </div>
+
+          <div className="ov-form-box">
+            <div className="ov-kicker">Identity Check</div>
+            <h1>
+              Enter <span>6-digit</span> code.
+            </h1>
+            <p className="ov-desc">
+              We've dispatched a one-time verification code to your email:
+            </p>
+
+            <div className="ov-email-tag">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#D97706"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              {email}
             </div>
 
             <form onSubmit={handleVerify}>
-              <div className="fn-otp-grid cascade-2">
+              <div className="ov-otp-matrix">
                 {otp.map((digit, index) => (
                   <input
                     key={index}
                     ref={(el) => (inputRefs.current[index] = el)}
-                    className={`fn-otp-box ${digit ? "has-digit" : ""}`}
+                    className={`ov-digit ${digit ? "active-val" : ""}`}
                     type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
@@ -1079,77 +969,107 @@ export const OtpVerify = () => {
                 ))}
               </div>
 
-              <div className="cascade-3">
-                <button
-                  type="submit"
-                  className="fn-submit-action"
-                  disabled={loading || isResending}
-                >
-                  {loading ? (
-                    <>
-                      <span className="fn-spin-ring"></span>
-                      Verifying...
-                    </>
-                  ) : (
-                    <>
-                      Verify & Continue
-                      <svg
-                        className="submit-arrow"
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M5 12h14" />
-                        <path d="m12 5 7 7-7 7" />
-                      </svg>
-                    </>
-                  )}
-                </button>
+              <div className="ov-ready-bar">
+                <span>Tip: You can paste the full 6-digit code directly.</span>
+                {isComplete && (
+                  <span className="ov-ready-badge">✓ Complete</span>
+                )}
               </div>
+
+              <button
+                type="submit"
+                className="ov-cta"
+                disabled={loading || isResending}
+              >
+                <span>{loading ? "Verifying..." : "Verify & Continue"}</span>
+                <span className="ov-cta-orb">
+                  {loading ? (
+                    <svg
+                      className="ov-spin"
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M5 12h14" />
+                      <path d="m12 5 7 7-7 7" />
+                    </svg>
+                  )}
+                </span>
+              </button>
             </form>
 
-            {/* RESEND OTP */}
-            <div className="fn-resend-row cascade-4">
-              Didn't receive the code?
+            {/* RESEND WITH CIRCULAR SVG TIMER */}
+            <div className="ov-resend-card">
+              <div className="ov-resend-left">
+                {timer > 0 && (
+                  <div className="ov-timer-ring">
+                    <svg width="34" height="34" viewBox="0 0 34 34">
+                      <circle
+                        cx="17"
+                        cy="17"
+                        r="14"
+                        fill="none"
+                        stroke="#E5E7EB"
+                        strokeWidth="3"
+                      />
+                      <circle
+                        cx="17"
+                        cy="17"
+                        r="14"
+                        fill="none"
+                        stroke="#D97706"
+                        strokeWidth="3"
+                        strokeDasharray={ringCircumference}
+                        strokeDashoffset={ringOffset}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <span className="ov-timer-num">{timer}s</span>
+                  </div>
+                )}
+                <span>Didn't receive the code?</span>
+              </div>
+
               <button
                 type="button"
-                className="fn-resend-btn"
+                className="ov-resend-trigger"
                 onClick={handleResend}
                 disabled={timer > 0 || isResending}
               >
                 {isResending
                   ? "Sending..."
                   : timer > 0
-                    ? `Resend in ${timer}s`
+                    ? `Wait ${timer}s`
                     : "Resend OTP"}
               </button>
             </div>
-
-            <div className="fn-register-row cascade-4">
-              <Link to="/register">
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="19" y1="12" x2="5" y2="12" />
-                  <polyline points="12 19 5 12 12 5" />
-                </svg>
-                Back to registration
-              </Link>
-            </div>
           </div>
-        </div>
+
+          <div className="ov-studio-bottom">
+            <span>Entered wrong email address?</span>
+            <Link to="/register" className="ov-reg-link">
+              ← Back to registration
+            </Link>
+          </div>
+        </main>
       </div>
     </>
   );
