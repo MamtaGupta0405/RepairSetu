@@ -449,7 +449,7 @@ export const CreateMechanic = () => {
     formData.coordinates[0] !== "" && formData.coordinates[1] !== "";
 
   const inputClass =
-    "w-full rounded-xl border-2 border-transparent bg-[#EEF4FF] px-3.5 py-2.5 text-sm font-medium text-[#0B1B3A] outline-none transition-all placeholder:text-[#8A98B3] focus:border-[#2563EB] focus:bg-white focus:shadow-[0_0_0_4px_rgba(37,99,235,0.12)]";
+    "w-full rounded-xl border border-[#E2DFD7] bg-[#FAF9F6] px-3.5 py-2.5 text-sm font-medium text-[#141413] outline-none transition-all placeholder:text-[#71717A] focus:border-[#0D3B38] focus:bg-white focus:ring-4 focus:ring-[#0D3B38]/10";
 
   // -----------------------------
   // UI
@@ -458,39 +458,48 @@ export const CreateMechanic = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
-
-        .fx-modal-display { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes fxModalPopIn {
-          0%   { opacity: 0; transform: translateY(20px) scale(0.96); }
+          0%   { opacity: 0; transform: translateY(22px) scale(0.955); }
+          70%  { opacity: 1; transform: translateY(-2px) scale(1.002); }
           100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes fxModalShimmer {
           0%   { background-position: -200% 0; }
           100% { background-position: 200% 0; }
         }
+        @keyframes fxModalSpin {
+          to { transform: rotate(360deg); }
+        }
 
         .fx-modal-card {
-          animation: fxModalPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: fxModalPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .fx-modal-shimmer {
-          background: linear-gradient(90deg, #1D4ED8, #38BDF8, #E0F2FE, #38BDF8, #1D4ED8);
+          background: linear-gradient(90deg, #0D3B38, #EAB308, #FACC15, #EAB308, #0D3B38);
           background-size: 200% 100%;
-          animation: fxModalShimmer 4s linear infinite;
+          animation: fxModalShimmer 4.2s linear infinite;
+        }
+        .fx-modal-orbit {
+          animation: fxModalSpin 20s linear infinite;
         }
         .fx-modal-hero {
           background:
-            radial-gradient(circle at 92% 10%, rgba(125, 211, 252, 0.42), transparent 46%),
-            linear-gradient(125deg, #1D4ED8 0%, #2563EB 55%, #0EA5E9 100%);
+            radial-gradient(circle at 92% 10%, rgba(234, 179, 8, 0.24), transparent 46%),
+            linear-gradient(125deg, #072422 0%, #0D3B38 55%, #134E4A 100%);
         }
-        .fx-modal-dots {
-          background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.2px);
-          background-size: 16px 16px;
+        .fx-modal-grid {
+          background-image:
+            linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+          background-size: 28px 28px;
         }
         .fx-modal-scroll::-webkit-scrollbar { width: 6px; }
-        .fx-modal-scroll::-webkit-scrollbar-thumb { background: rgba(37, 99, 235, 0.25); border-radius: 999px; }
-        .fx-modal-scroll::-webkit-scrollbar-thumb:hover { background: rgba(37, 99, 235, 0.45); }
+        .fx-modal-scroll::-webkit-scrollbar-thumb {
+          background: linear-gradient(180deg, #0D3B38, #D97706);
+          border-radius: 999px;
+        }
 
         @media (prefers-reduced-motion: reduce) {
           [class*="fx-modal-"] { animation: none !important; }
@@ -498,30 +507,31 @@ export const CreateMechanic = () => {
       `}</style>
 
       <div
-        style={{ fontFamily: "'DM Sans', sans-serif" }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1B3A]/55 p-3 backdrop-blur-xs sm:p-4"
+        style={{ fontFamily: "'Sora', sans-serif" }}
+        className="fixed inset-0 z-50 flex items-center justify-center bg-[#072422]/65 p-3 backdrop-blur-xs sm:p-4"
       >
-        <div className="fx-modal-card flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] border border-[#DBEAFE] bg-white shadow-[0_28px_80px_-12px_rgba(11,27,58,0.45)]">
+        <div className="fx-modal-card flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-[28px] border border-[#E2DFD7] bg-white shadow-[0_28px_80px_-12px_rgba(7,36,34,0.48)]">
           {/* HEADER */}
           <div className="fx-modal-hero relative shrink-0 overflow-hidden text-white">
-            <div className="fx-modal-dots pointer-events-none absolute inset-0" />
+            <div className="fx-modal-grid pointer-events-none absolute inset-0" />
+            <div className="fx-modal-orbit pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full border-[2px] border-dashed border-[#EAB308]/25" />
 
             <div className="relative flex items-center justify-between px-5 py-4 sm:px-6">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-xs">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EAB308]/40 bg-white/10 text-[#EAB308] backdrop-blur-xs">
                   <Store size={22} />
                 </div>
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="fx-modal-display text-lg font-extrabold tracking-tight sm:text-xl">
+                    <h2 className="text-lg font-extrabold tracking-tight sm:text-xl">
                       Create Mechanic
                     </h2>
-                    <span className="hidden rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider sm:inline-block">
+                    <span className="hidden rounded-full border border-[#EAB308]/40 bg-[#EAB308]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#EAB308] sm:inline-block">
                       New Partner
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs font-medium text-white/85">
+                  <p className="mt-0.5 text-xs font-medium text-white/80">
                     Register a new mechanic account, shop details, and service
                     location
                   </p>
@@ -533,7 +543,7 @@ export const CreateMechanic = () => {
                 onClick={handleClose}
                 disabled={actionLoading}
                 aria-label="Close modal"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white transition hover:rotate-90 hover:bg-white hover:text-[#1D4ED8] disabled:opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:rotate-90 hover:border-[#EAB308] hover:bg-[#EAB308] hover:text-[#141413] disabled:opacity-50"
               >
                 <X size={20} />
               </button>
@@ -545,19 +555,19 @@ export const CreateMechanic = () => {
           {/* FORM */}
           <form
             onSubmit={handleSubmit}
-            className="fx-modal-scroll flex-1 space-y-5 overflow-y-auto bg-[#F6F9FF] p-4 sm:p-6"
+            className="fx-modal-scroll flex-1 space-y-5 overflow-y-auto bg-[#FAF9F6] p-4 sm:p-6"
           >
             {/* PERSONAL INFORMATION */}
-            <section className="rounded-[22px] border border-[#DBEAFE] bg-white p-4 shadow-[0_6px_20px_rgba(37,99,235,0.04)] sm:p-5">
-              <div className="mb-4 flex items-center gap-2.5 border-b border-[#E4ECFA] pb-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF2FF] text-[#2563EB]">
+            <section className="rounded-[22px] border border-[#E2DFD7] bg-white p-4 shadow-[0_6px_20px_rgba(13,59,56,0.04)] sm:p-5">
+              <div className="mb-4 flex items-center gap-2.5 border-b border-[#E2DFD7] pb-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
                   <UserRound size={18} />
                 </div>
                 <div>
-                  <h3 className="fx-modal-display text-base font-extrabold text-[#0B1B3A]">
+                  <h3 className="text-base font-extrabold text-[#141413]">
                     Personal Information
                   </h3>
-                  <p className="text-[11px] font-medium text-[#6B7C99]">
+                  <p className="text-[11px] font-medium text-[#71717A]">
                     Login credentials and primary contact details
                   </p>
                 </div>
@@ -565,7 +575,7 @@ export const CreateMechanic = () => {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Full Name <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -579,7 +589,7 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Email Address <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -594,7 +604,7 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Password <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -613,7 +623,7 @@ export const CreateMechanic = () => {
                       aria-label={
                         showPassword ? "Hide password" : "Show password"
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7C99] transition hover:text-[#2563EB]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A] transition hover:text-[#0D3B38]"
                     >
                       {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                     </button>
@@ -621,7 +631,7 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Phone Number <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -637,16 +647,16 @@ export const CreateMechanic = () => {
             </section>
 
             {/* SHOP INFORMATION */}
-            <section className="rounded-[22px] border border-[#DBEAFE] bg-white p-4 shadow-[0_6px_20px_rgba(37,99,235,0.04)] sm:p-5">
-              <div className="mb-4 flex items-center gap-2.5 border-b border-[#E4ECFA] pb-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-[#0284C7]">
+            <section className="rounded-[22px] border border-[#E2DFD7] bg-white p-4 shadow-[0_6px_20px_rgba(13,59,56,0.04)] sm:p-5">
+              <div className="mb-4 flex items-center gap-2.5 border-b border-[#E2DFD7] pb-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-[#D97706]">
                   <Store size={18} />
                 </div>
                 <div>
-                  <h3 className="fx-modal-display text-base font-extrabold text-[#0B1B3A]">
+                  <h3 className="text-base font-extrabold text-[#141413]">
                     Shop Information
                   </h3>
-                  <p className="text-[11px] font-medium text-[#6B7C99]">
+                  <p className="text-[11px] font-medium text-[#71717A]">
                     Workshop identity, experience, and base visit charges
                   </p>
                 </div>
@@ -654,7 +664,7 @@ export const CreateMechanic = () => {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Shop Name <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -668,7 +678,7 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Experience (Years) <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -684,13 +694,13 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Service Charges (₹) <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
                     <IndianRupee
                       size={15}
-                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#2563EB]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0D3B38]"
                     />
                     <input
                       name="serviceCharges"
@@ -706,7 +716,7 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Shop Description
                   </label>
                   <textarea
@@ -722,23 +732,23 @@ export const CreateMechanic = () => {
             </section>
 
             {/* SERVICES */}
-            <section className="rounded-[22px] border border-[#DBEAFE] bg-white p-4 shadow-[0_6px_20px_rgba(37,99,235,0.04)] sm:p-5">
-              <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#E4ECFA] pb-3">
+            <section className="rounded-[22px] border border-[#E2DFD7] bg-white p-4 shadow-[0_6px_20px_rgba(13,59,56,0.04)] sm:p-5">
+              <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#E2DFD7] pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF2FF] text-[#2563EB]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
                     <Wrench size={18} />
                   </div>
                   <div>
-                    <h3 className="fx-modal-display text-base font-extrabold text-[#0B1B3A]">
+                    <h3 className="text-base font-extrabold text-[#141413]">
                       Services Offered <span className="text-rose-500">*</span>
                     </h3>
-                    <p className="text-[11px] font-medium text-[#6B7C99]">
+                    <p className="text-[11px] font-medium text-[#71717A]">
                       Select all appliance repair categories supported
                     </p>
                   </div>
                 </div>
 
-                <span className="rounded-full border border-[#BFDBFE] bg-[#EAF2FF] px-3 py-1 text-xs font-extrabold text-[#1D4ED8]">
+                <span className="rounded-full border border-[#0D3B38]/20 bg-[#F1F6F4] px-3 py-1 text-xs font-extrabold text-[#0D3B38]">
                   {formData.services.length} Selected
                 </span>
               </div>
@@ -752,8 +762,8 @@ export const CreateMechanic = () => {
                       key={service}
                       className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-3 text-xs font-bold transition-all sm:text-sm ${
                         isChecked
-                          ? "border-[#2563EB] bg-[#EAF2FF] text-[#1D4ED8] shadow-[0_4px_12px_rgba(37,99,235,0.12)]"
-                          : "border-[#E4ECFA] bg-[#FAFBFD] text-[#506386] hover:border-[#BFDBFE] hover:bg-white"
+                          ? "border-[#0D3B38] bg-[#F1F6F4] text-[#0D3B38] shadow-[0_4px_12px_rgba(13,59,56,0.10)]"
+                          : "border-[#E2DFD7] bg-[#FAF9F6] text-[#52525B] hover:border-[#0D3B38]/35 hover:bg-white"
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
@@ -766,7 +776,7 @@ export const CreateMechanic = () => {
                         <span
                           className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
                             isChecked
-                              ? "border-[#2563EB] bg-[#2563EB] text-white"
+                              ? "border-[#0D3B38] bg-[#0D3B38] text-[#EAB308]"
                               : "border-[#CBD5E1] bg-white"
                           }`}
                         >
@@ -781,16 +791,16 @@ export const CreateMechanic = () => {
             </section>
 
             {/* SKILLS */}
-            <section className="rounded-[22px] border border-[#DBEAFE] bg-white p-4 shadow-[0_6px_20px_rgba(37,99,235,0.04)] sm:p-5">
+            <section className="rounded-[22px] border border-[#E2DFD7] bg-white p-4 shadow-[0_6px_20px_rgba(13,59,56,0.04)] sm:p-5">
               <div className="mb-3 flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-[#0284C7]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-[#D97706]">
                   <Sparkles size={18} />
                 </div>
                 <div>
-                  <h3 className="fx-modal-display text-base font-extrabold text-[#0B1B3A]">
+                  <h3 className="text-base font-extrabold text-[#141413]">
                     Mechanic Skills
                   </h3>
-                  <p className="text-[11px] font-medium text-[#6B7C99]">
+                  <p className="text-[11px] font-medium text-[#71717A]">
                     Add specific technical skills (e.g. Gas Refill, PCB Repair)
                   </p>
                 </div>
@@ -813,7 +823,7 @@ export const CreateMechanic = () => {
                 <button
                   type="button"
                   onClick={handleAddSkill}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] px-4 py-2.5 text-sm font-bold text-white shadow-[0_6px_16px_rgba(37,99,235,0.25)] transition hover:-translate-y-0.5 active:scale-95"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#EAB308]/40 bg-gradient-to-r from-[#0D3B38] to-[#134E4A] px-4 py-2.5 text-sm font-extrabold text-[#EAB308] shadow-[0_6px_16px_rgba(13,59,56,0.22)] transition hover:-translate-y-0.5 active:scale-95"
                 >
                   <Plus size={17} />
                   Add
@@ -825,7 +835,7 @@ export const CreateMechanic = () => {
                   {formData.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="inline-flex items-center gap-2 rounded-full border border-[#BFDBFE] bg-[#EAF2FF] px-3.5 py-1.5 text-xs font-bold text-[#1D4ED8]"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#0D3B38]/20 bg-[#F1F6F4] px-3.5 py-1.5 text-xs font-extrabold text-[#0D3B38]"
                     >
                       {skill}
 
@@ -833,7 +843,7 @@ export const CreateMechanic = () => {
                         type="button"
                         onClick={() => handleRemoveSkill(skill)}
                         aria-label={`Remove ${skill}`}
-                        className="flex h-4 w-4 items-center justify-center rounded-full bg-white/80 text-[#1D4ED8] transition hover:bg-rose-500 hover:text-white"
+                        className="flex h-4 w-4 items-center justify-center rounded-full bg-white text-[#0D3B38] transition hover:bg-rose-500 hover:text-white"
                       >
                         <X size={11} />
                       </button>
@@ -844,17 +854,17 @@ export const CreateMechanic = () => {
             </section>
 
             {/* ADDRESS */}
-            <section className="rounded-[22px] border border-[#DBEAFE] bg-white p-4 shadow-[0_6px_20px_rgba(37,99,235,0.04)] sm:p-5">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4ECFA] pb-3.5">
+            <section className="rounded-[22px] border border-[#E2DFD7] bg-white p-4 shadow-[0_6px_20px_rgba(13,59,56,0.04)] sm:p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DFD7] pb-3.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF2FF] text-[#2563EB]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
                     <MapPin size={18} />
                   </div>
                   <div>
-                    <h3 className="fx-modal-display text-base font-extrabold text-[#0B1B3A]">
+                    <h3 className="text-base font-extrabold text-[#141413]">
                       Shop Address & Location
                     </h3>
-                    <p className="text-[11px] font-medium text-[#6B7C99]">
+                    <p className="text-[11px] font-medium text-[#71717A]">
                       Use GPS, address lookup, or interactive map pin
                     </p>
                   </div>
@@ -865,7 +875,7 @@ export const CreateMechanic = () => {
                     type="button"
                     onClick={handleCurrentLocation}
                     disabled={locationLoading}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#BFDBFE] bg-[#F8FAFF] px-3 py-2 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#EAF2FF] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#0D3B38]/25 bg-[#F1F6F4] px-3 py-2 text-xs font-extrabold text-[#0D3B38] transition hover:bg-[#0D3B38] hover:text-[#EAB308] disabled:opacity-50"
                   >
                     {locationLoading ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -879,7 +889,7 @@ export const CreateMechanic = () => {
                     type="button"
                     onClick={fillCoordinatesFromAddress}
                     disabled={locationLoading}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#BFDBFE] bg-[#F8FAFF] px-3 py-2 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#EAF2FF] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#0D3B38]/25 bg-[#F1F6F4] px-3 py-2 text-xs font-extrabold text-[#0D3B38] transition hover:bg-[#0D3B38] hover:text-[#EAB308] disabled:opacity-50"
                   >
                     {locationLoading ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -892,9 +902,9 @@ export const CreateMechanic = () => {
                   <button
                     type="button"
                     onClick={() => setMapPickerOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] px-3.5 py-2 text-xs font-bold text-white shadow-[0_6px_16px_rgba(37,99,235,0.24)] transition hover:-translate-y-0.5 active:scale-95"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAB308]/40 bg-gradient-to-r from-[#0D3B38] to-[#134E4A] px-3.5 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(13,59,56,0.22)] transition hover:-translate-y-0.5 active:scale-95"
                   >
-                    <MapPin size={14} />
+                    <MapPin size={14} className="text-[#EAB308]" />
                     Select on Map
                   </button>
                 </div>
@@ -902,7 +912,7 @@ export const CreateMechanic = () => {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Address / Street <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -916,7 +926,7 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Landmark
                   </label>
                   <input
@@ -929,7 +939,7 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     City <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -943,7 +953,7 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     State <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -957,7 +967,7 @@ export const CreateMechanic = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#506386]">
+                  <label className="mb-1.5 block text-xs font-bold text-[#3F3F46]">
                     Pincode
                   </label>
                   <input
@@ -971,11 +981,11 @@ export const CreateMechanic = () => {
               </div>
 
               {/* COORDINATES */}
-              <div className="mt-5 rounded-2xl border border-[#BFDBFE] bg-gradient-to-r from-[#EAF2FF] to-[#F3F8FF] p-4">
+              <div className="mt-5 rounded-2xl border border-[#0D3B38]/20 bg-gradient-to-r from-[#F1F6F4] to-[#FAF9F6] p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Compass size={16} className="text-[#2563EB]" />
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#1D4ED8]">
+                    <Compass size={16} className="text-[#0D3B38]" />
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#0D3B38]">
                       Shop Coordinates
                     </p>
                   </div>
@@ -983,8 +993,8 @@ export const CreateMechanic = () => {
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
                       hasCoordinates
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-amber-100 text-amber-700"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-[#92400E]"
                     }`}
                   >
                     {hasCoordinates ? "Coordinates Set" : "Required"}
@@ -993,7 +1003,7 @@ export const CreateMechanic = () => {
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#506386]">
+                    <label className="mb-1 block text-xs font-bold text-[#3F3F46]">
                       Longitude <span className="text-rose-500">*</span>
                     </label>
 
@@ -1003,13 +1013,13 @@ export const CreateMechanic = () => {
                       value={formData.coordinates[0]}
                       onChange={(e) => handleCoordinates(0, e.target.value)}
                       placeholder="e.g. 72.8777"
-                      className="w-full rounded-xl border border-[#BFDBFE] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0B1B3A] outline-none transition focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10"
+                      className="w-full rounded-xl border border-[#E2DFD7] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#141413] outline-none transition focus:border-[#0D3B38] focus:ring-4 focus:ring-[#0D3B38]/10"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#506386]">
+                    <label className="mb-1 block text-xs font-bold text-[#3F3F46]">
                       Latitude <span className="text-rose-500">*</span>
                     </label>
 
@@ -1019,15 +1029,15 @@ export const CreateMechanic = () => {
                       value={formData.coordinates[1]}
                       onChange={(e) => handleCoordinates(1, e.target.value)}
                       placeholder="e.g. 19.0760"
-                      className="w-full rounded-xl border border-[#BFDBFE] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#0B1B3A] outline-none transition focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10"
+                      className="w-full rounded-xl border border-[#E2DFD7] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#141413] outline-none transition focus:border-[#0D3B38] focus:ring-4 focus:ring-[#0D3B38]/10"
                       required
                     />
                   </div>
                 </div>
 
-                <p className="mt-2.5 text-xs font-medium text-[#506386]">
+                <p className="mt-2.5 text-xs font-medium text-[#71717A]">
                   Enter the address first and click{" "}
-                  <span className="font-bold text-[#1D4ED8]">
+                  <span className="font-extrabold text-[#0D3B38]">
                     "Get Coordinates"
                   </span>
                   , or pin directly on the map.
@@ -1036,12 +1046,12 @@ export const CreateMechanic = () => {
             </section>
 
             {/* FOOTER */}
-            <div className="flex flex-col-reverse justify-end gap-3 border-t border-[#DBEAFE] pt-4 sm:flex-row">
+            <div className="flex flex-col-reverse justify-end gap-3 border-t border-[#E2DFD7] pt-4 sm:flex-row">
               <button
                 type="button"
                 onClick={handleClose}
                 disabled={actionLoading}
-                className="rounded-xl border border-[#DBEAFE] bg-white px-5 py-2.5 text-sm font-bold text-[#506386] transition hover:bg-[#EAF2FF] hover:text-[#1D4ED8] disabled:opacity-50"
+                className="rounded-xl border border-[#E2DFD7] bg-white px-5 py-2.5 text-sm font-extrabold text-[#0D3B38] transition hover:border-[#0D3B38] hover:bg-[#F1F6F4] disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1049,16 +1059,19 @@ export const CreateMechanic = () => {
               <button
                 type="submit"
                 disabled={actionLoading}
-                className="inline-flex min-w-44 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] px-6 py-2.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(37,99,235,0.28)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(37,99,235,0.38)] active:scale-95 disabled:opacity-60"
+                className="inline-flex min-w-44 items-center justify-center gap-2 rounded-xl border border-[#EAB308]/40 bg-gradient-to-r from-[#0D3B38] to-[#134E4A] px-6 py-2.5 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(13,59,56,0.26)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(13,59,56,0.36)] active:scale-95 disabled:opacity-60"
               >
                 {actionLoading ? (
                   <>
-                    <Loader2 size={18} className="animate-spin" />
+                    <Loader2
+                      size={18}
+                      className="animate-spin text-[#EAB308]"
+                    />
                     <span>Creating...</span>
                   </>
                 ) : (
                   <>
-                    <Plus size={18} />
+                    <Plus size={18} className="text-[#EAB308]" />
                     <span>Create Mechanic</span>
                   </>
                 )}
@@ -1069,20 +1082,20 @@ export const CreateMechanic = () => {
 
         {/* MAP POPUP */}
         {mapPickerOpen && (
-          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0B1B3A]/65 p-3 backdrop-blur-xs">
-            <div className="fx-modal-card flex max-h-[95vh] w-full max-w-4xl flex-col overflow-hidden rounded-[26px] border border-[#DBEAFE] bg-white shadow-2xl">
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#072422]/75 p-3 backdrop-blur-xs">
+            <div className="fx-modal-card flex max-h-[95vh] w-full max-w-4xl flex-col overflow-hidden rounded-[26px] border border-[#E2DFD7] bg-white shadow-2xl">
               <div className="fx-modal-hero relative overflow-hidden text-white">
-                <div className="fx-modal-dots pointer-events-none absolute inset-0" />
+                <div className="fx-modal-grid pointer-events-none absolute inset-0" />
                 <div className="relative flex items-center justify-between px-5 py-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/15">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#EAB308]/40 bg-white/10 text-[#EAB308]">
                       <MapPin size={20} />
                     </div>
                     <div>
-                      <h3 className="fx-modal-display text-base font-extrabold sm:text-lg">
+                      <h3 className="text-base font-extrabold sm:text-lg">
                         Select Shop Location
                       </h3>
-                      <p className="text-xs font-medium text-white/85">
+                      <p className="text-xs font-medium text-white/80">
                         Click anywhere on the map to pin the exact workshop
                         location
                       </p>
@@ -1093,7 +1106,7 @@ export const CreateMechanic = () => {
                     type="button"
                     onClick={() => setMapPickerOpen(false)}
                     aria-label="Close map picker"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white transition hover:rotate-90 hover:bg-white hover:text-[#1D4ED8]"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:rotate-90 hover:border-[#EAB308] hover:bg-[#EAB308] hover:text-[#141413]"
                   >
                     <X size={19} />
                   </button>
@@ -1109,12 +1122,12 @@ export const CreateMechanic = () => {
                 />
               </div>
 
-              <div className="flex flex-col items-center justify-between gap-3 border-t border-[#DBEAFE] bg-[#F8FAFF] p-4 sm:flex-row">
-                <div className="text-xs font-semibold text-[#506386]">
+              <div className="flex flex-col items-center justify-between gap-3 border-t border-[#E2DFD7] bg-[#FAF9F6] p-4 sm:flex-row">
+                <div className="text-xs font-semibold text-[#71717A]">
                   {selectedPosition ? (
                     <span>
                       Pinned:{" "}
-                      <span className="font-mono font-bold text-[#1D4ED8]">
+                      <span className="font-mono font-extrabold text-[#0D3B38]">
                         {Number(selectedPosition[0]).toFixed(5)},{" "}
                         {Number(selectedPosition[1]).toFixed(5)}
                       </span>
@@ -1128,7 +1141,7 @@ export const CreateMechanic = () => {
                   <button
                     type="button"
                     onClick={() => setMapPickerOpen(false)}
-                    className="rounded-xl border border-[#DBEAFE] bg-white px-4 py-2 text-xs font-bold text-[#506386] transition hover:bg-[#EAF2FF] hover:text-[#1D4ED8] sm:text-sm"
+                    className="rounded-xl border border-[#E2DFD7] bg-white px-4 py-2 text-xs font-extrabold text-[#0D3B38] transition hover:border-[#0D3B38] hover:bg-[#F1F6F4] sm:text-sm"
                   >
                     Cancel
                   </button>
@@ -1144,9 +1157,9 @@ export const CreateMechanic = () => {
                       setMapPickerOpen(false);
                       toast.success("Location selected successfully");
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2563EB] to-[#0EA5E9] px-5 py-2 text-xs font-bold text-white shadow-[0_8px_20px_rgba(37,99,235,0.28)] transition hover:-translate-y-0.5 sm:text-sm"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#EAB308]/40 bg-gradient-to-r from-[#0D3B38] to-[#134E4A] px-5 py-2 text-xs font-extrabold text-white shadow-[0_8px_20px_rgba(13,59,56,0.26)] transition hover:-translate-y-0.5 sm:text-sm"
                   >
-                    <Check size={16} />
+                    <Check size={16} className="text-[#EAB308]" />
                     Confirm Location
                   </button>
                 </div>

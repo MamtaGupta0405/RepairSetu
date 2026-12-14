@@ -500,15 +500,17 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
   return (
     <>
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+
         .fx-shop-map-wrap {
-          font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+          font-family: 'Sora', sans-serif;
           position: relative;
           height: 100%;
           width: 100%;
           overflow: hidden;
           isolation: isolate;
           contain: strict;
-          background: linear-gradient(110deg, #eff6ff 30%, #f8fbff 50%, #eff6ff 70%);
+          background: linear-gradient(110deg, #F1F6F4 30%, #FAF9F6 50%, #F1F6F4 70%);
           background-size: 200% 100%;
           animation: fxShopMapShimmer 1.6s linear infinite;
         }
@@ -554,12 +556,12 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           gap: 10px;
           max-width: calc(100% - 32px);
           padding: 11px 20px;
-          color: #1d4ed8;
+          color: #0D3B38;
           background: rgba(255, 255, 255, 0.96);
           backdrop-filter: blur(8px);
-          border: 1px solid #bfdbfe;
+          border: 1px solid #E2DFD7;
           border-radius: 999px;
-          box-shadow: 0 12px 30px rgba(37, 99, 235, 0.18);
+          box-shadow: 0 12px 30px rgba(13, 59, 56, 0.18);
           font-size: 13px;
           font-weight: 800;
           white-space: nowrap;
@@ -617,7 +619,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           width: 24px;
           height: 12px;
           border-radius: 50%;
-          background: rgba(37, 99, 235, 0.45);
+          background: rgba(13, 59, 56, 0.45);
           animation: fxShopPinPulse 2s ease-out infinite;
         }
 
@@ -636,17 +638,17 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           display: flex;
           align-items: center;
           justify-content: center;
-          background: linear-gradient(135deg, #2563eb, #0ea5e9);
-          border: 3px solid #ffffff;
+          background: linear-gradient(135deg, #072422, #0D3B38, #134E4A);
+          border: 3px solid #EAB308;
           border-radius: 50% 50% 50% 0;
           transform: rotate(-45deg);
-          box-shadow: 0 8px 18px rgba(37, 99, 235, 0.42);
+          box-shadow: 0 8px 18px rgba(7, 36, 34, 0.42);
         }
 
         .fx-shop-center-pin-dot {
           width: 10px;
           height: 10px;
-          background: #ffffff;
+          background: #EAB308;
           border-radius: 50%;
         }
 
@@ -656,7 +658,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           top: -3px;
           width: 16px;
           height: 6px;
-          background: rgba(15, 23, 42, 0.3);
+          background: rgba(7, 36, 34, 0.32);
           border-radius: 50%;
           transition: all 0.2s ease;
         }
@@ -669,12 +671,13 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           white-space: nowrap;
           padding: 8px 14px;
           color: #ffffff;
-          background: #0f172a;
+          background: #072422;
+          border: 1px solid rgba(234, 179, 8, 0.4);
           border-radius: 10px;
           font-size: 11.5px;
-          font-weight: 700;
+          font-weight: 800;
           letter-spacing: 0.1px;
-          box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+          box-shadow: 0 8px 20px rgba(7, 36, 34, 0.32);
           transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
@@ -685,7 +688,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           bottom: -5px;
           width: 10px;
           height: 10px;
-          background: #0f172a;
+          background: #072422;
           transform: translateX(-50%) rotate(45deg);
         }
 
@@ -706,30 +709,30 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
         /* Leaflet Zoom Control */
         .fx-shop-map-wrap .leaflet-control-zoom {
           margin: 14px 14px 0 0 !important;
-          border: 1px solid #e2e8f0 !important;
+          border: 1px solid #E2DFD7 !important;
           border-radius: 13px !important;
           overflow: hidden;
-          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14) !important;
+          box-shadow: 0 6px 18px rgba(13, 59, 56, 0.14) !important;
         }
 
         .fx-shop-map-wrap .leaflet-control-zoom a {
           width: 38px !important;
           height: 38px !important;
           line-height: 38px !important;
-          color: #334155 !important;
+          color: #0D3B38 !important;
           background: #ffffff !important;
           font-size: 20px !important;
-          border-bottom: 1px solid #f1f5f9 !important;
+          border-bottom: 1px solid #E2DFD7 !important;
         }
 
         .fx-shop-map-wrap .leaflet-control-zoom a:hover {
-          color: #2563eb !important;
-          background: #eff6ff !important;
+          color: #EAB308 !important;
+          background: #0D3B38 !important;
         }
 
         .fx-shop-map-wrap .leaflet-control-attribution {
           font-size: 10px;
-          background: rgba(255, 255, 255, 0.85);
+          background: rgba(255, 255, 255, 0.88);
         }
 
         /* Search Box */
@@ -746,21 +749,21 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           display: flex;
           align-items: center;
           background: #ffffff;
-          border: 1px solid #dbeafe;
+          border: 1px solid #E2DFD7;
           border-radius: 14px;
-          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+          box-shadow: 0 8px 24px rgba(13, 59, 56, 0.14);
           transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .fx-shop-search-wrap:focus-within {
-          border-color: #3b82f6;
-          box-shadow: 0 10px 28px rgba(37, 99, 235, 0.2);
+          border-color: #0D3B38;
+          box-shadow: 0 10px 28px rgba(13, 59, 56, 0.22);
         }
 
         .fx-shop-search-wrap > svg {
           position: absolute;
           left: 14px;
-          color: #2563eb;
+          color: #0D3B38;
           pointer-events: none;
         }
 
@@ -768,7 +771,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           width: 100%;
           height: 46px;
           padding: 0 42px 0 42px;
-          color: #0f172a;
+          color: #141413;
           background: transparent;
           border: none;
           outline: none;
@@ -777,7 +780,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
         }
 
         .fx-shop-search-input::placeholder {
-          color: #94a3b8;
+          color: #71717A;
           font-weight: 500;
         }
 
@@ -789,16 +792,17 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #64748b;
-          background: #f1f5f9;
+          color: #0D3B38;
+          background: #F1F6F4;
           border: none;
           border-radius: 50%;
           cursor: pointer;
-          transition: background 0.2s ease;
+          transition: all 0.2s ease;
         }
 
         .fx-shop-search-clear:hover {
-          background: #e2e8f0;
+          color: #EAB308;
+          background: #0D3B38;
         }
 
         .fx-shop-search-results {
@@ -806,9 +810,9 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           max-height: 230px;
           overflow-y: auto;
           background: #ffffff;
-          border: 1px solid #dbeafe;
+          border: 1px solid #E2DFD7;
           border-radius: 14px;
-          box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+          box-shadow: 0 12px 30px rgba(13, 59, 56, 0.18);
         }
 
         .fx-shop-search-item {
@@ -818,10 +822,10 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           width: 100%;
           padding: 11px 14px;
           text-align: left;
-          color: #1e293b;
+          color: #141413;
           background: #ffffff;
           border: none;
-          border-bottom: 1px solid #f1f5f9;
+          border-bottom: 1px solid #E2DFD7;
           font-size: 13px;
           line-height: 1.4;
           cursor: pointer;
@@ -833,18 +837,18 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
         }
 
         .fx-shop-search-item:hover {
-          background: #eff6ff;
+          background: #F1F6F4;
         }
 
         .fx-shop-search-item svg {
           flex-shrink: 0;
           margin-top: 2px;
-          color: #2563eb;
+          color: #D97706;
         }
 
         .fx-shop-search-empty {
           padding: 14px;
-          color: #64748b;
+          color: #71717A;
           font-size: 13px;
           text-align: center;
         }
@@ -866,20 +870,20 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #2563eb;
+          color: #0D3B38;
           background: #ffffff;
-          border: 1px solid #dbeafe;
+          border: 1px solid #E2DFD7;
           border-radius: 12px;
-          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+          box-shadow: 0 6px 18px rgba(13, 59, 56, 0.16);
           cursor: pointer;
           transition: all 0.2s ease;
         }
 
         .fx-shop-tool-btn:hover,
         .fx-shop-tool-btn.active {
-          color: #ffffff;
-          background: #2563eb;
-          border-color: #2563eb;
+          color: #EAB308;
+          background: #0D3B38;
+          border-color: #0D3B38;
         }
 
         .fx-shop-locate-pill {
@@ -892,11 +896,11 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           align-items: center;
           gap: 8px;
           padding: 11px 19px;
-          color: #1d4ed8;
-          background: #ffffff;
-          border: 1px solid #bfdbfe;
+          color: #ffffff;
+          background: linear-gradient(135deg, #072422, #0D3B38, #134E4A);
+          border: 1px solid rgba(234, 179, 8, 0.45);
           border-radius: 999px;
-          box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+          box-shadow: 0 8px 22px rgba(7, 36, 34, 0.28);
           font-size: 13.5px;
           font-weight: 800;
           white-space: nowrap;
@@ -904,9 +908,13 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           transition: all 0.2s ease;
         }
 
+        .fx-shop-locate-pill svg {
+          color: #EAB308;
+        }
+
         .fx-shop-locate-pill:hover {
-          background: #eff6ff;
           transform: translateX(-50%) translateY(-2px);
+          box-shadow: 0 12px 26px rgba(7, 36, 34, 0.36);
         }
 
         .fx-shop-locate-pill:disabled {
@@ -925,9 +933,9 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           padding: 10px 14px;
           background: rgba(255, 255, 255, 0.96);
           backdrop-filter: blur(8px);
-          border: 1px solid #dbeafe;
+          border: 1px solid #E2DFD7;
           border-radius: 14px;
-          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+          box-shadow: 0 8px 24px rgba(13, 59, 56, 0.16);
           pointer-events: none;
           transition: opacity 0.2s ease;
         }
@@ -939,7 +947,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
         .fx-shop-addr-label {
           display: block;
           margin-bottom: 3px;
-          color: #64748b;
+          color: #0D3B38;
           font-size: 10px;
           font-weight: 800;
           letter-spacing: 0.8px;
@@ -949,7 +957,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           display: flex;
           align-items: center;
           gap: 7px;
-          color: #0f172a;
+          color: #141413;
           font-size: 14.5px;
           font-weight: 800;
           line-height: 1.25;
@@ -957,13 +965,13 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
 
         .fx-shop-addr-main svg {
           flex-shrink: 0;
-          color: #2563eb;
+          color: #D97706;
         }
 
         .fx-shop-addr-full {
           margin-top: 3px;
           padding-left: 23px;
-          color: #64748b;
+          color: #71717A;
           font-size: 11.5px;
           line-height: 1.4;
           display: -webkit-box;
@@ -977,8 +985,9 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           align-items: center;
           gap: 6px;
           margin-top: 6px;
-          color: #b45309;
+          color: #92400E;
           font-size: 11.5px;
+          font-weight: 700;
         }
 
         .fx-shop-spin {
@@ -991,7 +1000,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
 
         /* Permission dialog */
         .fx-shop-perm-overlay {
-          font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+          font-family: 'Sora', sans-serif;
           position: fixed;
           inset: 0;
           z-index: 10050;
@@ -999,7 +1008,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           align-items: center;
           justify-content: center;
           padding: 18px;
-          background: rgba(15, 23, 42, 0.62);
+          background: rgba(7, 36, 34, 0.65);
           backdrop-filter: blur(6px);
           animation: fxShopOverlayFade 0.2s ease-out forwards;
         }
@@ -1011,9 +1020,9 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           padding: 28px 24px 22px;
           text-align: center;
           background: #ffffff;
-          border: 1px solid #dbeafe;
+          border: 1px solid #E2DFD7;
           border-radius: 24px;
-          box-shadow: 0 25px 75px rgba(15, 23, 42, 0.28);
+          box-shadow: 0 25px 75px rgba(7, 36, 34, 0.38);
           animation: fxShopModalPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
@@ -1026,11 +1035,17 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #64748b;
-          background: #f1f5f9;
-          border: none;
+          color: #0D3B38;
+          background: #F1F6F4;
+          border: 1px solid #E2DFD7;
           border-radius: 50%;
           cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .fx-shop-perm-close:hover {
+          color: #EAB308;
+          background: #0D3B38;
         }
 
         .fx-shop-perm-icon {
@@ -1040,22 +1055,23 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #2563eb;
-          background: linear-gradient(135deg, #dbeafe, #eff6ff);
-          border: 1px solid #bfdbfe;
+          color: #EAB308;
+          background: linear-gradient(135deg, #072422, #0D3B38, #134E4A);
+          border: 1px solid rgba(234, 179, 8, 0.4);
           border-radius: 20px;
+          box-shadow: 0 10px 24px rgba(13, 59, 56, 0.22);
         }
 
         .fx-shop-perm-card h3 {
           margin: 0 0 8px;
-          color: #0f172a;
+          color: #141413;
           font-size: 20px;
           font-weight: 800;
         }
 
         .fx-shop-perm-card > p {
           margin: 0 0 16px;
-          color: #64748b;
+          color: #71717A;
           font-size: 13.5px;
           line-height: 1.6;
         }
@@ -1065,8 +1081,8 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           padding: 13px 15px;
           text-align: left;
           list-style: none;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
+          background: #FAF9F6;
+          border: 1px solid #E2DFD7;
           border-radius: 14px;
           counter-reset: step;
         }
@@ -1074,7 +1090,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
         .fx-shop-perm-steps li {
           position: relative;
           padding: 5px 0 5px 32px;
-          color: #334155;
+          color: #3F3F46;
           font-size: 13px;
           line-height: 1.5;
           counter-increment: step;
@@ -1090,8 +1106,8 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #ffffff;
-          background: #2563eb;
+          color: #EAB308;
+          background: #0D3B38;
           border-radius: 50%;
           font-size: 11.5px;
           font-weight: 800;
@@ -1119,8 +1135,13 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
 
         .fx-shop-perm-primary {
           color: #ffffff;
-          background: linear-gradient(135deg, #2563eb, #0ea5e9);
-          border: none;
+          background: linear-gradient(135deg, #072422, #0D3B38, #134E4A);
+          border: 1px solid rgba(234, 179, 8, 0.4);
+          box-shadow: 0 8px 20px rgba(13, 59, 56, 0.24);
+        }
+
+        .fx-shop-perm-primary svg {
+          color: #EAB308;
         }
 
         .fx-shop-perm-primary:hover {
@@ -1128,18 +1149,19 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
         }
 
         .fx-shop-perm-secondary {
-          color: #1d4ed8;
+          color: #0D3B38;
           background: #ffffff;
-          border: 1px solid #bfdbfe;
+          border: 1px solid #E2DFD7;
         }
 
         .fx-shop-perm-secondary:hover {
-          background: #eff6ff;
+          background: #F1F6F4;
+          border-color: #0D3B38;
         }
 
         .fx-shop-perm-note {
           margin-top: 12px;
-          color: #94a3b8;
+          color: #71717A;
           font-size: 11.5px;
         }
 
@@ -1213,10 +1235,10 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
                 center={position}
                 radius={locationAccuracy}
                 pathOptions={{
-                  color: "#3b82f6",
-                  weight: 1,
-                  opacity: 0.6,
-                  fillColor: "#3b82f6",
+                  color: "#0D3B38",
+                  weight: 1.5,
+                  opacity: 0.65,
+                  fillColor: "#0D3B38",
                   fillOpacity: 0.12,
                 }}
               />
@@ -1225,7 +1247,7 @@ export const ShopLocationMap = ({ selectedPosition, onSelect, mapCenter }) => {
 
         {/* Centered Map Loader */}
         <div className={`fx-shop-map-loader ${mapReady ? "is-hidden" : ""}`}>
-          <Loader2 size={16} className="fx-shop-spin" />
+          <Loader2 size={16} className="fx-shop-spin text-[#D97706]" />
           <span>Loading map tiles...</span>
         </div>
 

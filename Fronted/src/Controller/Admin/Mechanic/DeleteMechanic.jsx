@@ -64,12 +64,11 @@ export const DeleteMechanic = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
-
-        .fx-modal-display { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes fxModalPopIn {
-          0%   { opacity: 0; transform: translateY(18px) scale(0.96); }
+          0%   { opacity: 0; transform: translateY(20px) scale(0.955); }
+          70%  { opacity: 1; transform: translateY(-2px) scale(1.003); }
           100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes fxDangerShimmer {
@@ -82,15 +81,26 @@ export const DeleteMechanic = () => {
         }
 
         .fx-modal-card {
-          animation: fxModalPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: fxModalPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .fx-danger-shimmer {
-          background: linear-gradient(90deg, #DC2626, #F87171, #FEE2E2, #F87171, #DC2626);
+          background: linear-gradient(90deg, #B91C1C, #EF4444, #EAB308, #EF4444, #B91C1C);
           background-size: 200% 100%;
-          animation: fxDangerShimmer 3.5s linear infinite;
+          animation: fxDangerShimmer 3.8s linear infinite;
         }
         .fx-warn-pulse {
           animation: fxWarnPulse 2.4s ease-in-out infinite;
+        }
+        .fx-delete-hero {
+          background:
+            radial-gradient(circle at 90% 12%, rgba(239, 68, 68, 0.24), transparent 48%),
+            linear-gradient(125deg, #072422 0%, #0D3B38 60%, #134E4A 100%);
+        }
+        .fx-delete-grid {
+          background-image:
+            linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+          background-size: 24px 24px;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -99,24 +109,26 @@ export const DeleteMechanic = () => {
       `}</style>
 
       <div
-        style={{ fontFamily: "'DM Sans', sans-serif" }}
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B1B3A]/55 p-4 backdrop-blur-xs"
+        style={{ fontFamily: "'Sora', sans-serif" }}
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-[#072422]/65 p-4 backdrop-blur-xs"
       >
         {/* Popup */}
-        <div className="fx-modal-card relative w-full max-w-md overflow-hidden rounded-[26px] border border-rose-100 bg-white shadow-[0_28px_80px_-12px_rgba(11,27,58,0.45)]">
+        <div className="fx-modal-card relative w-full max-w-md overflow-hidden rounded-[26px] border border-[#E2DFD7] bg-white shadow-[0_28px_80px_-12px_rgba(7,36,34,0.48)]">
           {/* Header */}
-          <div className="border-b border-[#E4ECFA] bg-gradient-to-r from-[#FFF5F5] to-white px-6 py-4">
-            <div className="flex items-center justify-between">
+          <div className="fx-delete-hero relative overflow-hidden px-6 py-4 text-white">
+            <div className="fx-delete-grid pointer-events-none absolute inset-0" />
+
+            <div className="relative flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-100 text-rose-600 shadow-2xs">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-rose-400/40 bg-rose-500/20 text-rose-200 backdrop-blur-xs">
                   <Trash2 size={20} />
                 </div>
 
                 <div>
-                  <h2 className="fx-modal-display text-lg font-extrabold tracking-tight text-[#0B1B3A]">
+                  <h2 className="text-lg font-extrabold tracking-tight">
                     Delete Mechanic
                   </h2>
-                  <p className="text-xs font-semibold text-rose-600">
+                  <p className="mt-0.5 text-[11px] font-semibold text-rose-200">
                     Permanent action · Cannot be undone
                   </p>
                 </div>
@@ -127,7 +139,7 @@ export const DeleteMechanic = () => {
                 onClick={handleClose}
                 disabled={actionLoading}
                 aria-label="Close modal"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E4ECFA] bg-white text-[#6B7C99] transition hover:rotate-90 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:rotate-90 hover:border-[#EAB308] hover:bg-[#EAB308] hover:text-[#141413] disabled:opacity-50"
               >
                 <X size={19} />
               </button>
@@ -143,34 +155,34 @@ export const DeleteMechanic = () => {
               <AlertTriangle size={30} />
             </div>
 
-            <h3 className="fx-modal-display text-center text-xl font-extrabold text-[#0B1B3A]">
+            <h3 className="text-center text-xl font-extrabold text-[#141413]">
               Are you absolutely sure?
             </h3>
 
-            <p className="mt-1.5 text-center text-xs font-medium leading-5 text-[#506386] sm:text-sm">
+            <p className="mt-1.5 text-center text-xs font-medium leading-5 text-[#71717A] sm:text-sm">
               You are about to permanently remove this mechanic from{" "}
-              <span className="font-bold text-[#0B1B3A]">FixNear</span>.
+              <span className="font-extrabold text-[#0D3B38]">FixNear</span>.
             </p>
 
             {/* Mechanic Details */}
-            <div className="mt-5 rounded-2xl border border-rose-200/80 bg-gradient-to-br from-rose-50/70 to-[#FFF9F9] p-4">
+            <div className="mt-5 rounded-2xl border border-[#E2DFD7] bg-gradient-to-br from-[#FAF9F6] to-[#FFF8F8] p-4">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-rose-100 bg-white text-rose-600 shadow-2xs">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#EAB308]/35 bg-[#0D3B38] text-[#EAB308] shadow-2xs">
                   <Store size={22} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="fx-modal-display truncate text-sm font-extrabold text-[#0B1B3A] sm:text-base">
+                  <p className="truncate text-sm font-extrabold text-[#141413] sm:text-base">
                     {shopName}
                   </p>
 
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#506386]">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold text-[#52525B]">
                     <span className="inline-flex items-center gap-1 truncate">
-                      <UserRound size={12} className="text-rose-500" />
+                      <UserRound size={12} className="text-[#0D3B38]" />
                       {mechanicName}
                     </span>
                     {mechanicPhone && (
-                      <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-[#0B1B3A] shadow-2xs">
+                      <span className="rounded-md border border-[#E2DFD7] bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#0D3B38]">
                         {mechanicPhone}
                       </span>
                     )}
@@ -193,12 +205,12 @@ export const DeleteMechanic = () => {
           </div>
 
           {/* Footer */}
-          <div className="flex gap-3 border-t border-[#E4ECFA] bg-[#F8FAFF] px-6 py-4">
+          <div className="flex gap-3 border-t border-[#E2DFD7] bg-[#FAF9F6] px-6 py-4">
             <button
               type="button"
               onClick={handleClose}
               disabled={actionLoading}
-              className="flex-1 rounded-xl border border-[#DBEAFE] bg-white px-4 py-2.5 text-sm font-bold text-[#506386] transition hover:bg-[#EAF2FF] hover:text-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 rounded-xl border border-[#E2DFD7] bg-white px-4 py-2.5 text-sm font-extrabold text-[#0D3B38] transition hover:border-[#0D3B38] hover:bg-[#F1F6F4] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
@@ -207,7 +219,7 @@ export const DeleteMechanic = () => {
               type="button"
               onClick={handleDelete}
               disabled={actionLoading}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(225,29,72,0.28)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(225,29,72,0.38)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(225,29,72,0.28)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(225,29,72,0.38)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {actionLoading ? (
                 <>

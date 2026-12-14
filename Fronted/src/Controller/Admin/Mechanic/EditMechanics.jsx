@@ -195,25 +195,27 @@ export const EditMechanics = () => {
   if (!selectedMechanic) return null;
 
   const inputBaseClass =
-    "w-full rounded-xl border border-[#DBEAFE] bg-white px-3.5 py-2.5 text-sm font-medium text-[#0B1B3A] placeholder-[#8C9BB5] shadow-2xs transition-all focus:border-[#2563EB] focus:bg-[#FAFCFF] focus:outline-none focus:ring-4 focus:ring-[#2563EB]/10";
+    "w-full rounded-xl border border-[#E2DFD7] bg-[#FAF9F6] px-3.5 py-2.5 text-sm font-medium text-[#141413] placeholder-[#71717A] transition-all focus:border-[#0D3B38] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#0D3B38]/10";
 
   const labelClass =
-    "mb-1.5 block text-xs font-bold tracking-wide text-[#3B4E72]";
+    "mb-1.5 block text-xs font-bold tracking-wide text-[#3F3F46]";
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
-
-        .fx-modal-display { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes fxModalPopIn {
-          0%   { opacity: 0; transform: translateY(18px) scale(0.96); }
+          0%   { opacity: 0; transform: translateY(20px) scale(0.955); }
+          70%  { opacity: 1; transform: translateY(-2px) scale(1.003); }
           100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-        @keyframes fxPrimaryShimmer {
+        @keyframes fxModalShimmer {
           0%   { background-position: -200% 0; }
           100% { background-position: 200% 0; }
+        }
+        @keyframes fxModalSpin {
+          to { transform: rotate(360deg); }
         }
         @keyframes fxSectionFade {
           0%   { opacity: 0; transform: translateY(8px); }
@@ -221,12 +223,26 @@ export const EditMechanics = () => {
         }
 
         .fx-modal-card {
-          animation: fxModalPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+          animation: fxModalPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .fx-primary-shimmer {
-          background: linear-gradient(90deg, #1D4ED8, #3B82F6, #DBEAFE, #3B82F6, #1D4ED8);
+        .fx-modal-shimmer {
+          background: linear-gradient(90deg, #0D3B38, #EAB308, #FACC15, #EAB308, #0D3B38);
           background-size: 200% 100%;
-          animation: fxPrimaryShimmer 3.5s linear infinite;
+          animation: fxModalShimmer 4.2s linear infinite;
+        }
+        .fx-modal-orbit {
+          animation: fxModalSpin 20s linear infinite;
+        }
+        .fx-modal-hero {
+          background:
+            radial-gradient(circle at 92% 10%, rgba(234, 179, 8, 0.24), transparent 46%),
+            linear-gradient(125deg, #072422 0%, #0D3B38 55%, #134E4A 100%);
+        }
+        .fx-modal-grid {
+          background-image:
+            linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+          background-size: 28px 28px;
         }
         .fx-sec-1 { animation: fxSectionFade 0.35s ease-out 0.04s both; }
         .fx-sec-2 { animation: fxSectionFade 0.35s ease-out 0.09s both; }
@@ -236,9 +252,10 @@ export const EditMechanics = () => {
 
         /* Custom subtle scrollbar */
         .fx-scroll::-webkit-scrollbar { width: 6px; }
-        .fx-scroll::-webkit-scrollbar-track { background: #F4F8FF; }
-        .fx-scroll::-webkit-scrollbar-thumb { background: #CBD9F4; border-radius: 9999px; }
-        .fx-scroll::-webkit-scrollbar-thumb:hover { background: #93B4EB; }
+        .fx-scroll::-webkit-scrollbar-thumb {
+          background: linear-gradient(180deg, #0D3B38, #D97706);
+          border-radius: 9999px;
+        }
 
         @media (prefers-reduced-motion: reduce) {
           [class*="fx-"] { animation: none !important; }
@@ -246,29 +263,32 @@ export const EditMechanics = () => {
       `}</style>
 
       <div
-        style={{ fontFamily: "'DM Sans', sans-serif" }}
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B1B3A]/55 p-3 sm:p-4 backdrop-blur-xs"
+        style={{ fontFamily: "'Sora', sans-serif" }}
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-[#072422]/65 p-3 backdrop-blur-xs sm:p-4"
       >
         {/* MODAL CARD */}
-        <div className="fx-modal-card relative flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-[26px] border border-[#DBEAFE] bg-white shadow-[0_28px_80px_-12px_rgba(11,27,58,0.45)]">
+        <div className="fx-modal-card relative flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-[26px] border border-[#E2DFD7] bg-white shadow-[0_28px_80px_-12px_rgba(7,36,34,0.48)]">
           {/* HEADER */}
-          <div className="border-b border-[#E4ECFA] bg-gradient-to-r from-[#F0F6FF] via-[#F7FAFF] to-white px-6 py-4">
-            <div className="flex items-center justify-between">
+          <div className="fx-modal-hero relative shrink-0 overflow-hidden px-6 py-4 text-white">
+            <div className="fx-modal-grid pointer-events-none absolute inset-0" />
+            <div className="fx-modal-orbit pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full border-[2px] border-dashed border-[#EAB308]/25" />
+
+            <div className="relative flex items-center justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#DBEAFE] text-[#1D4ED8] shadow-2xs">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EAB308]/40 bg-white/10 text-[#EAB308] backdrop-blur-xs">
                   <Store size={21} />
                 </div>
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="fx-modal-display text-lg font-extrabold tracking-tight text-[#0B1B3A] sm:text-xl">
+                    <h2 className="text-lg font-extrabold tracking-tight sm:text-xl">
                       Edit Mechanic Profile
                     </h2>
-                    <span className="hidden rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] sm:inline-block">
+                    <span className="hidden rounded-full border border-[#EAB308]/40 bg-[#EAB308]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#EAB308] sm:inline-block">
                       FixNear Partner
                     </span>
                   </div>
-                  <p className="text-xs font-semibold text-[#506386]">
+                  <p className="mt-0.5 text-xs font-medium text-white/80">
                     Update partner credentials, shop details, services & address
                   </p>
                 </div>
@@ -279,32 +299,32 @@ export const EditMechanics = () => {
                 onClick={handleClose}
                 disabled={actionLoading}
                 aria-label="Close modal"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E4ECFA] bg-white text-[#6B7C99] transition hover:rotate-90 hover:border-[#BFDBFE] hover:bg-[#EFF6FF] hover:text-[#1D4ED8] disabled:opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white transition hover:rotate-90 hover:border-[#EAB308] hover:bg-[#EAB308] hover:text-[#141413] disabled:opacity-50"
               >
                 <X size={19} />
               </button>
             </div>
           </div>
 
-          <div className="fx-primary-shimmer h-[3px] shrink-0" />
+          <div className="fx-modal-shimmer h-[3px] shrink-0" />
 
           {/* FORM BODY */}
           <form
             id="edit-mechanic-form"
             onSubmit={handleSubmit}
-            className="fx-scroll flex-1 space-y-5 overflow-y-auto bg-[#FAFCFF] p-5 sm:p-6"
+            className="fx-scroll flex-1 space-y-5 overflow-y-auto bg-[#FAF9F6] p-5 sm:p-6"
           >
             {/* 1. PERSONAL INFORMATION */}
-            <section className="fx-sec-1 rounded-2xl border border-[#E4ECFA] bg-white p-5 shadow-[0_4px_20px_-6px_rgba(11,27,58,0.05)]">
-              <div className="mb-4 flex items-center gap-2.5 border-b border-[#F0F5FF] pb-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+            <section className="fx-sec-1 rounded-2xl border border-[#E2DFD7] bg-white p-5 shadow-[0_6px_20px_rgba(13,59,56,0.04)]">
+              <div className="mb-4 flex items-center gap-2.5 border-b border-[#E2DFD7] pb-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
                   <UserRound size={17} />
                 </div>
                 <div>
-                  <h3 className="fx-modal-display text-sm font-extrabold text-[#0B1B3A] sm:text-base">
+                  <h3 className="text-sm font-extrabold text-[#141413] sm:text-base">
                     Personal Information
                   </h3>
-                  <p className="text-[11px] font-medium text-[#6B7C99]">
+                  <p className="text-[11px] font-medium text-[#71717A]">
                     Account owner contact details
                   </p>
                 </div>
@@ -330,7 +350,7 @@ export const EditMechanics = () => {
                   <div className="relative">
                     <Mail
                       size={15}
-                      className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C9BB5]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0D3B38]"
                     />
                     <input
                       name="email"
@@ -349,7 +369,7 @@ export const EditMechanics = () => {
                   <div className="relative">
                     <Phone
                       size={15}
-                      className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C9BB5]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0D3B38]"
                     />
                     <input
                       name="phone"
@@ -365,16 +385,16 @@ export const EditMechanics = () => {
             </section>
 
             {/* 2. SHOP INFORMATION */}
-            <section className="fx-sec-2 rounded-2xl border border-[#E4ECFA] bg-white p-5 shadow-[0_4px_20px_-6px_rgba(11,27,58,0.05)]">
-              <div className="mb-4 flex items-center gap-2.5 border-b border-[#F0F5FF] pb-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+            <section className="fx-sec-2 rounded-2xl border border-[#E2DFD7] bg-white p-5 shadow-[0_6px_20px_rgba(13,59,56,0.04)]">
+              <div className="mb-4 flex items-center gap-2.5 border-b border-[#E2DFD7] pb-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-[#D97706]">
                   <Store size={17} />
                 </div>
                 <div>
-                  <h3 className="fx-modal-display text-sm font-extrabold text-[#0B1B3A] sm:text-base">
+                  <h3 className="text-sm font-extrabold text-[#141413] sm:text-base">
                     Shop Information
                   </h3>
-                  <p className="text-[11px] font-medium text-[#6B7C99]">
+                  <p className="text-[11px] font-medium text-[#71717A]">
                     Storefront name, experience & base pricing
                   </p>
                 </div>
@@ -398,7 +418,7 @@ export const EditMechanics = () => {
                   <div className="relative">
                     <Briefcase
                       size={15}
-                      className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C9BB5]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0D3B38]"
                     />
                     <input
                       name="experience"
@@ -418,7 +438,7 @@ export const EditMechanics = () => {
                   <div className="relative">
                     <IndianRupee
                       size={15}
-                      className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[#8C9BB5]"
+                      className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0D3B38]"
                     />
                     <input
                       name="serviceCharges"
@@ -448,23 +468,23 @@ export const EditMechanics = () => {
             </section>
 
             {/* 3. SERVICES */}
-            <section className="fx-sec-3 rounded-2xl border border-[#E4ECFA] bg-white p-5 shadow-[0_4px_20px_-6px_rgba(11,27,58,0.05)]">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F5FF] pb-3">
+            <section className="fx-sec-3 rounded-2xl border border-[#E2DFD7] bg-white p-5 shadow-[0_6px_20px_rgba(13,59,56,0.04)]">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2DFD7] pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
                     <Wrench size={17} />
                   </div>
                   <div>
-                    <h3 className="fx-modal-display text-sm font-extrabold text-[#0B1B3A] sm:text-base">
+                    <h3 className="text-sm font-extrabold text-[#141413] sm:text-base">
                       Services Offered *
                     </h3>
-                    <p className="text-[11px] font-medium text-[#6B7C99]">
+                    <p className="text-[11px] font-medium text-[#71717A]">
                       Select all repair categories supported by this shop
                     </p>
                   </div>
                 </div>
 
-                <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+                <span className="rounded-full border border-[#0D3B38]/20 bg-[#F1F6F4] px-3 py-1 text-xs font-extrabold text-[#0D3B38]">
                   {formData.services.length} Selected
                 </span>
               </div>
@@ -477,18 +497,18 @@ export const EditMechanics = () => {
                       type="button"
                       key={service}
                       onClick={() => handleServiceChange(service)}
-                      className={`group flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition-all active:scale-[0.98] ${
+                      className={`group flex items-center justify-between gap-2 rounded-xl border-2 px-3.5 py-2.5 text-left text-xs font-bold transition-all active:scale-[0.98] ${
                         isSelected
-                          ? "border-[#2563EB] bg-gradient-to-r from-[#EFF6FF] to-[#DBEAFE]/60 text-[#1D4ED8] shadow-[0_4px_12px_rgba(37,99,235,0.12)]"
-                          : "border-[#E4ECFA] bg-white text-[#506386] hover:border-[#BFDBFE] hover:bg-[#F8FAFF] hover:text-[#0B1B3A]"
+                          ? "border-[#0D3B38] bg-[#F1F6F4] text-[#0D3B38] shadow-[0_4px_12px_rgba(13,59,56,0.10)]"
+                          : "border-[#E2DFD7] bg-[#FAF9F6] text-[#52525B] hover:border-[#0D3B38]/35 hover:bg-white hover:text-[#141413]"
                       }`}
                     >
                       <span className="truncate">{service}</span>
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all ${
                           isSelected
-                            ? "border-[#2563EB] bg-[#2563EB] text-white"
-                            : "border-[#CBD9F4] bg-white group-hover:border-[#93B4EB]"
+                            ? "border-[#0D3B38] bg-[#0D3B38] text-[#EAB308]"
+                            : "border-[#CBD5E1] bg-white group-hover:border-[#0D3B38]/50"
                         }`}
                       >
                         {isSelected && <Check size={12} strokeWidth={3} />}
@@ -500,16 +520,16 @@ export const EditMechanics = () => {
             </section>
 
             {/* 4. MECHANIC SKILLS */}
-            <section className="fx-sec-4 rounded-2xl border border-[#E4ECFA] bg-white p-5 shadow-[0_4px_20px_-6px_rgba(11,27,58,0.05)]">
-              <div className="mb-3 flex items-center gap-2.5 border-b border-[#F0F5FF] pb-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+            <section className="fx-sec-4 rounded-2xl border border-[#E2DFD7] bg-white p-5 shadow-[0_6px_20px_rgba(13,59,56,0.04)]">
+              <div className="mb-3 flex items-center gap-2.5 border-b border-[#E2DFD7] pb-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-[#D97706]">
                   <Sparkles size={17} />
                 </div>
                 <div>
-                  <h3 className="fx-modal-display text-sm font-extrabold text-[#0B1B3A] sm:text-base">
+                  <h3 className="text-sm font-extrabold text-[#141413] sm:text-base">
                     Technical Skills & Tags
                   </h3>
-                  <p className="text-[11px] font-medium text-[#6B7C99]">
+                  <p className="text-[11px] font-medium text-[#71717A]">
                     Comma-separated specializations (e.g. Motor Repair, Wiring,
                     PCB Repair)
                   </p>
@@ -530,7 +550,7 @@ export const EditMechanics = () => {
                   {formData.skills.map((skill, idx) => (
                     <span
                       key={`${skill}-${idx}`}
-                      className="inline-flex items-center rounded-lg border border-[#DBEAFE] bg-[#F4F8FF] px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8]"
+                      className="inline-flex items-center rounded-lg border border-[#0D3B38]/20 bg-[#F1F6F4] px-2.5 py-1 text-[11px] font-extrabold text-[#0D3B38]"
                     >
                       #{skill}
                     </span>
@@ -540,16 +560,16 @@ export const EditMechanics = () => {
             </section>
 
             {/* 5. SHOP ADDRESS */}
-            <section className="fx-sec-5 rounded-2xl border border-[#E4ECFA] bg-white p-5 shadow-[0_4px_20px_-6px_rgba(11,27,58,0.05)]">
-              <div className="mb-4 flex items-center gap-2.5 border-b border-[#F0F5FF] pb-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB]">
+            <section className="fx-sec-5 rounded-2xl border border-[#E2DFD7] bg-white p-5 shadow-[0_6px_20px_rgba(13,59,56,0.04)]">
+              <div className="mb-4 flex items-center gap-2.5 border-b border-[#E2DFD7] pb-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308]">
                   <MapPin size={17} />
                 </div>
                 <div>
-                  <h3 className="fx-modal-display text-sm font-extrabold text-[#0B1B3A] sm:text-base">
+                  <h3 className="text-sm font-extrabold text-[#141413] sm:text-base">
                     Shop Address
                   </h3>
-                  <p className="text-[11px] font-medium text-[#6B7C99]">
+                  <p className="text-[11px] font-medium text-[#71717A]">
                     Physical storefront location for nearby customer discovery
                   </p>
                 </div>
@@ -620,12 +640,12 @@ export const EditMechanics = () => {
           </form>
 
           {/* FOOTER */}
-          <div className="flex items-center justify-end gap-3 border-t border-[#E4ECFA] bg-[#F8FAFF] px-6 py-4">
+          <div className="flex items-center justify-end gap-3 border-t border-[#E2DFD7] bg-[#FAF9F6] px-6 py-4">
             <button
               type="button"
               onClick={handleClose}
               disabled={actionLoading}
-              className="rounded-xl border border-[#DBEAFE] bg-white px-5 py-2.5 text-sm font-bold text-[#506386] transition hover:bg-[#EAF2FF] hover:text-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-xl border border-[#E2DFD7] bg-white px-5 py-2.5 text-sm font-extrabold text-[#0D3B38] transition hover:border-[#0D3B38] hover:bg-[#F1F6F4] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
@@ -634,16 +654,16 @@ export const EditMechanics = () => {
               type="submit"
               form="edit-mechanic-form"
               disabled={actionLoading}
-              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] px-6 py-2.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(37,99,235,0.28)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(37,99,235,0.38)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex items-center justify-center gap-2 rounded-xl border border-[#EAB308]/40 bg-gradient-to-r from-[#0D3B38] to-[#134E4A] px-6 py-2.5 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(13,59,56,0.26)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(13,59,56,0.36)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {actionLoading ? (
                 <>
-                  <Loader2 size={17} className="animate-spin" />
+                  <Loader2 size={17} className="animate-spin text-[#EAB308]" />
                   <span>Updating...</span>
                 </>
               ) : (
                 <>
-                  <Save size={17} />
+                  <Save size={17} className="text-[#EAB308]" />
                   <span>Save Changes</span>
                 </>
               )}
