@@ -140,7 +140,7 @@ export const MyBooking = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes mbHeroSpring {
           0% {
@@ -183,6 +183,17 @@ export const MyBooking = () => {
           55%, 100% { transform: translateX(260%) skewX(-18deg); }
         }
 
+        .mb-shell {
+          font-family: 'Sora', sans-serif;
+          background: radial-gradient(circle at 12% 10%, #F0F5F3 0%, #FAF9F6 50%, #F5F2EA 100%);
+          color: #141413;
+        }
+
+        .mb-dots {
+          background-image: radial-gradient(rgba(13, 59, 56, 0.085) 1px, transparent 1px);
+          background-size: 26px 26px;
+        }
+
         .mb-hero-in {
           animation: mbHeroSpring 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
@@ -208,7 +219,38 @@ export const MyBooking = () => {
           animation: mbFloatSlow 3.4s ease-in-out infinite;
         }
 
-        .mb-btn-shine::before {
+        /* Luxury Pill CTA (Forest Teal -> Metallic Gold Sweep + Shimmer) */
+        .mb-luxury-btn {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+          border: 1.5px solid rgba(234, 179, 8, 0.55);
+          color: #FFFFFF;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      box-shadow 0.32s ease,
+                      color 0.3s ease;
+        }
+
+        .mb-luxury-btn::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 0;
+        }
+
+        .mb-luxury-btn:hover::before {
+          transform: translateX(0);
+        }
+
+        .mb-luxury-btn:hover {
+          color: #141413;
+          box-shadow: 0 18px 36px -10px rgba(217, 119, 6, 0.48);
+        }
+
+        .mb-luxury-btn::after {
           content: "";
           position: absolute;
           top: 0;
@@ -218,32 +260,35 @@ export const MyBooking = () => {
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.42),
+            rgba(255, 255, 255, 0.35),
             transparent
           );
           animation: mbBtnShine 3.2s infinite;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .mb-luxury-btn > * {
+          position: relative;
+          z-index: 2;
         }
       `}</style>
 
-      <div
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#eef6ff] via-white to-[#f0f7ff] px-4 py-7 sm:px-6 lg:px-10"
-      >
-        {/* Ambient Glow Orbs */}
-        <div className="pointer-events-none fixed -left-24 -top-24 h-96 w-96 animate-pulse rounded-full bg-blue-400/15 blur-3xl" />
-        <div className="pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 animate-pulse rounded-full bg-sky-400/15 blur-3xl" />
+      <div className="mb-shell relative min-h-screen overflow-x-hidden px-4 py-7 sm:px-6 lg:px-10">
+        <div className="mb-dots pointer-events-none fixed inset-0 z-0" />
 
         <div className="relative z-10 mx-auto max-w-6xl">
           {/* TOP NAVIGATION BAR */}
           <div className="mb-5 flex items-center justify-between gap-3">
             <button
               onClick={() => navigate(-1)}
-              className="group inline-flex items-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-2xs transition-all duration-250 hover:-translate-x-1 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600 hover:shadow-md"
+              className="group inline-flex items-center gap-2 rounded-full border border-[#0D3B38]/18 bg-white/95 px-4 py-2 text-sm font-bold text-[#0D3B38] shadow-2xs transition-all duration-250 hover:-translate-x-1 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-white hover:shadow-md"
               title="Go Back"
             >
               <ArrowLeft
                 size={17}
-                className="transition-transform duration-250 group-hover:-translate-x-1"
+                strokeWidth={2.5}
+                className="transition-transform duration-250 group-hover:-translate-x-0.5 group-hover:text-[#EAB308]"
               />
               Back
             </button>
@@ -252,25 +297,35 @@ export const MyBooking = () => {
               type="button"
               onClick={handleRefresh}
               disabled={loading || isRefreshing}
-              className="inline-flex items-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-2 text-xs font-extrabold text-blue-700 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full border border-[#0D3B38]/18 bg-white/95 px-4 py-2 text-xs font-extrabold text-[#0D3B38] shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#FEF08A] disabled:opacity-60"
             >
               <RefreshCw
-                size={15}
-                className={loading || isRefreshing ? "animate-spin" : ""}
+                size={14}
+                className={
+                  loading || isRefreshing ? "animate-spin text-[#D97706]" : ""
+                }
               />
               {loading || isRefreshing ? "Syncing..." : "Refresh"}
             </button>
           </div>
 
-          {/* GRADIENT HERO HEADER */}
-          <div className="mb-hero-in relative mb-7 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 px-6 py-6 text-white shadow-[0_20px_48px_rgba(37,99,235,0.22)] sm:px-8 sm:py-7">
-            <div className="mb-orbit-cw pointer-events-none absolute -bottom-24 -right-14 h-60 w-60 rounded-full border-2 border-dashed border-white/25" />
-            <div className="mb-orbit-ccw pointer-events-none absolute -bottom-14 -right-4 h-40 w-40 rounded-full border border-white/25" />
+          {/* DEEP FOREST TEAL HERO HEADER */}
+          <div className="mb-hero-in relative mb-7 overflow-hidden rounded-[30px] border border-[#EAB308]/40 bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] px-6 py-6 text-white shadow-[0_24px_60px_-16px_rgba(13,59,56,0.38)] sm:px-8 sm:py-7">
+            <div
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(234, 179, 8, 0.28) 1px, transparent 1px)",
+                backgroundSize: "20px 20px",
+              }}
+            />
+            <div className="mb-orbit-cw pointer-events-none absolute -bottom-24 -right-14 h-60 w-60 rounded-full border-2 border-dashed border-[#EAB308]/30" />
+            <div className="mb-orbit-ccw pointer-events-none absolute -bottom-14 -right-4 h-40 w-40 rounded-full border border-white/15" />
 
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-blue-50 backdrop-blur-xs">
-                  <Sparkles size={12} />
+                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#EAB308]/45 bg-[#EAB308]/14 px-3.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[1.6px] text-[#FEF08A] backdrop-blur-xs">
+                  <Sparkles size={12} className="text-[#EAB308]" />
                   FixNear Service Hub
                 </div>
 
@@ -278,18 +333,18 @@ export const MyBooking = () => {
                   My Bookings
                 </h1>
 
-                <p className="mt-1 text-xs font-medium text-blue-100 sm:text-sm">
+                <p className="mt-1 text-xs font-medium text-white/75 sm:text-sm">
                   Track live repair status, chat with mechanics, and manage your
                   reviews.
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-2xl border border-white/25 bg-white/15 px-4 py-2.5 backdrop-blur-xs">
+              <div className="flex items-center gap-2.5 rounded-full border border-[#EAB308]/45 bg-white/10 px-4 py-2 backdrop-blur-xs">
                 <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#10B981]" />
                 </span>
-                <span className="text-xs font-extrabold text-white">
+                <span className="text-xs font-extrabold text-[#FEF08A]">
                   {stats.total}{" "}
                   {stats.total === 1 ? "Total Request" : "Total Requests"}
                 </span>
@@ -300,76 +355,76 @@ export const MyBooking = () => {
           {/* 3-CARD BOOKING SUMMARY */}
           <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {/* TOTAL BOOKINGS */}
-            <div className="mb-stat-1 group flex items-center justify-between rounded-3xl border border-blue-100/90 bg-white p-5 shadow-[0_10px_28px_rgba(37,99,235,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-300 hover:shadow-[0_18px_36px_rgba(37,99,235,0.12)]">
+            <div className="mb-stat-1 group flex items-center justify-between rounded-[26px] border border-[#0D3B38]/12 bg-white p-5 shadow-[0_14px_35px_-12px_rgba(13,59,56,0.08)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#0D3B38]/35 hover:shadow-[0_20px_42px_-12px_rgba(13,59,56,0.16)]">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#71717A]">
                   Total Bookings
                 </p>
 
-                <h2 className="mt-1.5 text-3xl font-extrabold text-slate-900">
+                <h2 className="mt-1.5 text-3xl font-extrabold text-[#141413]">
                   {stats.total}
                 </h2>
 
-                <p className="mt-1 text-xs font-medium text-slate-500">
+                <p className="mt-1 text-xs font-medium text-[#71717A]">
                   All repair requests
                 </p>
               </div>
 
-              <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-sky-100 text-blue-600 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                <Layers size={25} />
+              <div className="flex h-13 w-13 items-center justify-center rounded-2xl border border-[#EAB308]/40 bg-[#0D3B38] text-[#EAB308] shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                <Layers size={24} />
               </div>
             </div>
 
             {/* ACTIVE REQUESTS */}
-            <div className="mb-stat-2 group flex items-center justify-between rounded-3xl border border-sky-100/90 bg-white p-5 shadow-[0_10px_28px_rgba(37,99,235,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-sky-300 hover:shadow-[0_18px_36px_rgba(14,165,233,0.12)]">
+            <div className="mb-stat-2 group flex items-center justify-between rounded-[26px] border border-[#0D3B38]/12 bg-white p-5 shadow-[0_14px_35px_-12px_rgba(13,59,56,0.08)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#EAB308]/60 hover:shadow-[0_20px_42px_-12px_rgba(217,119,6,0.16)]">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#71717A]">
                   Active & Ongoing
                 </p>
 
-                <h2 className="mt-1.5 text-3xl font-extrabold text-blue-600">
+                <h2 className="mt-1.5 text-3xl font-extrabold text-[#D97706]">
                   {stats.active}
                 </h2>
 
-                <p className="mt-1 text-xs font-medium text-slate-500">
+                <p className="mt-1 text-xs font-medium text-[#71717A]">
                   Pending or in progress
                 </p>
               </div>
 
-              <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-50 to-blue-100 text-sky-600 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
-                <Clock size={25} />
+              <div className="flex h-13 w-13 items-center justify-center rounded-2xl border border-[#EAB308]/50 bg-[#FEFCE8] text-[#D97706] shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                <Clock size={24} />
               </div>
             </div>
 
             {/* COMPLETED */}
-            <div className="mb-stat-3 group flex items-center justify-between rounded-3xl border border-emerald-100/90 bg-white p-5 shadow-[0_10px_28px_rgba(37,99,235,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-300 hover:shadow-[0_18px_36px_rgba(16,185,129,0.12)]">
+            <div className="mb-stat-3 group flex items-center justify-between rounded-[26px] border border-[#0D3B38]/12 bg-white p-5 shadow-[0_14px_35px_-12px_rgba(13,59,56,0.08)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#10B981]/45 hover:shadow-[0_20px_42px_-12px_rgba(16,185,129,0.16)]">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#71717A]">
                   Completed
                 </p>
 
-                <h2 className="mt-1.5 text-3xl font-extrabold text-emerald-600">
+                <h2 className="mt-1.5 text-3xl font-extrabold text-[#059669]">
                   {stats.completed}
                 </h2>
 
-                <p className="mt-1 text-xs font-medium text-slate-500">
+                <p className="mt-1 text-xs font-medium text-[#71717A]">
                   Successfully resolved
                 </p>
               </div>
 
-              <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100 text-emerald-600 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                <CheckCircle2 size={25} />
+              <div className="flex h-13 w-13 items-center justify-center rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5] text-[#059669] shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                <CheckCircle2 size={24} />
               </div>
             </div>
           </div>
 
           {/* SECTION HEADING & FILTER PILLS */}
-          <div className="mb-6 flex flex-col justify-between gap-4 rounded-3xl border border-blue-100/80 bg-white/90 p-4 shadow-2xs backdrop-blur-xs sm:flex-row sm:items-center sm:px-6">
+          <div className="mb-6 flex flex-col justify-between gap-4 rounded-[28px] border border-[#0D3B38]/12 bg-white/95 p-4 shadow-[0_12px_30px_-12px_rgba(13,59,56,0.08)] backdrop-blur-xs sm:flex-row sm:items-center sm:px-6">
             <div>
-              <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
+              <h2 className="text-lg font-extrabold text-[#141413] sm:text-xl">
                 Your Service Requests
               </h2>
-              <p className="mt-0.5 text-xs font-medium text-slate-500">
+              <p className="mt-0.5 text-xs font-medium text-[#71717A]">
                 Showing {filteredBookings.length} of {bookings.length}{" "}
                 {bookings.length === 1 ? "booking" : "bookings"}
               </p>
@@ -385,8 +440,8 @@ export const MyBooking = () => {
                     onClick={() => setActiveFilter(tab.key)}
                     className={`rounded-full px-4 py-2 text-xs font-extrabold transition-all duration-250 ${
                       isActive
-                        ? "bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-[0_8px_18px_rgba(37,99,235,0.28)]"
-                        : "border border-slate-200 bg-slate-50/80 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                        ? "border border-[#EAB308]/60 bg-[#0D3B38] text-[#FEF08A] shadow-[0_8px_18px_rgba(13,59,56,0.24)]"
+                        : "border border-[#0D3B38]/15 bg-[#FAF9F6] text-[#3F3F46] hover:border-[#0D3B38] hover:bg-white hover:text-[#0D3B38]"
                     }`}
                   >
                     {tab.label}
@@ -398,17 +453,17 @@ export const MyBooking = () => {
 
           {/* LOADING */}
           {loading && (
-            <div className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-blue-100 bg-white px-6 py-12 shadow-[0_14px_34px_rgba(37,99,235,0.06)]">
+            <div className="flex min-h-72 flex-col items-center justify-center rounded-[28px] border border-[#0D3B38]/12 bg-white px-6 py-12 shadow-[0_16px_40px_-14px_rgba(13,59,56,0.1)]">
               <div className="relative flex h-16 w-16 items-center justify-center">
-                <div className="h-16 w-16 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
-                <ClipboardList size={24} className="absolute text-blue-600" />
+                <div className="h-16 w-16 animate-spin rounded-full border-4 border-[#0D3B38]/15 border-t-[#0D3B38]" />
+                <ClipboardList size={22} className="absolute text-[#D97706]" />
               </div>
 
-              <h3 className="mt-5 text-base font-extrabold text-slate-900">
+              <h3 className="mt-5 text-base font-extrabold text-[#141413]">
                 Loading Your Bookings...
               </h3>
 
-              <p className="mt-1 text-xs font-medium text-slate-500">
+              <p className="mt-1 text-xs font-medium text-[#71717A]">
                 Syncing latest repair requests & mechanic updates
               </p>
             </div>
@@ -416,24 +471,24 @@ export const MyBooking = () => {
 
           {/* ERROR */}
           {!loading && error && (
-            <div className="rounded-3xl border border-red-200 bg-white p-8 shadow-[0_14px_34px_rgba(220,38,38,0.06)]">
+            <div className="rounded-[28px] border border-red-200 bg-white p-8 shadow-[0_16px_40px_-14px_rgba(220,38,38,0.1)]">
               <div className="flex flex-col items-center text-center">
                 <div className="flex h-15 w-15 items-center justify-center rounded-2xl border border-red-200 bg-red-50 text-red-600">
                   <AlertCircle size={30} />
                 </div>
 
-                <h3 className="mt-4 text-lg font-extrabold text-slate-900">
+                <h3 className="mt-4 text-lg font-extrabold text-[#141413]">
                   Unable to Load Bookings
                 </h3>
 
-                <p className="mt-1.5 max-w-md text-sm font-medium text-red-500">
+                <p className="mt-1.5 max-w-md text-sm font-medium text-red-600">
                   {error}
                 </p>
 
                 <button
                   onClick={handleRefresh}
                   disabled={loading}
-                  className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-red-600 to-rose-500 px-6 py-3 text-sm font-extrabold text-white shadow-[0_10px_22px_rgba(220,38,38,0.28)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(220,38,38,0.38)] disabled:opacity-60"
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#DC2626] px-6 py-3 text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(220,38,38,0.28)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(220,38,38,0.38)] disabled:opacity-60"
                 >
                   <RotateCcw size={16} />
                   Try Again
@@ -462,17 +517,17 @@ export const MyBooking = () => {
             !error &&
             bookings.length > 0 &&
             filteredBookings.length === 0 && (
-              <div className="rounded-3xl border border-blue-100 bg-white px-6 py-12 text-center shadow-2xs">
-                <p className="text-base font-extrabold text-slate-800">
+              <div className="rounded-[28px] border border-[#0D3B38]/12 bg-white px-6 py-12 text-center shadow-2xs">
+                <p className="text-base font-extrabold text-[#141413]">
                   No bookings in this category
                 </p>
-                <p className="mt-1 text-xs font-medium text-slate-500">
+                <p className="mt-1 text-xs font-medium text-[#71717A]">
                   Switch filters to view your other service requests.
                 </p>
                 <button
                   type="button"
                   onClick={() => setActiveFilter("all")}
-                  className="mt-4 rounded-xl bg-blue-50 px-4 py-2 text-xs font-extrabold text-blue-700 transition hover:bg-blue-100"
+                  className="mt-4 rounded-full border border-[#EAB308]/50 bg-[#0D3B38] px-5 py-2 text-xs font-extrabold text-[#FEF08A] transition hover:bg-[#EAB308] hover:text-[#141413]"
                 >
                   Show All Bookings
                 </button>
@@ -481,38 +536,38 @@ export const MyBooking = () => {
 
           {/* EMPTY STATE */}
           {!loading && !error && bookings.length === 0 && (
-            <div className="overflow-hidden rounded-3xl border border-blue-100 bg-white px-5 py-14 text-center shadow-[0_16px_40px_rgba(37,99,235,0.06)] sm:py-20">
-              <div className="mb-float mx-auto flex h-24 w-24 items-center justify-center rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 to-sky-100 text-blue-600 shadow-xs">
-                <ClipboardList size={42} />
+            <div className="overflow-hidden rounded-[30px] border border-[#0D3B38]/14 bg-white px-5 py-14 text-center shadow-[0_20px_50px_-15px_rgba(13,59,56,0.12)] sm:py-20">
+              <div className="mb-float mx-auto flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-[#EAB308]/50 bg-[#0D3B38] text-[#EAB308] shadow-lg">
+                <ClipboardList size={40} />
               </div>
 
-              <h2 className="mt-6 text-2xl font-extrabold text-slate-900">
+              <h2 className="mt-6 text-2xl font-extrabold text-[#141413]">
                 No Bookings Found
               </h2>
 
-              <p className="mx-auto mt-2.5 max-w-md text-sm font-medium leading-relaxed text-slate-500 sm:text-base">
+              <p className="mx-auto mt-2.5 max-w-md text-sm font-medium leading-relaxed text-[#71717A] sm:text-base">
                 You haven't booked any repair service yet. Find a trusted
                 mechanic nearby and get your appliances fixed hassle-free.
               </p>
 
               <button
                 onClick={() => navigate("/")}
-                className="mb-btn-shine group relative mt-7 inline-flex items-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-7 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_26px_rgba(37,99,235,0.32)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(37,99,235,0.42)]"
+                className="mb-luxury-btn group mt-7 inline-flex items-center gap-2 rounded-full px-8 py-4 text-sm font-extrabold shadow-[0_14px_30px_-8px_rgba(13,59,56,0.42)] hover:-translate-y-1"
               >
                 <Wrench
                   size={17}
                   className="transition-transform duration-300 group-hover:rotate-12"
                 />
-                Explore Nearby Mechanics
+                <span>Explore Nearby Mechanics</span>
               </button>
             </div>
           )}
 
           {/* FOOTER NOTE */}
           {!loading && !error && bookings.length > 0 && (
-            <div className="mt-8 rounded-2xl border border-blue-100/80 bg-white/90 p-4 text-center shadow-2xs">
-              <p className="text-xs font-medium text-slate-500 sm:text-sm">
-                <span className="font-extrabold text-blue-600">
+            <div className="mt-8 rounded-2xl border border-[#0D3B38]/12 bg-white/95 p-4 text-center shadow-2xs">
+              <p className="text-xs font-medium text-[#71717A] sm:text-sm">
+                <span className="font-extrabold text-[#0D3B38]">
                   Need assistance?
                 </span>{" "}
                 Open any booking card to message your mechanic directly or track

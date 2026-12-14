@@ -56,10 +56,10 @@ const initialForm = {
 // REQUIRED FIELD & LABEL
 // ======================================
 
-const Required = () => <span className="ml-1 text-red-500">*</span>;
+const Required = () => <span className="ml-1 text-[#D97706]">*</span>;
 
 const FieldLabel = ({ children, required = false }) => (
-  <label className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-slate-700">
+  <label className="mb-2 block text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
     {children}
     {required && <Required />}
   </label>
@@ -586,10 +586,10 @@ export const BookingService = () => {
   // ======================================
 
   const inputClass =
-    "w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm font-medium text-slate-800 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/15";
+    "w-full rounded-2xl border border-[#0D3B38]/15 bg-[#FAF9F6] px-4 py-3 text-sm font-medium text-[#141413] outline-none transition-all duration-200 placeholder:text-[#71717A] focus:border-[#0D3B38] focus:bg-white focus:ring-4 focus:ring-[#EAB308]/25";
 
   const selectClass =
-    "w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition-all duration-200 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/15";
+    "w-full rounded-2xl border border-[#0D3B38]/15 bg-[#FAF9F6] px-4 py-3 text-sm font-bold text-[#141413] outline-none transition-all duration-200 focus:border-[#0D3B38] focus:bg-white focus:ring-4 focus:ring-[#EAB308]/25";
 
   // ======================================
   // UI
@@ -598,7 +598,7 @@ export const BookingService = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes bsHeroIn {
           0% {
@@ -636,6 +636,17 @@ export const BookingService = () => {
           55%, 100% { transform: translateX(260%) skewX(-18deg); }
         }
 
+        .bs-shell {
+          font-family: 'Sora', sans-serif;
+          background: radial-gradient(circle at 12% 10%, #F0F5F3 0%, #FAF9F6 50%, #F5F2EA 100%);
+          color: #141413;
+        }
+
+        .bs-dots {
+          background-image: radial-gradient(rgba(13, 59, 56, 0.085) 1px, transparent 1px);
+          background-size: 26px 26px;
+        }
+
         .bs-hero-anim {
           animation: bsHeroIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
@@ -653,7 +664,38 @@ export const BookingService = () => {
           animation: bsOrbitSpin 16s linear infinite reverse;
         }
 
-        .bs-btn-shine::before {
+        /* Luxury Pill Submit CTA (Forest Teal -> Metallic Gold Sweep + Shimmer) */
+        .bs-luxury-btn {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+          border: 1.5px solid rgba(234, 179, 8, 0.55);
+          color: #FFFFFF;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      box-shadow 0.32s ease,
+                      color 0.3s ease;
+        }
+
+        .bs-luxury-btn::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 0;
+        }
+
+        .bs-luxury-btn:hover:not(:disabled)::before {
+          transform: translateX(0);
+        }
+
+        .bs-luxury-btn:hover:not(:disabled) {
+          color: #141413;
+          box-shadow: 0 18px 36px -10px rgba(217, 119, 6, 0.48);
+        }
+
+        .bs-luxury-btn::after {
           content: "";
           position: absolute;
           top: 0;
@@ -663,42 +705,45 @@ export const BookingService = () => {
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.42),
+            rgba(255, 255, 255, 0.35),
             transparent
           );
           animation: bsBtnShine 3.2s infinite;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .bs-luxury-btn > * {
+          position: relative;
+          z-index: 2;
         }
       `}</style>
 
-      <div
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#eef6ff] via-white to-[#f0f7ff] pb-12"
-      >
-        {/* Ambient Glow Orbs */}
-        <div className="pointer-events-none fixed -left-24 -top-24 h-96 w-96 animate-pulse rounded-full bg-blue-400/15 blur-3xl" />
-        <div className="pointer-events-none fixed -bottom-24 -right-24 h-96 w-96 animate-pulse rounded-full bg-sky-400/15 blur-3xl" />
+      <div className="bs-shell relative min-h-screen overflow-x-hidden pb-12">
+        <div className="bs-dots pointer-events-none fixed inset-0 z-0" />
 
         {/* TOP BAR */}
-        <div className="sticky top-0 z-30 border-b border-blue-100/80 bg-white/85 backdrop-blur-md">
+        <div className="sticky top-0 z-30 border-b border-[#0D3B38]/12 bg-[#FAF9F6]/90 backdrop-blur-md">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="group inline-flex items-center gap-2 rounded-xl border border-blue-100 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 shadow-2xs transition-all duration-250 hover:-translate-x-1 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600"
+              className="group inline-flex items-center gap-2 rounded-full border border-[#0D3B38]/18 bg-white px-4 py-2 text-sm font-bold text-[#0D3B38] shadow-2xs transition-all duration-250 hover:-translate-x-1 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-white"
             >
               <ArrowLeft
                 size={16}
-                className="transition-transform duration-250 group-hover:-translate-x-1"
+                strokeWidth={2.5}
+                className="transition-transform duration-250 group-hover:-translate-x-0.5 group-hover:text-[#EAB308]"
               />
               Back
             </button>
 
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-xs">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#EAB308]/50 bg-[#0D3B38] text-[#EAB308] shadow-xs">
                 <Wrench size={15} />
               </span>
-              <span className="text-sm font-extrabold tracking-wider text-slate-900">
-                FIX<span className="text-blue-600">NEAR</span>
+              <span className="text-sm font-extrabold tracking-wider text-[#141413]">
+                FIX<span className="text-[#D97706]">NEAR</span>
               </span>
             </div>
           </div>
@@ -707,14 +752,22 @@ export const BookingService = () => {
         {/* MAIN CONTAINER */}
         <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 sm:px-6">
           {/* HERO BANNER */}
-          <div className="bs-hero-anim relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 px-6 py-6 text-white shadow-[0_20px_48px_rgba(37,99,235,0.22)] sm:px-8">
-            <div className="bs-orbit-cw pointer-events-none absolute -bottom-24 -right-14 h-60 w-60 rounded-full border-2 border-dashed border-white/25" />
-            <div className="bs-orbit-ccw pointer-events-none absolute -bottom-14 -right-4 h-40 w-40 rounded-full border border-white/25" />
+          <div className="bs-hero-anim relative mb-6 overflow-hidden rounded-[30px] border border-[#EAB308]/40 bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] px-6 py-6 text-white shadow-[0_24px_60px_-16px_rgba(13,59,56,0.38)] sm:px-8">
+            <div
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(234, 179, 8, 0.28) 1px, transparent 1px)",
+                backgroundSize: "20px 20px",
+              }}
+            />
+            <div className="bs-orbit-cw pointer-events-none absolute -bottom-24 -right-14 h-60 w-60 rounded-full border-2 border-dashed border-[#EAB308]/30" />
+            <div className="bs-orbit-ccw pointer-events-none absolute -bottom-14 -right-4 h-40 w-40 rounded-full border border-white/15" />
 
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-blue-50 backdrop-blur-xs">
-                  <Sparkles size={12} />
+                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#EAB308]/45 bg-[#EAB308]/14 px-3.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[1.6px] text-[#FEF08A] backdrop-blur-xs">
+                  <Sparkles size={12} className="text-[#EAB308]" />
                   Doorstep Repair Request
                 </div>
 
@@ -722,14 +775,14 @@ export const BookingService = () => {
                   Book Repair Service
                 </h1>
 
-                <p className="mt-1 text-xs font-medium text-blue-100 sm:text-sm">
+                <p className="mt-1 text-xs font-medium text-white/75 sm:text-sm">
                   Share your appliance issue, name your initial offer, and
                   confirm your address.
                 </p>
               </div>
 
-              <div className="hidden items-center gap-2 rounded-2xl border border-white/25 bg-white/15 px-4 py-2.5 text-xs font-extrabold text-white backdrop-blur-xs sm:inline-flex">
-                <ShieldCheck size={16} />
+              <div className="hidden items-center gap-2 rounded-full border border-[#EAB308]/45 bg-white/10 px-4 py-2 text-xs font-extrabold text-[#FEF08A] backdrop-blur-xs sm:inline-flex">
+                <ShieldCheck size={16} className="text-[#EAB308]" />
                 Zero Upfront Payment
               </div>
             </div>
@@ -740,17 +793,17 @@ export const BookingService = () => {
               {/* LEFT FORM */}
               <div className="space-y-6 lg:col-span-2">
                 {/* SECTION 1: SERVICE DETAILS */}
-                <section className="bs-card-1 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_12px_32px_rgba(37,99,235,0.05)] transition-all duration-300 hover:border-blue-200">
-                  <div className="flex items-center gap-3.5 border-b border-slate-100 bg-gradient-to-r from-blue-50/70 via-sky-50/30 to-white px-6 py-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white shadow-xs">
-                      <ClipboardList size={19} />
+                <section className="bs-card-1 overflow-hidden rounded-[28px] border border-[#0D3B38]/12 bg-white shadow-[0_14px_35px_-12px_rgba(13,59,56,0.08)] transition-all duration-300 hover:border-[#0D3B38]/28">
+                  <div className="flex items-center gap-3.5 border-b border-[#0D3B38]/10 bg-gradient-to-r from-[#FAF9F6] via-[#F0F5F3]/60 to-white px-6 py-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0D3B38] text-[#EAB308] shadow-xs">
+                      <ClipboardList size={18} />
                     </div>
 
                     <div>
-                      <h2 className="text-base font-extrabold text-slate-900">
+                      <h2 className="text-base font-extrabold text-[#141413]">
                         Service Details
                       </h2>
-                      <p className="text-xs font-medium text-slate-500">
+                      <p className="text-xs font-medium text-[#71717A]">
                         Select appliance type and describe the issue
                       </p>
                     </div>
@@ -789,10 +842,10 @@ export const BookingService = () => {
                                   service: opt.value,
                                 }))
                               }
-                              className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-all duration-200 ${
+                              className={`rounded-full border px-3.5 py-1.5 text-[11px] font-bold transition-all duration-200 ${
                                 active
-                                  ? "border-blue-600 bg-blue-600 text-white shadow-xs"
-                                  : "border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                                  ? "border-[#EAB308] bg-[#0D3B38] text-[#FEF08A] shadow-xs"
+                                  : "border-[#0D3B38]/15 bg-[#FAF9F6] text-[#3F3F46] hover:border-[#0D3B38] hover:bg-[#0D3B38]/6 hover:text-[#0D3B38]"
                               }`}
                             >
                               {opt.label}
@@ -804,7 +857,7 @@ export const BookingService = () => {
 
                     <div>
                       <div className="mb-2 flex items-center justify-between">
-                        <label className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                        <label className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
                           Describe Your Problem
                           <Required />
                         </label>
@@ -812,8 +865,8 @@ export const BookingService = () => {
                         <span
                           className={`text-[11px] font-bold ${
                             formData.description.length > 900
-                              ? "text-amber-600"
-                              : "text-slate-400"
+                              ? "text-[#D97706]"
+                              : "text-[#71717A]"
                           }`}
                         >
                           {formData.description.length}/1000
@@ -832,7 +885,7 @@ export const BookingService = () => {
                         className={`${inputClass} resize-none`}
                       />
 
-                      <p className="mt-1.5 text-[11px] font-medium text-slate-400">
+                      <p className="mt-1.5 text-[11px] font-medium text-[#71717A]">
                         Minimum 10 characters required for clear diagnosis
                       </p>
                     </div>
@@ -841,8 +894,8 @@ export const BookingService = () => {
                       <FieldLabel required>Your Initial Offer</FieldLabel>
 
                       <div className="relative">
-                        <div className="pointer-events-none absolute left-3.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                          <IndianRupee size={15} />
+                        <div className="pointer-events-none absolute left-3.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg bg-[#0D3B38] text-[#EAB308]">
+                          <IndianRupee size={14} />
                         </div>
 
                         <input
@@ -858,7 +911,7 @@ export const BookingService = () => {
                         />
                       </div>
 
-                      <p className="mt-1.5 text-xs font-medium text-slate-400">
+                      <p className="mt-1.5 text-xs font-medium text-[#71717A]">
                         The mechanic will review your offer and confirm or send
                         a final quote.
                       </p>
@@ -867,17 +920,17 @@ export const BookingService = () => {
                 </section>
 
                 {/* SECTION 2: SERVICE LOCATION */}
-                <section className="bs-card-2 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_12px_32px_rgba(37,99,235,0.05)] transition-all duration-300 hover:border-blue-200">
-                  <div className="flex items-center gap-3.5 border-b border-slate-100 bg-gradient-to-r from-sky-50/70 via-blue-50/30 to-white px-6 py-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-xs">
-                      <MapPin size={19} />
+                <section className="bs-card-2 overflow-hidden rounded-[28px] border border-[#0D3B38]/12 bg-white shadow-[0_14px_35px_-12px_rgba(13,59,56,0.08)] transition-all duration-300 hover:border-[#0D3B38]/28">
+                  <div className="flex items-center gap-3.5 border-b border-[#0D3B38]/10 bg-gradient-to-r from-[#FAF9F6] via-[#F0F5F3]/60 to-white px-6 py-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#0D3B38] text-[#EAB308] shadow-xs">
+                      <MapPin size={18} />
                     </div>
 
                     <div>
-                      <h2 className="text-base font-extrabold text-slate-900">
+                      <h2 className="text-base font-extrabold text-[#141413]">
                         Service Location
                       </h2>
-                      <p className="text-xs font-medium text-slate-500">
+                      <p className="text-xs font-medium text-[#71717A]">
                         Where should the mechanic visit for repair?
                       </p>
                     </div>
@@ -885,20 +938,20 @@ export const BookingService = () => {
 
                   <div className="space-y-5 p-6">
                     {/* GPS AUTO-DETECT CARD */}
-                    <div className="flex flex-col gap-3.5 rounded-2xl border border-blue-200/80 bg-gradient-to-r from-blue-50/90 via-sky-50/60 to-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3.5 rounded-2xl border border-[#0D3B38]/16 bg-[#FAF9F6] p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3.5">
-                        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-xs">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-2xl bg-blue-400 opacity-20" />
+                        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0D3B38] text-[#EAB308] shadow-xs">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-2xl bg-[#EAB308] opacity-20" />
                           <LocateFixed size={20} className="relative" />
                         </div>
 
                         <div>
-                          <p className="text-sm font-extrabold text-slate-900">
+                          <p className="text-sm font-extrabold text-[#141413]">
                             Auto-Detect Current Location
                             <Required />
                           </p>
 
-                          <p className="text-xs font-medium text-slate-500">
+                          <p className="text-xs font-medium text-[#71717A]">
                             Fill address fields automatically via GPS
                           </p>
                         </div>
@@ -908,7 +961,7 @@ export const BookingService = () => {
                         type="button"
                         onClick={getCurrentLocation}
                         disabled={locationLoading || actionLoading}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(37,99,235,0.25)] transition-all duration-250 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(37,99,235,0.35)] disabled:opacity-60"
+                        className="inline-flex items-center justify-center gap-2 rounded-full border border-[#EAB308]/50 bg-[#0D3B38] px-5 py-2.5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(13,59,56,0.22)] transition-all duration-250 hover:-translate-y-0.5 hover:bg-[#EAB308] hover:text-[#141413] disabled:opacity-60"
                       >
                         {locationLoading ? (
                           <Loader2 size={15} className="animate-spin" />
@@ -920,10 +973,10 @@ export const BookingService = () => {
                       </button>
 
                       {coordinates && (
-                        <div className="flex w-full items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs font-bold text-emerald-700 sm:basis-full">
+                        <div className="flex w-full items-center gap-1.5 rounded-xl border border-[#10B981]/30 bg-[#ECFDF5] px-3 py-2 text-xs font-bold text-[#059669] sm:basis-full">
                           <CheckCircle2
                             size={15}
-                            className="shrink-0 text-emerald-600"
+                            className="shrink-0 text-[#10B981]"
                           />
                           <span>GPS coordinates captured and locked!</span>
                         </div>
@@ -931,11 +984,11 @@ export const BookingService = () => {
                     </div>
 
                     <div className="relative flex items-center py-1">
-                      <div className="flex-grow border-t border-slate-200" />
-                      <span className="mx-3 shrink text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                      <div className="flex-grow border-t border-[#0D3B38]/12" />
+                      <span className="mx-3 shrink text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#71717A]">
                         Or enter address manually
                       </span>
-                      <div className="flex-grow border-t border-slate-200" />
+                      <div className="flex-grow border-t border-[#0D3B38]/12" />
                     </div>
 
                     {/* ADDRESS TYPE */}
@@ -961,13 +1014,17 @@ export const BookingService = () => {
                               }
                               className={`group flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-sm font-extrabold transition-all duration-200 ${
                                 isSelected
-                                  ? "border-blue-600 bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-[0_8px_18px_rgba(37,99,235,0.24)]"
-                                  : "border-slate-200 bg-slate-50/60 text-slate-600 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700"
+                                  ? "border-[#EAB308] bg-[#0D3B38] text-[#FEF08A] shadow-[0_8px_18px_rgba(13,59,56,0.22)]"
+                                  : "border-[#0D3B38]/15 bg-[#FAF9F6] text-[#3F3F46] hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-white hover:text-[#0D3B38]"
                               }`}
                             >
                               <Icon
                                 size={17}
-                                className="transition-transform duration-200 group-hover:scale-110"
+                                className={`transition-transform duration-200 group-hover:scale-110 ${
+                                  isSelected
+                                    ? "text-[#EAB308]"
+                                    : "text-[#0D3B38]"
+                                }`}
                               />
                               {value}
                             </button>
@@ -1058,25 +1115,25 @@ export const BookingService = () => {
               {/* RIGHT STICKY SIDEBAR */}
               <aside className="space-y-5 lg:sticky lg:top-20">
                 {/* SELECTED MECHANIC CARD */}
-                <section className="bs-side-1 overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-[0_14px_34px_rgba(37,99,235,0.07)]">
-                  <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400" />
+                <section className="bs-side-1 overflow-hidden rounded-[28px] border border-[#0D3B38]/14 bg-white shadow-[0_16px_40px_-14px_rgba(13,59,56,0.12)]">
+                  <div className="h-1.5 w-full bg-gradient-to-r from-[#0D3B38] via-[#EAB308] to-[#0D3B38]" />
 
                   <div className="p-5">
                     <div className="mb-3.5 flex items-center justify-between">
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-blue-600">
+                      <p className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
                         Selected Specialist
                       </p>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-extrabold text-blue-700">
-                        <ShieldCheck size={12} />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#EAB308]/50 bg-[#0D3B38] px-2.5 py-0.5 text-[10px] font-extrabold text-[#FEF08A]">
+                        <ShieldCheck size={12} className="text-[#EAB308]" />
                         Verified
                       </span>
                     </div>
 
                     {detailsLoading ? (
-                      <div className="flex items-center gap-2.5 py-4 text-sm font-semibold text-slate-400">
+                      <div className="flex items-center gap-2.5 py-4 text-sm font-semibold text-[#71717A]">
                         <Loader2
                           size={18}
-                          className="animate-spin text-blue-600"
+                          className="animate-spin text-[#0D3B38]"
                         />
                         Loading mechanic details...
                       </div>
@@ -1087,31 +1144,31 @@ export const BookingService = () => {
                             <img
                               src={mechanicPhoto}
                               alt={mechanicName}
-                              className="h-14 w-14 shrink-0 rounded-2xl border-2 border-blue-50 object-cover shadow-xs"
+                              className="h-14 w-14 shrink-0 rounded-2xl border-2 border-[#EAB308]/70 bg-[#FAF9F6] object-cover shadow-xs"
                             />
                           ) : (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-sky-100 text-blue-600">
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-[#EAB308]/60 bg-[#0D3B38] text-[#EAB308]">
                               <User size={25} />
                             </div>
                           )}
 
                           <div className="min-w-0">
-                            <h3 className="truncate text-base font-extrabold text-slate-900">
+                            <h3 className="truncate text-base font-extrabold text-[#141413]">
                               {mechanicName}
                             </h3>
 
-                            <p className="mt-0.5 truncate text-xs font-bold text-blue-600">
+                            <p className="mt-0.5 truncate text-xs font-bold text-[#0D3B38]">
                               {mechanicShop}
                             </p>
                           </div>
                         </div>
 
-                        <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                        <div className="mt-4 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#71717A]">
                             Base Service Charges
                           </p>
 
-                          <p className="mt-1 break-words text-sm font-extrabold text-slate-800">
+                          <p className="mt-1 break-words text-sm font-extrabold text-[#141413]">
                             {mechanicCharges}
                           </p>
                         </div>
@@ -1120,10 +1177,10 @@ export const BookingService = () => {
                           <div className="mt-3 flex items-start gap-2 pt-1">
                             <MapPin
                               size={15}
-                              className="mt-0.5 shrink-0 text-blue-600"
+                              className="mt-0.5 shrink-0 text-[#D97706]"
                             />
 
-                            <p className="text-xs font-medium leading-5 text-slate-500">
+                            <p className="text-xs font-medium leading-5 text-[#71717A]">
                               {mechanicAddressText}
                             </p>
                           </div>
@@ -1134,46 +1191,46 @@ export const BookingService = () => {
                 </section>
 
                 {/* BOOKING SUMMARY CARD */}
-                <section className="bs-side-2 overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-[0_14px_34px_rgba(37,99,235,0.06)]">
-                  <div className="border-b border-slate-100 bg-gradient-to-r from-blue-50/70 to-white px-5 py-4">
-                    <h2 className="text-base font-extrabold text-slate-900">
+                <section className="bs-side-2 overflow-hidden rounded-[28px] border border-[#0D3B38]/14 bg-white shadow-[0_16px_40px_-14px_rgba(13,59,56,0.12)]">
+                  <div className="border-b border-[#0D3B38]/10 bg-gradient-to-r from-[#FAF9F6] to-white px-5 py-4">
+                    <h2 className="text-base font-extrabold text-[#141413]">
                       Booking Summary
                     </h2>
-                    <p className="mt-0.5 text-xs font-medium text-slate-500">
+                    <p className="mt-0.5 text-xs font-medium text-[#71717A]">
                       Live preview of your request
                     </p>
                   </div>
 
                   <div className="space-y-3.5 p-5">
                     {/* SERVICE */}
-                    <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-2xs">
-                        <Wrench size={16} />
+                    <div className="flex items-start gap-3 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308] shadow-2xs">
+                        <Wrench size={15} />
                       </div>
 
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold text-slate-400">
+                        <p className="text-[11px] font-semibold text-[#71717A]">
                           Selected Service
                         </p>
 
-                        <p className="mt-0.5 break-words text-sm font-extrabold text-slate-800">
+                        <p className="mt-0.5 break-words text-sm font-extrabold text-[#141413]">
                           {formData.service || "Not selected"}
                         </p>
                       </div>
                     </div>
 
                     {/* OFFER */}
-                    <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-2xs">
-                        <IndianRupee size={16} />
+                    <div className="flex items-start gap-3 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308] shadow-2xs">
+                        <IndianRupee size={15} />
                       </div>
 
                       <div>
-                        <p className="text-[11px] font-semibold text-slate-400">
+                        <p className="text-[11px] font-semibold text-[#71717A]">
                           Your Initial Offer
                         </p>
 
-                        <p className="mt-0.5 text-sm font-extrabold text-slate-800">
+                        <p className="mt-0.5 text-sm font-extrabold text-[#141413]">
                           {formData.userOffer
                             ? `₹${Number(formData.userOffer).toLocaleString("en-IN")}`
                             : "Not entered"}
@@ -1182,17 +1239,17 @@ export const BookingService = () => {
                     </div>
 
                     {/* LOCATION */}
-                    <div className="flex items-start gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-sky-600 shadow-2xs">
-                        <Navigation size={16} />
+                    <div className="flex items-start gap-3 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0D3B38] text-[#EAB308] shadow-2xs">
+                        <Navigation size={15} />
                       </div>
 
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold text-slate-400">
+                        <p className="text-[11px] font-semibold text-[#71717A]">
                           Service Area
                         </p>
 
-                        <p className="mt-0.5 break-words text-sm font-extrabold text-slate-800">
+                        <p className="mt-0.5 break-words text-sm font-extrabold text-[#141413]">
                           {formData.city
                             ? `${formData.city}${formData.pincode ? ` - ${formData.pincode}` : ""}`
                             : "Not entered"}
@@ -1201,13 +1258,13 @@ export const BookingService = () => {
                     </div>
 
                     {/* TOTAL & SUBMIT */}
-                    <div className="border-t border-slate-100 pt-4">
-                      <div className="mb-4 flex items-center justify-between rounded-2xl bg-blue-50/70 px-4 py-3">
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-blue-800">
+                    <div className="border-t border-[#0D3B38]/10 pt-4">
+                      <div className="mb-4 flex items-center justify-between rounded-2xl border border-[#EAB308]/45 bg-gradient-to-r from-[#072422] via-[#0D3B38] to-[#134E4A] px-4 py-3.5 text-white">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-[#FEF08A]">
                           Initial Offer
                         </span>
 
-                        <span className="text-2xl font-extrabold text-blue-700">
+                        <span className="text-2xl font-extrabold text-[#EAB308]">
                           ₹
                           {formData.userOffer
                             ? Number(formData.userOffer).toLocaleString("en-IN")
@@ -1218,14 +1275,16 @@ export const BookingService = () => {
                       <button
                         type="submit"
                         disabled={actionLoading || locationLoading}
-                        className="bs-btn-shine group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_26px_rgba(37,99,235,0.32)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(37,99,235,0.42)] active:scale-98 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                        className="bs-luxury-btn group flex w-full items-center justify-center gap-2 rounded-full px-6 py-4 text-sm font-extrabold shadow-[0_14px_30px_-8px_rgba(13,59,56,0.42)] hover:-translate-y-0.5 active:scale-98 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                       >
                         {actionLoading || locationLoading ? (
                           <>
                             <Loader2 size={18} className="animate-spin" />
-                            {locationLoading
-                              ? "Finding Location..."
-                              : "Creating Booking..."}
+                            <span>
+                              {locationLoading
+                                ? "Finding Location..."
+                                : "Creating Booking..."}
+                            </span>
                           </>
                         ) : (
                           <>
@@ -1238,7 +1297,7 @@ export const BookingService = () => {
                         )}
                       </button>
 
-                      <p className="mt-3 text-center text-[11px] font-medium leading-5 text-slate-400">
+                      <p className="mt-3 text-center text-[11px] font-medium leading-5 text-[#71717A]">
                         No online payment is charged until service completion.
                       </p>
                     </div>

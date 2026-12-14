@@ -94,7 +94,7 @@ export const DeleteReviewPop = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes drpOverlayIn {
           from { opacity: 0; }
@@ -104,7 +104,7 @@ export const DeleteReviewPop = () => {
         @keyframes drpModalSpring {
           0% {
             opacity: 0;
-            transform: translateY(28px) scale(0.92);
+            transform: translateY(26px) scale(0.94);
           }
           70% {
             opacity: 1;
@@ -133,6 +133,7 @@ export const DeleteReviewPop = () => {
         }
 
         .drp-overlay {
+          font-family: 'Sora', sans-serif;
           animation: drpOverlayIn 0.24s ease-out forwards;
         }
 
@@ -141,7 +142,7 @@ export const DeleteReviewPop = () => {
         }
 
         .drp-orbit {
-          animation: drpOrbitSpin 22s linear infinite;
+          animation: drpOrbitSpin 24s linear infinite;
         }
 
         .drp-warn-icon {
@@ -158,7 +159,7 @@ export const DeleteReviewPop = () => {
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.38),
+            rgba(255, 255, 255, 0.36),
             transparent
           );
           animation: drpBtnShine 3.2s infinite;
@@ -166,28 +167,35 @@ export const DeleteReviewPop = () => {
       `}</style>
 
       <div
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="drp-overlay fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 px-4 py-6 backdrop-blur-md"
+        className="drp-overlay fixed inset-0 z-[100] flex items-center justify-center bg-[#072422]/65 px-4 py-6 backdrop-blur-md"
         onClick={handleClose}
       >
         <div
           role="dialog"
           aria-modal="true"
-          className="drp-modal relative w-full max-w-md overflow-hidden rounded-3xl border border-red-100 bg-white shadow-[0_28px_70px_rgba(15,23,42,0.3)]"
+          className="drp-modal relative w-full max-w-md overflow-hidden rounded-[30px] border border-red-200/80 bg-white shadow-[0_32px_80px_rgba(7,36,34,0.42)]"
           onClick={(e) => e.stopPropagation()}
         >
           {/* GRADIENT DANGER HEADER */}
-          <div className="relative overflow-hidden bg-gradient-to-r from-red-600 via-rose-600 to-orange-500 px-6 py-4.5 text-white">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#7F1D1D] via-[#B91C1C] to-[#DC2626] px-6 py-5 text-white">
+            <div
+              className="pointer-events-none absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px)",
+                backgroundSize: "18px 18px",
+              }}
+            />
             <div className="drp-orbit pointer-events-none absolute -bottom-16 -right-12 h-36 w-36 rounded-full border border-dashed border-white/30" />
 
             <div className="relative z-10 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-xs">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-xs">
                   <ShieldAlert size={20} className="text-white" />
                 </div>
 
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-red-100">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[1.6px] text-red-100">
                     Permanent Action
                   </p>
                   <h2 className="text-lg font-extrabold tracking-tight text-white">
@@ -201,7 +209,7 @@ export const DeleteReviewPop = () => {
                 onClick={handleClose}
                 disabled={actionLoading}
                 aria-label="Close popup"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-white transition-all duration-200 hover:rotate-90 hover:bg-white hover:text-red-600 disabled:opacity-50"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/12 text-white transition-all duration-200 hover:rotate-90 hover:bg-white hover:text-red-700 disabled:opacity-50"
               >
                 <X size={18} />
               </button>
@@ -218,20 +226,20 @@ export const DeleteReviewPop = () => {
               </div>
             </div>
 
-            <h3 className="mt-4 text-center text-xl font-extrabold text-slate-900">
+            <h3 className="mt-4 text-center text-xl font-extrabold text-[#141413]">
               Are you sure?
             </h3>
 
-            <p className="mt-1.5 text-center text-sm font-medium leading-6 text-slate-500">
+            <p className="mt-1.5 text-center text-sm font-medium leading-6 text-[#71717A]">
               Do you really want to delete your review? This action cannot be
               undone once confirmed.
             </p>
 
             {/* REVIEW DETAILS */}
             {selectedReview && (
-              <div className="mt-5 rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/80 to-orange-50/40 p-4">
+              <div className="mt-5 rounded-2xl border border-[#EAB308]/45 bg-[#FAF9F6] p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1 text-amber-500">
+                  <div className="flex items-center gap-1 text-[#EAB308]">
                     {Array.from({ length: 5 }).map((_, index) => (
                       <Star
                         key={index}
@@ -244,29 +252,29 @@ export const DeleteReviewPop = () => {
                       />
                     ))}
 
-                    <span className="ml-1.5 rounded-full bg-white px-2 py-0.5 text-xs font-extrabold text-amber-700 shadow-2xs">
+                    <span className="ml-1.5 rounded-full bg-[#0D3B38] px-2.5 py-0.5 text-xs font-extrabold text-[#FEF08A] shadow-2xs">
                       {selectedReview?.rating}/5
                     </span>
                   </div>
 
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700/80">
+                  <span className="text-[10.5px] font-extrabold uppercase tracking-[1.4px] text-[#D97706]">
                     Your Review
                   </span>
                 </div>
 
-                <p className="mt-2.5 break-words text-sm font-medium leading-6 text-slate-700">
+                <p className="mt-2.5 break-words text-sm font-medium leading-6 text-[#3F3F46]">
                   "{selectedReview?.comment}"
                 </p>
               </div>
             )}
 
             {/* BOOKING ID */}
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] px-4 py-3">
+              <span className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#71717A]">
                 Booking ID
               </span>
 
-              <span className="break-all rounded-lg bg-white px-2.5 py-1 font-mono text-xs font-bold text-slate-700 shadow-2xs">
+              <span className="break-all rounded-lg border border-[#0D3B38]/15 bg-white px-2.5 py-1 font-mono text-xs font-bold text-[#0D3B38] shadow-2xs">
                 {selectedBookingId || "N/A"}
               </span>
             </div>
@@ -277,7 +285,7 @@ export const DeleteReviewPop = () => {
                 type="button"
                 onClick={handleClose}
                 disabled={actionLoading}
-                className="flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-extrabold text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+                className="flex-1 rounded-full border border-[#0D3B38]/18 bg-white px-4 py-3.5 text-sm font-extrabold text-[#0D3B38] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#FAF9F6] disabled:opacity-50"
               >
                 Keep Review
               </button>
@@ -286,7 +294,7 @@ export const DeleteReviewPop = () => {
                 type="button"
                 onClick={handleDeleteReview}
                 disabled={actionLoading || !selectedBookingId}
-                className="drp-delete-shine group relative flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-red-600 to-rose-500 px-4 py-3 text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(220,38,38,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgba(220,38,38,0.42)] active:scale-98 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                className="drp-delete-shine group relative flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#B91C1C] to-[#DC2626] px-4 py-3.5 text-sm font-extrabold text-white shadow-[0_14px_28px_-6px_rgba(220,38,38,0.35)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-6px_rgba(220,38,38,0.45)] active:scale-98 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
               >
                 {actionLoading ? (
                   <>
@@ -305,9 +313,9 @@ export const DeleteReviewPop = () => {
               </button>
             </div>
 
-            <p className="mt-4 text-center text-[11px] font-medium text-slate-400">
-              Press <span className="font-bold text-slate-600">Enter</span> to
-              confirm · <span className="font-bold text-slate-600">Esc</span> to
+            <p className="mt-4 text-center text-[11px] font-medium text-[#71717A]">
+              Press <span className="font-bold text-[#141413]">Enter</span> to
+              confirm · <span className="font-bold text-[#141413]">Esc</span> to
               cancel
             </p>
           </div>

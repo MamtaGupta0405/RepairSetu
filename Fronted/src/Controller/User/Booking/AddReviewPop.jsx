@@ -20,27 +20,27 @@ import { addMechanicReviewThunk } from "../../../Store/Review/ReviewApi.js";
 const RATING_META = {
   0: {
     label: "Tap a star to rate",
-    badge: "border-slate-200 bg-slate-50 text-slate-500",
+    badge: "border-[#0D3B38]/15 bg-white text-[#71717A]",
   },
   1: {
     label: "Poor Experience",
-    badge: "border-red-200 bg-red-50 text-red-600",
+    badge: "border-red-200 bg-red-50 text-red-700",
   },
   2: {
     label: "Fair Service",
-    badge: "border-orange-200 bg-orange-50 text-orange-600",
+    badge: "border-orange-200 bg-orange-50 text-orange-700",
   },
   3: {
     label: "Good Job",
-    badge: "border-amber-200 bg-amber-50 text-amber-700",
+    badge: "border-[#EAB308]/50 bg-[#FEFCE8] text-[#B45309]",
   },
   4: {
     label: "Very Good Service!",
-    badge: "border-sky-200 bg-sky-50 text-sky-700",
+    badge: "border-[#0D3B38]/30 bg-[#0D3B38]/8 text-[#0D3B38]",
   },
   5: {
     label: "Excellent & Top-Notch!",
-    badge: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    badge: "border-[#EAB308]/60 bg-[#0D3B38] text-[#FEF08A]",
   },
 };
 
@@ -149,7 +149,7 @@ export const AddReviewPop = () => {
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
 
         @keyframes arpOverlayIn {
           from { opacity: 0; }
@@ -159,7 +159,7 @@ export const AddReviewPop = () => {
         @keyframes arpModalSpring {
           0% {
             opacity: 0;
-            transform: translateY(28px) scale(0.92);
+            transform: translateY(26px) scale(0.94);
           }
           70% {
             opacity: 1;
@@ -189,6 +189,7 @@ export const AddReviewPop = () => {
         }
 
         .arp-overlay {
+          font-family: 'Sora', sans-serif;
           animation: arpOverlayIn 0.24s ease-out forwards;
         }
 
@@ -197,14 +198,45 @@ export const AddReviewPop = () => {
         }
 
         .arp-orbit {
-          animation: arpOrbitSpin 22s linear infinite;
+          animation: arpOrbitSpin 24s linear infinite;
         }
 
         .arp-star-pop {
           animation: arpStarPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .arp-submit-shine::before {
+        /* Luxury Pill Submit CTA (Forest Teal -> Metallic Gold Sweep + Shimmer) */
+        .arp-luxury-submit {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+          border: 1.5px solid rgba(234, 179, 8, 0.55);
+          color: #FFFFFF;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      box-shadow 0.32s ease,
+                      color 0.3s ease;
+        }
+
+        .arp-luxury-submit::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 0;
+        }
+
+        .arp-luxury-submit:hover:not(:disabled)::before {
+          transform: translateX(0);
+        }
+
+        .arp-luxury-submit:hover:not(:disabled) {
+          color: #141413;
+          box-shadow: 0 18px 36px -10px rgba(217, 119, 6, 0.48);
+        }
+
+        .arp-luxury-submit::after {
           content: "";
           position: absolute;
           top: 0;
@@ -214,36 +246,52 @@ export const AddReviewPop = () => {
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.42),
+            rgba(255, 255, 255, 0.35),
             transparent
           );
-          animation: arpBtnShine 3s infinite;
+          animation: arpBtnShine 3.2s infinite;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .arp-luxury-submit > * {
+          position: relative;
+          z-index: 2;
         }
       `}</style>
 
       <div
-        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-        className="arp-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-md"
+        className="arp-overlay fixed inset-0 z-50 flex items-center justify-center bg-[#072422]/65 p-4 backdrop-blur-md"
         onClick={handleClose}
       >
         <div
-          className="arp-modal relative w-full max-w-md overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-[0_28px_70px_rgba(15,23,42,0.28)]"
+          className="arp-modal relative w-full max-w-md overflow-hidden rounded-[30px] border border-[#EAB308]/40 bg-white shadow-[0_32px_80px_rgba(7,36,34,0.42)]"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* GRADIENT HERO HEADER */}
-          <div className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 px-6 pb-5 pt-5 text-white">
-            {/* Decorative Rotating Orbit */}
-            <div className="arp-orbit pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full border border-dashed border-white/30" />
+          {/* DEEP FOREST TEAL HERO HEADER */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#072422] via-[#0D3B38] to-[#134E4A] px-6 pb-5 pt-5 text-white">
+            {/* Subtle Gold Dot Pattern */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(234, 179, 8, 0.28) 1px, transparent 1px)",
+                backgroundSize: "18px 18px",
+              }}
+            />
+
+            {/* Decorative Rotating Gold Orbit */}
+            <div className="arp-orbit pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full border border-dashed border-[#EAB308]/35" />
 
             <div className="relative z-10 flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-xs">
-                  <MessageSquareHeart size={22} className="text-white" />
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#EAB308]/50 bg-[#EAB308]/14 text-[#EAB308] backdrop-blur-xs">
+                  <MessageSquareHeart size={22} />
                 </div>
 
                 <div>
-                  <div className="mb-0.5 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-blue-100">
-                    <Sparkles size={11} />
+                  <div className="mb-0.5 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[1.6px] text-[#FEF08A]">
+                    <Sparkles size={11} className="text-[#EAB308]" />
                     FixNear Feedback
                   </div>
                   <h2 className="text-xl font-extrabold tracking-tight text-white">
@@ -257,13 +305,13 @@ export const AddReviewPop = () => {
                 onClick={handleClose}
                 disabled={actionLoading}
                 aria-label="Close popup"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-white transition-all duration-200 hover:rotate-90 hover:bg-white hover:text-blue-600 disabled:opacity-50"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-all duration-200 hover:rotate-90 hover:border-[#EAB308] hover:bg-[#EAB308] hover:text-[#141413] disabled:opacity-50"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <p className="relative z-10 mt-2 text-xs font-medium text-blue-100">
+            <p className="relative z-10 mt-2.5 text-xs font-medium text-white/75">
               Your feedback helps others find trusted & skilled mechanics.
             </p>
           </div>
@@ -271,8 +319,8 @@ export const AddReviewPop = () => {
           {/* FORM */}
           <form onSubmit={handleSubmit} className="space-y-5 p-6">
             {/* STAR RATING BOX */}
-            <div className="rounded-2xl border border-blue-100/80 bg-gradient-to-b from-blue-50/60 to-slate-50/50 px-4 py-5 text-center">
-              <h3 className="mb-3 text-sm font-extrabold text-slate-800">
+            <div className="rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] px-4 py-5 text-center">
+              <h3 className="mb-3 text-sm font-extrabold text-[#141413]">
                 How was your experience?
               </h3>
 
@@ -292,15 +340,15 @@ export const AddReviewPop = () => {
                       }`}
                     >
                       {isFilled && (
-                        <span className="pointer-events-none absolute inset-0 rounded-full bg-amber-400/20 blur-md" />
+                        <span className="pointer-events-none absolute inset-0 rounded-full bg-[#EAB308]/25 blur-md" />
                       )}
                       <Star
                         size={34}
                         strokeWidth={2}
                         className={`relative transition-all duration-200 ${
                           isFilled
-                            ? "fill-amber-400 text-amber-400 drop-shadow-[0_4px_10px_rgba(245,158,11,0.4)]"
-                            : "text-slate-300 group-hover:text-amber-300"
+                            ? "fill-[#EAB308] text-[#EAB308] drop-shadow-[0_4px_10px_rgba(217,119,6,0.45)]"
+                            : "text-[#0D3B38]/20 group-hover:text-[#EAB308]/70"
                         }`}
                       />
                     </button>
@@ -324,13 +372,13 @@ export const AddReviewPop = () => {
             {/* COMMENT */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <label className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                <label className="text-[11px] font-extrabold uppercase tracking-[1.4px] text-[#0D3B38]">
                   Your Review
                 </label>
 
                 <span
                   className={`text-[11px] font-bold ${
-                    comment.length > 900 ? "text-amber-600" : "text-slate-400"
+                    comment.length > 900 ? "text-[#D97706]" : "text-[#71717A]"
                   }`}
                 >
                   {comment.length}/1000
@@ -345,13 +393,13 @@ export const AddReviewPop = () => {
                 onChange={(e) => setComment(e.target.value)}
                 onKeyDown={handleCommentKeyDown}
                 placeholder="Tell us about the mechanic's punctuality, behavior, and repair quality..."
-                className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5 text-sm font-medium text-slate-800 outline-none transition-all duration-200 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/15 disabled:bg-slate-100"
+                className="w-full resize-none rounded-2xl border border-[#0D3B38]/15 bg-[#FAF9F6] p-3.5 text-sm font-medium text-[#141413] outline-none transition-all duration-200 placeholder:text-[#71717A] focus:border-[#0D3B38] focus:bg-white focus:ring-4 focus:ring-[#EAB308]/25 disabled:opacity-60"
               />
 
-              <p className="mt-1.5 text-[11px] font-medium text-slate-400">
-                Press <span className="font-bold text-slate-600">Enter</span> to
+              <p className="mt-1.5 text-[11px] font-medium text-[#71717A]">
+                Press <span className="font-bold text-[#141413]">Enter</span> to
                 submit ·{" "}
-                <span className="font-bold text-slate-600">Shift + Enter</span>{" "}
+                <span className="font-bold text-[#141413]">Shift + Enter</span>{" "}
                 for new line
               </p>
             </div>
@@ -360,12 +408,12 @@ export const AddReviewPop = () => {
             <button
               type="submit"
               disabled={actionLoading}
-              className="arp-submit-shine group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 px-5 py-3.5 text-sm font-extrabold text-white shadow-[0_12px_26px_rgba(37,99,235,0.32)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(37,99,235,0.42)] active:scale-98 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              className="arp-luxury-submit group flex w-full items-center justify-center gap-2.5 rounded-full px-6 py-4 text-sm font-extrabold shadow-[0_14px_30px_-8px_rgba(13,59,56,0.42)] hover:-translate-y-0.5 active:scale-98 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
             >
               {actionLoading ? (
                 <>
                   <Loader2 size={18} className="animate-spin" />
-                  Submitting Review...
+                  <span>Submitting Review...</span>
                 </>
               ) : (
                 <>

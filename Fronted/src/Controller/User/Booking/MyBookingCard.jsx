@@ -90,48 +90,48 @@ export const MyBookingCard = ({ booking }) => {
   const getStatusMeta = (status) => {
     const map = {
       pending: {
-        badge: "border-amber-200 bg-amber-50 text-amber-700",
-        dot: "bg-amber-500",
-        bar: "from-amber-400 via-orange-400 to-amber-500",
+        badge: "border-[#EAB308]/55 bg-[#FEFCE8] text-[#B45309]",
+        dot: "bg-[#D97706]",
+        bar: "from-[#D97706] via-[#EAB308] to-[#FACC15]",
         pulse: true,
       },
       accepted: {
-        badge: "border-blue-200 bg-blue-50 text-blue-700",
-        dot: "bg-blue-600",
-        bar: "from-blue-600 via-blue-500 to-sky-400",
+        badge: "border-[#0D3B38]/30 bg-white text-[#0D3B38]",
+        dot: "bg-[#0D3B38]",
+        bar: "from-[#0D3B38] via-[#134E4A] to-[#EAB308]",
         pulse: true,
       },
       rejected: {
         badge: "border-red-200 bg-red-50 text-red-700",
         dot: "bg-red-500",
-        bar: "from-red-500 to-rose-400",
+        bar: "from-red-600 to-rose-500",
         pulse: false,
       },
       cancelled: {
-        badge: "border-slate-200 bg-slate-100 text-slate-600",
-        dot: "bg-slate-400",
-        bar: "from-slate-400 to-slate-300",
+        badge: "border-zinc-200 bg-zinc-100 text-zinc-600",
+        dot: "bg-zinc-400",
+        bar: "from-zinc-400 to-zinc-300",
         pulse: false,
       },
       "in-progress": {
-        badge: "border-sky-200 bg-sky-50 text-sky-700",
-        dot: "bg-sky-500",
-        bar: "from-sky-500 via-blue-500 to-indigo-500",
+        badge: "border-[#EAB308]/60 bg-[#0D3B38] text-[#FEF08A]",
+        dot: "bg-[#EAB308]",
+        bar: "from-[#072422] via-[#0D3B38] to-[#EAB308]",
         pulse: true,
       },
       completed: {
-        badge: "border-emerald-200 bg-emerald-50 text-emerald-700",
-        dot: "bg-emerald-500",
-        bar: "from-emerald-500 via-teal-500 to-emerald-400",
+        badge: "border-[#10B981]/35 bg-[#ECFDF5] text-[#059669]",
+        dot: "bg-[#10B981]",
+        bar: "from-[#059669] via-[#10B981] to-[#34D399]",
         pulse: false,
       },
     };
 
     return (
       map[status] || {
-        badge: "border-slate-200 bg-slate-100 text-slate-600",
-        dot: "bg-slate-400",
-        bar: "from-blue-600 to-sky-400",
+        badge: "border-zinc-200 bg-zinc-100 text-zinc-600",
+        dot: "bg-zinc-400",
+        bar: "from-[#0D3B38] to-[#EAB308]",
         pulse: false,
       }
     );
@@ -259,6 +259,8 @@ export const MyBookingCard = ({ booking }) => {
   return (
     <>
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap');
+
         @keyframes mbcBtnShine {
           0% { transform: translateX(-140%) skewX(-18deg); }
           55%, 100% { transform: translateX(260%) skewX(-18deg); }
@@ -279,7 +281,42 @@ export const MyBookingCard = ({ booking }) => {
           }
         }
 
-        .mbc-view-shine::before {
+        .mbc-card-root {
+          font-family: 'Sora', sans-serif;
+        }
+
+        /* Luxury Pill View CTA (Forest Teal -> Metallic Gold Sweep + Shimmer) */
+        .mbc-luxury-view {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(135deg, #0D3B38 0%, #134E4A 100%);
+          border: 1.5px solid rgba(234, 179, 8, 0.55);
+          color: #FFFFFF;
+          transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                      box-shadow 0.32s ease,
+                      color 0.3s ease;
+        }
+
+        .mbc-luxury-view::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(100deg, #D97706, #EAB308, #FACC15);
+          transform: translateX(-101%);
+          transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+          z-index: 0;
+        }
+
+        .mbc-luxury-view:hover::before {
+          transform: translateX(0);
+        }
+
+        .mbc-luxury-view:hover {
+          color: #141413;
+          box-shadow: 0 14px 28px -8px rgba(217, 119, 6, 0.45);
+        }
+
+        .mbc-luxury-view::after {
           content: "";
           position: absolute;
           top: 0;
@@ -289,13 +326,21 @@ export const MyBookingCard = ({ booking }) => {
           background: linear-gradient(
             90deg,
             transparent,
-            rgba(255, 255, 255, 0.42),
+            rgba(255, 255, 255, 0.35),
             transparent
           );
           animation: mbcBtnShine 3.2s infinite;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .mbc-luxury-view > * {
+          position: relative;
+          z-index: 2;
         }
 
         .mbc-modal-pop {
+          font-family: 'Sora', sans-serif;
           animation: mbcModalSpring 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
       `}</style>
@@ -305,14 +350,14 @@ export const MyBookingCard = ({ booking }) => {
         onMouseLeave={() =>
           setSpotlight((prev) => ({ ...prev, active: false }))
         }
-        className="group relative overflow-hidden rounded-3xl border border-blue-100/90 bg-white shadow-[0_12px_34px_rgba(37,99,235,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-[0_22px_48px_rgba(37,99,235,0.12)]"
+        className="mbc-card-root group relative overflow-hidden rounded-[28px] border border-[#0D3B38]/14 bg-white shadow-[0_14px_38px_-14px_rgba(13,59,56,0.09)] transition-all duration-300 hover:-translate-y-1 hover:border-[#0D3B38]/35 hover:shadow-[0_24px_52px_-16px_rgba(13,59,56,0.18)]"
       >
-        {/* CURSOR SPOTLIGHT GLOW */}
+        {/* GOLD CURSOR SPOTLIGHT GLOW */}
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
             opacity: spotlight.active ? 1 : 0,
-            background: `radial-gradient(460px circle at ${spotlight.x}% ${spotlight.y}%, rgba(59, 130, 246, 0.08), transparent 65%)`,
+            background: `radial-gradient(460px circle at ${spotlight.x}% ${spotlight.y}%, rgba(234, 179, 8, 0.11), transparent 65%)`,
           }}
         />
 
@@ -320,19 +365,19 @@ export const MyBookingCard = ({ booking }) => {
         <div className={`h-1.5 w-full bg-gradient-to-r ${statusMeta.bar}`} />
 
         {/* HEADER */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-blue-50/50 via-white to-sky-50/40 px-5 py-4 sm:px-6">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[#0D3B38]/10 bg-gradient-to-r from-[#FAF9F6] via-white to-[#F0F5F3]/50 px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            <span className="text-[10.5px] font-extrabold uppercase tracking-[1.5px] text-[#71717A]">
               Booking ID
             </span>
 
-            <span className="rounded-lg border border-blue-100 bg-blue-50/70 px-2.5 py-1 font-mono text-xs font-extrabold text-blue-700">
+            <span className="rounded-lg border border-[#EAB308]/45 bg-[#0D3B38] px-2.5 py-1 font-mono text-xs font-extrabold text-[#FEF08A]">
               #{booking?._id?.slice(-8)?.toUpperCase()}
             </span>
           </div>
 
           <span
-            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide shadow-2xs ${statusMeta.badge}`}
+            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider shadow-2xs ${statusMeta.badge}`}
           >
             <span className="relative flex h-2 w-2">
               {statusMeta.pulse && (
@@ -351,45 +396,45 @@ export const MyBookingCard = ({ booking }) => {
         {/* MAIN CONTENT */}
         <div className="relative z-10 grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-12 lg:items-center">
           {/* MECHANIC DETAILS */}
-          <div className="flex items-center gap-3.5 rounded-2xl border border-blue-100/70 bg-gradient-to-r from-blue-50/60 to-sky-50/30 p-3.5 lg:col-span-4">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3.5 lg:col-span-4">
             {mechanicUser?.profilePhoto ? (
               <img
                 src={mechanicUser.profilePhoto}
                 alt="Mechanic"
-                className="h-13 w-13 shrink-0 rounded-2xl border-2 border-white object-cover shadow-xs transition-transform duration-300 group-hover:scale-105"
+                className="h-13 w-13 shrink-0 rounded-2xl border-2 border-[#EAB308]/70 bg-white object-cover shadow-xs transition-transform duration-300 group-hover:scale-105"
               />
             ) : (
-              <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border-2 border-white bg-white text-blue-600 shadow-xs transition-transform duration-300 group-hover:scale-105">
+              <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border-2 border-[#EAB308]/60 bg-[#0D3B38] text-[#EAB308] shadow-xs transition-transform duration-300 group-hover:scale-105">
                 <User size={23} />
               </div>
             )}
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h3 className="truncate text-sm font-extrabold text-slate-900">
+                <h3 className="truncate text-sm font-extrabold text-[#141413]">
                   {mechanicUser?.name || "Mechanic"}
                 </h3>
                 <ShieldCheck
                   size={14}
-                  className="shrink-0 text-blue-600"
+                  className="shrink-0 text-[#D97706]"
                   title="Verified Mechanic"
                 />
               </div>
 
-              <p className="mt-0.5 truncate text-xs font-bold text-blue-600">
+              <p className="mt-0.5 truncate text-xs font-bold text-[#0D3B38]">
                 {mechanic?.shopName || "Authorized Repair Shop"}
               </p>
             </div>
           </div>
 
           {/* SERVICE */}
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 transition-colors duration-200 group-hover:border-blue-100 lg:col-span-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3.5 transition-colors duration-200 group-hover:border-[#0D3B38]/28 lg:col-span-3">
+            <p className="text-[10.5px] font-bold uppercase tracking-[1.4px] text-[#71717A]">
               Service
             </p>
 
-            <div className="mt-1.5 flex items-center gap-2 text-sm font-extrabold text-slate-800">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-100/80 text-blue-600">
+            <div className="mt-1.5 flex items-center gap-2 text-sm font-extrabold text-[#141413]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#0D3B38] text-[#EAB308]">
                 <Wrench size={14} />
               </span>
               <span className="truncate">{booking?.service}</span>
@@ -397,13 +442,13 @@ export const MyBookingCard = ({ booking }) => {
           </div>
 
           {/* USER OFFER */}
-          <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 transition-colors duration-200 group-hover:border-blue-100 lg:col-span-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="rounded-2xl border border-[#0D3B38]/12 bg-[#FAF9F6] p-3.5 transition-colors duration-200 group-hover:border-[#0D3B38]/28 lg:col-span-2">
+            <p className="text-[10.5px] font-bold uppercase tracking-[1.4px] text-[#71717A]">
               Your Offer
             </p>
 
-            <p className="mt-1.5 flex items-center gap-0.5 text-base font-extrabold text-slate-900">
-              <IndianRupee size={15} className="text-emerald-600" />
+            <p className="mt-1.5 flex items-center gap-0.5 text-base font-extrabold text-[#141413]">
+              <IndianRupee size={15} className="text-[#059669]" />
               {Number(booking?.userOffer || 0).toLocaleString("en-IN")}
             </p>
           </div>
@@ -412,19 +457,25 @@ export const MyBookingCard = ({ booking }) => {
           <div
             className={`rounded-2xl border p-3.5 transition-colors duration-200 lg:col-span-3 ${
               booking?.mechanicPrice != null
-                ? "border-blue-200/80 bg-blue-50/60"
-                : "border-slate-100 bg-slate-50/70"
+                ? "border-[#EAB308]/60 bg-[#0D3B38] text-white shadow-xs"
+                : "border-[#0D3B38]/12 bg-[#FAF9F6]"
             }`}
           >
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <p
+              className={`text-[10.5px] font-bold uppercase tracking-[1.4px] ${
+                booking?.mechanicPrice != null
+                  ? "text-[#FEF08A]"
+                  : "text-[#71717A]"
+              }`}
+            >
               Mechanic Quote
             </p>
 
             <p
               className={`mt-1.5 text-base font-extrabold ${
                 booking?.mechanicPrice != null
-                  ? "text-blue-700"
-                  : "text-slate-500"
+                  ? "text-[#EAB308]"
+                  : "text-[#71717A]"
               }`}
             >
               {formatPrice(booking?.mechanicPrice)}
@@ -434,9 +485,9 @@ export const MyBookingCard = ({ booking }) => {
 
         {/* REVIEW DETAILS */}
         {review && (
-          <div className="relative z-10 mx-5 mb-5 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50/80 via-orange-50/40 to-amber-50/50 p-4 sm:mx-6">
+          <div className="relative z-10 mx-5 mb-5 rounded-2xl border border-[#EAB308]/45 bg-[#FAF9F6] p-4 sm:mx-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1 text-amber-500">
+              <div className="flex items-center gap-1 text-[#EAB308]">
                 {Array.from({ length: 5 }).map((_, index) => (
                   <Star
                     key={index}
@@ -447,27 +498,27 @@ export const MyBookingCard = ({ booking }) => {
                   />
                 ))}
 
-                <span className="ml-1.5 rounded-full bg-white px-2 py-0.5 text-xs font-extrabold text-amber-700 shadow-2xs">
+                <span className="ml-1.5 rounded-full bg-[#0D3B38] px-2.5 py-0.5 text-xs font-extrabold text-[#FEF08A] shadow-2xs">
                   {review?.rating}/5
                 </span>
               </div>
 
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700/80">
+              <span className="text-[10.5px] font-extrabold uppercase tracking-[1.4px] text-[#D97706]">
                 Your Review
               </span>
             </div>
 
-            <p className="mt-2 break-words text-sm font-medium leading-6 text-slate-700">
+            <p className="mt-2 break-words text-sm font-medium leading-6 text-[#3F3F46]">
               "{review?.comment}"
             </p>
           </div>
         )}
 
         {/* FOOTER */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:px-6">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#0D3B38]/10 bg-[#FAF9F6]/80 px-5 py-4 sm:px-6">
           {/* BOOKING DATE */}
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200/70 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 shadow-2xs">
-            <CalendarDays size={14} className="text-blue-600" />
+          <div className="flex items-center gap-2 rounded-full border border-[#0D3B38]/15 bg-white px-3.5 py-1.5 text-xs font-bold text-[#3F3F46] shadow-2xs">
+            <CalendarDays size={14} className="text-[#D97706]" />
             {formatDate(booking?.createdAt)}
           </div>
 
@@ -477,9 +528,9 @@ export const MyBookingCard = ({ booking }) => {
             {booking?.status === "pending" && (
               <button
                 onClick={() => setShowCancelPopup(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-xs font-extrabold text-red-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-50 hover:shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-extrabold text-red-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-50 hover:shadow-xs"
               >
-                <Ban size={15} />
+                <Ban size={14} />
                 Cancel
               </button>
             )}
@@ -491,13 +542,13 @@ export const MyBookingCard = ({ booking }) => {
               <button
                 onClick={handleOpenChat}
                 disabled={chatLoading}
-                className="group/msg relative inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-extrabold text-blue-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-400 hover:bg-blue-50 hover:shadow-xs disabled:cursor-not-allowed disabled:opacity-60"
+                className="group/msg relative inline-flex items-center gap-1.5 rounded-full border border-[#0D3B38]/20 bg-white px-4 py-2 text-xs font-extrabold text-[#0D3B38] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#0D3B38] hover:text-[#FEF08A] hover:shadow-xs disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {chatLoading ? (
-                  <Loader2 size={15} className="animate-spin" />
+                  <Loader2 size={14} className="animate-spin" />
                 ) : (
                   <MessageCircle
-                    size={15}
+                    size={14}
                     className="transition-transform duration-200 group-hover/msg:scale-110"
                   />
                 )}
@@ -516,11 +567,11 @@ export const MyBookingCard = ({ booking }) => {
             {!review ? (
               <button
                 onClick={handleAddReview}
-                className="group/rev inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-3.5 py-2 text-xs font-extrabold text-white shadow-[0_6px_16px_rgba(245,158,11,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_rgba(245,158,11,0.38)]"
+                className="group/rev inline-flex items-center gap-1.5 rounded-full border border-[#EAB308]/60 bg-gradient-to-r from-[#D97706] via-[#EAB308] to-[#FACC15] px-4 py-2 text-xs font-extrabold text-[#141413] shadow-[0_8px_18px_-4px_rgba(217,119,6,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-4px_rgba(217,119,6,0.48)]"
               >
                 <Star
-                  size={15}
-                  className="fill-white transition-transform duration-200 group-hover/rev:rotate-12 group-hover/rev:scale-110"
+                  size={14}
+                  className="fill-[#141413] transition-transform duration-200 group-hover/rev:rotate-12 group-hover/rev:scale-110"
                 />
                 Add Review
               </button>
@@ -528,32 +579,32 @@ export const MyBookingCard = ({ booking }) => {
               <>
                 <button
                   onClick={handleEditReview}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3.5 py-2 text-xs font-extrabold text-blue-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#0D3B38]/20 bg-white px-4 py-2 text-xs font-extrabold text-[#0D3B38] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0D3B38] hover:bg-[#0D3B38]/6"
                 >
-                  <Pencil size={14} />
+                  <Pencil size={13} />
                   Edit Review
                 </button>
 
                 <button
                   onClick={handleDeleteReview}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-xs font-extrabold text-red-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-extrabold text-red-600 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-300 hover:bg-red-50"
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={13} />
                   Delete
                 </button>
               </>
             )}
 
-            {/* VIEW DETAILS SHIMMER CTA */}
+            {/* VIEW DETAILS LUXURY PILL CTA */}
             <button
               onClick={() =>
                 navigate(`/my-bookings/${booking?._id}`, {
                   state: { booking },
                 })
               }
-              className="mbc-view-shine group/btn relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2 text-xs font-extrabold text-white shadow-[0_8px_20px_rgba(37,99,235,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(37,99,235,0.38)] active:scale-98"
+              className="mbc-luxury-view group/btn inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-extrabold shadow-[0_10px_22px_-6px_rgba(13,59,56,0.36)] hover:-translate-y-0.5 active:scale-98"
             >
-              <Eye size={15} />
+              <Eye size={14} />
               <span>View Details</span>
               <ChevronRight
                 size={14}
@@ -568,11 +619,11 @@ export const MyBookingCard = ({ booking }) => {
       {showCancelPopup && (
         <div
           onClick={() => !cancelLoading && setShowCancelPopup(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 px-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#072422]/65 px-4 backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="mbc-modal-pop w-full max-w-md overflow-hidden rounded-3xl border border-red-100 bg-white p-6 shadow-[0_28px_70px_rgba(15,23,42,0.28)]"
+            className="mbc-modal-pop w-full max-w-md overflow-hidden rounded-[30px] border border-red-200 bg-white p-6 shadow-[0_32px_80px_rgba(7,36,34,0.38)]"
           >
             {/* HEADER */}
             <div className="flex items-start justify-between">
@@ -584,18 +635,18 @@ export const MyBookingCard = ({ booking }) => {
                 onClick={() => setShowCancelPopup(false)}
                 disabled={cancelLoading}
                 aria-label="Close popup"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition-all duration-200 hover:rotate-90 hover:bg-slate-200 hover:text-slate-800 disabled:opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#0D3B38]/12 bg-[#FAF9F6] text-[#3F3F46] transition-all duration-200 hover:rotate-90 hover:bg-[#0D3B38] hover:text-[#EAB308] disabled:opacity-50"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* CONTENT */}
-            <h2 className="mt-4 text-xl font-extrabold text-slate-900">
+            <h2 className="mt-4 text-xl font-extrabold text-[#141413]">
               Cancel Booking?
             </h2>
 
-            <p className="mt-2 text-sm leading-6 text-slate-500">
+            <p className="mt-2 text-sm leading-6 text-[#71717A]">
               Are you sure you want to cancel this booking? This action will
               immediately cancel your current repair request.
             </p>
@@ -611,7 +662,7 @@ export const MyBookingCard = ({ booking }) => {
               <button
                 onClick={() => setShowCancelPopup(false)}
                 disabled={cancelLoading}
-                className="flex-1 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-extrabold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                className="flex-1 rounded-full border border-[#0D3B38]/18 bg-white px-4 py-3 text-sm font-extrabold text-[#0D3B38] transition hover:bg-[#FAF9F6] disabled:opacity-50"
               >
                 Keep Booking
               </button>
@@ -619,7 +670,7 @@ export const MyBookingCard = ({ booking }) => {
               <button
                 onClick={handleCancelBooking}
                 disabled={cancelLoading}
-                className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-red-600 to-rose-500 px-4 py-3 text-sm font-extrabold text-white shadow-[0_10px_22px_rgba(220,38,38,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(220,38,38,0.38)] disabled:opacity-60"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#DC2626] px-4 py-3 text-sm font-extrabold text-white shadow-[0_12px_24px_rgba(220,38,38,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(220,38,38,0.38)] disabled:opacity-60"
               >
                 {cancelLoading ? (
                   <>
