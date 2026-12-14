@@ -19,7 +19,6 @@ import { MechanicCard } from "./MechanicCard";
 import { CreateMechanic } from "./CreateMechanic";
 import { EditMechanics } from "./EditMechanics";
 import { DeleteMechanic } from "./DeleteMechanic";
-import { RejectMechanics } from "./RejectMechanics";
 
 import { GetAllMechanicsThunk } from "../../../Store/Admin/MechanicManagement/MechanicManagementApi";
 import { openCreateMechanicPopup } from "../../../Store/Admin/MechanicManagement/MechanicManagementSlice";
@@ -161,7 +160,6 @@ export const Mechanics = () => {
         {isCreateMechanicPopupOpen && <CreateMechanic />}
         {isEditMechanicPopupOpen && <EditMechanics />}
         {isDeleteMechanicPopupOpen && <DeleteMechanic />}
-        {isRejectMechanicPopupOpen && <RejectMechanics />}
 
         {/* ================= MAIN CONTAINER ================= */}
         <div className="mx-auto max-w-[1600px] space-y-6">
