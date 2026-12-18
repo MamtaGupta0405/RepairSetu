@@ -70,6 +70,144 @@ const GearTrain = () => (
   </svg>
 );
 
+// Animated bus driving along a road
+const BusScene = () => (
+  <div className="ed-bus-scene" aria-hidden="true">
+    {/* Drifting clouds */}
+    <svg
+      className="ed-cloud ed-cloud1"
+      width="70"
+      height="24"
+      viewBox="0 0 70 24"
+    >
+      <path
+        d="M10 20a8 8 0 0 1 1-16 11 11 0 0 1 21-2 10 10 0 0 1 18 6 8 8 0 0 1 10 12z"
+        fill="rgba(13, 59, 56, 0.07)"
+      />
+    </svg>
+    <svg
+      className="ed-cloud ed-cloud2"
+      width="52"
+      height="18"
+      viewBox="0 0 70 24"
+    >
+      <path
+        d="M10 20a8 8 0 0 1 1-16 11 11 0 0 1 21-2 10 10 0 0 1 18 6 8 8 0 0 1 10 12z"
+        fill="rgba(217, 119, 6, 0.10)"
+      />
+    </svg>
+
+    {/* Bus */}
+    <div className="ed-bus">
+      <div className="ed-bus-bounce">
+        <svg width="150" height="66" viewBox="0 0 150 66" fill="none">
+          {/* speed lines */}
+          <g
+            className="ed-speed"
+            stroke="rgba(13, 59, 56, 0.25)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <line x1="-26" y1="24" x2="-8" y2="24" />
+            <line x1="-34" y1="34" x2="-10" y2="34" />
+            <line x1="-22" y1="44" x2="-6" y2="44" />
+          </g>
+
+          {/* body */}
+          <rect x="4" y="6" width="136" height="44" rx="12" fill="#0D3B38" />
+          <rect
+            x="4"
+            y="6"
+            width="136"
+            height="44"
+            rx="12"
+            stroke="rgba(234, 179, 8, 0.55)"
+            strokeWidth="1.5"
+          />
+
+          {/* gold stripe */}
+          <rect x="4" y="38" width="136" height="6" fill="#EAB308" />
+          <rect x="4" y="44" width="136" height="3" fill="#D97706" />
+
+          {/* roof light */}
+          <rect x="58" y="2" width="28" height="5" rx="2.5" fill="#EAB308" />
+
+          {/* windows */}
+          {[14, 40, 66, 92].map((x) => (
+            <rect
+              key={x}
+              x={x}
+              y="14"
+              width="20"
+              height="16"
+              rx="4"
+              fill="#E7F3F1"
+              opacity="0.92"
+            />
+          ))}
+          {/* front windshield */}
+          <path
+            d="M118 14h12a6 6 0 0 1 6 6v10h-18z"
+            fill="#E7F3F1"
+            opacity="0.92"
+          />
+
+          {/* door */}
+          <rect
+            x="114"
+            y="14"
+            width="1.5"
+            height="30"
+            fill="rgba(234, 179, 8, 0.5)"
+          />
+
+          {/* headlight */}
+          <rect x="136" y="34" width="6" height="6" rx="2" fill="#FACC15" />
+          <path d="M142 32l16 -5v22l-16 -5z" fill="rgba(250, 204, 21, 0.22)" />
+
+          {/* tail light */}
+          <rect x="2" y="34" width="3" height="6" rx="1.5" fill="#F87171" />
+
+          {/* wheels */}
+          {[34, 112].map((cx) => (
+            <g key={cx}>
+              <circle cx={cx} cy="52" r="10" fill="#141413" />
+              <g
+                className="ed-wheel"
+                style={{ transformOrigin: `${cx}px 52px` }}
+              >
+                <circle cx={cx} cy="52" r="6" fill="#D4D4D8" />
+                <circle cx={cx} cy="52" r="2.2" fill="#0D3B38" />
+                <line
+                  x1={cx - 6}
+                  y1="52"
+                  x2={cx + 6}
+                  y2="52"
+                  stroke="#0D3B38"
+                  strokeWidth="1.4"
+                />
+                <line
+                  x1={cx}
+                  y1="46"
+                  x2={cx}
+                  y2="58"
+                  stroke="#0D3B38"
+                  strokeWidth="1.4"
+                />
+              </g>
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
+
+    {/* Road */}
+    <div className="ed-road">
+      <div className="ed-road-dash"></div>
+    </div>
+  </div>
+);
+
 export const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -235,6 +373,92 @@ export const Login = () => {
 
         @keyframes cw  { to { transform: rotate(360deg); } }
         @keyframes ccw { to { transform: rotate(-360deg); } }
+
+        /* ---------- Bus Scene ---------- */
+        .ed-bus-scene {
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 40px;
+          height: 110px;
+          overflow: hidden;
+          pointer-events: none;
+          z-index: 1;
+          -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+        }
+
+        .ed-road {
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          height: 14px;
+          background: linear-gradient(180deg, rgba(13, 59, 56, 0.16), rgba(13, 59, 56, 0.06));
+          border-top: 1.5px solid rgba(13, 59, 56, 0.22);
+          overflow: hidden;
+        }
+
+        .ed-road-dash {
+          position: absolute;
+          top: 50%;
+          left: 0;
+          width: 200%;
+          height: 2px;
+          margin-top: -1px;
+          background: repeating-linear-gradient(
+            90deg,
+            var(--gold-bright) 0 26px,
+            transparent 26px 56px
+          );
+          opacity: 0.85;
+          animation: roadMove 1.1s linear infinite;
+        }
+
+        @keyframes roadMove {
+          from { transform: translateX(0); }
+          to   { transform: translateX(-56px); }
+        }
+
+        .ed-bus {
+          position: absolute;
+          bottom: 8px;
+          left: 0;
+          animation: busDrive 16s linear infinite;
+          will-change: transform;
+        }
+
+        @keyframes busDrive {
+          0%   { transform: translateX(-200px); }
+          100% { transform: translateX(calc(100vw + 60px)); }
+        }
+
+        .ed-bus-bounce { animation: busBounce 0.5s ease-in-out infinite alternate; }
+
+        @keyframes busBounce {
+          from { transform: translateY(0); }
+          to   { transform: translateY(-2px); }
+        }
+
+        .ed-wheel { animation: wheelSpin 0.6s linear infinite; }
+
+        @keyframes wheelSpin { to { transform: rotate(360deg); } }
+
+        .ed-speed { animation: speedFlick 0.5s ease-in-out infinite alternate; }
+
+        @keyframes speedFlick {
+          from { opacity: 0.2; transform: translateX(0); }
+          to   { opacity: 0.9; transform: translateX(-6px); }
+        }
+
+        .ed-cloud { position: absolute; will-change: transform; }
+        .ed-cloud1 { top: 8px; left: 0; animation: cloudMove 38s linear infinite; }
+        .ed-cloud2 { top: 30px; left: 0; animation: cloudMove 54s linear -20s infinite; }
+
+        @keyframes cloudMove {
+          from { transform: translateX(-120px); }
+          to   { transform: translateX(calc(100vw + 40px)); }
+        }
 
         /* ---------- Nav ---------- */
         .ed-nav {
@@ -775,6 +999,8 @@ export const Login = () => {
           .ed-facts { gap: 12px; font-size: 11px; flex-wrap: wrap; }
           .ed-back span { display: none; }
           .ed-back { padding: 10px 12px; }
+          .ed-bus-scene { bottom: 36px; height: 90px; }
+          .ed-bus svg { width: 110px; height: auto; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -791,6 +1017,7 @@ export const Login = () => {
         <div className="ed-dots"></div>
         <div className="ed-mark">FIXNEAR</div>
         <GearTrain />
+        <BusScene />
 
         {/* NAV */}
         <header className="ed-nav">
